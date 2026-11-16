@@ -28,6 +28,13 @@ replacement for professional care.
 - Emotional context can be sensitive. The interface must never feel clinical,
   intrusive, or judgmental.
 
+## Visual character
+
+**Dawn Paper.** Warm cream paper, forest ink, peach and lavender dawn gradients,
+soft orbs, generous rounded surfaces, and a floating pill navigation. The feel
+is soft, friendly, and premium like a polished wellness app, without copying a
+purple template or adding streaks, scores, or gamification. See `DESIGN.md`.
+
 ## Product principles
 
 - Journal first. Writing must be the lowest-friction action.

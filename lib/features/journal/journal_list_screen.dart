@@ -8,6 +8,10 @@ import 'package:intl/intl.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
+import '../../shared/widgets/dawn_background.dart';
+import '../../shared/widgets/gradient_button.dart';
+import '../../shared/widgets/soft_card.dart';
+import '../../shared/widgets/soft_orb.dart';
 import 'journal_models.dart';
 import 'journal_repository.dart';
 
@@ -153,49 +157,176 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     }
   }
 
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 11) {
+      return 'Selamat pagi';
+    }
+    if (hour < 15) {
+      return 'Selamat siang';
+    }
+    if (hour < 18) {
+      return 'Selamat sore';
+    }
+    return 'Selamat malam';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Jurnal'),
-        actions: [
-          IconButton(
-            tooltip: 'Filter tanggal',
-            onPressed: _pickDateRange,
-            icon: const Icon(Icons.date_range_outlined),
-          ),
-          IconButton(
-            tooltip: 'Muat ulang',
-            onPressed: _loading ? null : () => _load(reset: true),
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (value) {
-                _query = value;
-                _load(reset: true);
-              },
-              decoration: const InputDecoration(
-                hintText: 'Cari jurnal...',
-                prefixIcon: Icon(Icons.search),
-              ),
+      backgroundColor: Colors.transparent,
+      body: DawnBackground(
+        child: SafeArea(
+          bottom: false,
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => _load(reset: true),
+            child: CustomScrollView(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  sliver: SliverToBoxAdapter(child: _buildHeader(theme)),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+                  sliver: SliverToBoxAdapter(child: _buildWriteCard(theme)),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                  sliver: SliverToBoxAdapter(child: _buildSearch(theme)),
+                ),
+                SliverToBoxAdapter(child: _buildFilters()),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+                  sliver: SliverToBoxAdapter(child: _buildSectionHeader(theme)),
+                ),
+                ..._buildContent(theme),
+                const SliverToBoxAdapter(child: SizedBox(height: 110)),
+              ],
             ),
           ),
-          _buildFilters(),
-          Expanded(child: _buildBody()),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(ThemeData theme) {
+    final date = DateFormat('EEEE, d MMMM', 'id_ID').format(DateTime.now());
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _greeting,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: AppColors.muted,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(date, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 20),
+              Text.rich(
+                TextSpan(
+                  style: theme.textTheme.displaySmall,
+                  children: [
+                    const TextSpan(text: 'Apa yang ingin kamu\n'),
+                    TextSpan(
+                      text: 'pahami',
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        color: AppColors.clay,
+                      ),
+                    ),
+                    const TextSpan(text: ' hari ini?'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        const Padding(
+          padding: EdgeInsets.only(top: 4),
+          child: SoftOrb(
+            size: 58,
+            colors: [AppColors.lavender, AppColors.peach],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWriteCard(ThemeData theme) {
+    return SoftCard(
+      onTap: _openEditor,
+      padding: const EdgeInsets.all(20),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFF9E2D2), Color(0xFFEDE8FA)],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Tulis jurnal', style: theme.textTheme.titleLarge),
+                const SizedBox(height: 6),
+                Text(
+                  'Mulai dari satu paragraf. Tidak perlu sempurna.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.muted,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.72),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Icon(Icons.edit_outlined, color: AppColors.primary),
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openEditor,
-        icon: const Icon(Icons.edit_outlined),
-        label: const Text('Tulis'),
+    );
+  }
+
+  Widget _buildSearch(ThemeData theme) {
+    return TextField(
+      controller: _searchController,
+      textInputAction: TextInputAction.search,
+      onChanged: (_) => setState(() {}),
+      onSubmitted: (value) {
+        _query = value;
+        unawaited(_load(reset: true));
+      },
+      decoration: InputDecoration(
+        hintText: 'Cari jurnal...',
+        prefixIcon: const Icon(Icons.search, color: AppColors.muted),
+        suffixIcon: _searchController.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Hapus pencarian',
+                onPressed: () {
+                  _searchController.clear();
+                  _query = '';
+                  setState(() {});
+                  unawaited(_load(reset: true));
+                },
+                icon: const Icon(Icons.close),
+              ),
       ),
     );
   }
@@ -205,7 +336,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
       height: 46,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
         child: Row(
           children: [
             ChoiceChip(
@@ -234,70 +365,179 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                 unawaited(_load(reset: true));
               },
             ),
-            if (_dateRange != null) ...[
-              const SizedBox(width: 8),
-              InputChip(
-                label: Text(
-                  '${DateFormat('d MMM', 'id_ID').format(_dateRange!.start)} – '
-                  '${DateFormat('d MMM', 'id_ID').format(_dateRange!.end)}',
-                ),
-                onDeleted: () {
+            const SizedBox(width: 8),
+            ActionChip(
+              avatar: const Icon(
+                Icons.date_range_outlined,
+                size: 16,
+                color: AppColors.primary,
+              ),
+              label: Text(
+                _dateRange == null
+                    ? 'Tanggal'
+                    : '${DateFormat('d MMM', 'id_ID').format(_dateRange!.start)} – '
+                          '${DateFormat('d MMM', 'id_ID').format(_dateRange!.end)}',
+              ),
+              onPressed: _pickDateRange,
+            ),
+            if (_dateRange != null)
+              IconButton(
+                tooltip: 'Hapus filter tanggal',
+                onPressed: () {
                   setState(() => _dateRange = null);
                   unawaited(_load(reset: true));
                 },
+                icon: const Icon(Icons.close, size: 18),
               ),
-            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildSectionHeader(ThemeData theme) {
+    return Row(
+      children: [
+        Container(
+          width: 18,
+          height: 3,
+          decoration: BoxDecoration(
+            color: AppColors.clay,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text('Jurnal terbaru', style: theme.textTheme.titleLarge),
+        const Spacer(),
+        Text(
+          '${_items.length}',
+          style: theme.textTheme.labelSmall?.copyWith(color: AppColors.muted),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildContent(ThemeData theme) {
     if (_loading && _items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      ];
     }
 
     if (_error != null && _items.isEmpty) {
-      return _ErrorState(message: _error!, onRetry: () => _load(reset: true));
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: SoftCard(
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.cloud_off_outlined,
+                    size: 38,
+                    color: AppColors.muted,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _error!,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: () => _load(reset: true),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Coba lagi'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ];
     }
 
     if (_items.isEmpty) {
-      return _EmptyState(onWrite: _openEditor);
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: SoftCard(
+              child: Column(
+                children: [
+                  const SoftOrb(
+                    size: 96,
+                    colors: [AppColors.primaryContainer, AppColors.lavender],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Mulai halaman pertama',
+                    style: theme.textTheme.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tidak perlu menunggu suasana sempurna. Satu paragraf sudah cukup.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  GradientButton(
+                    label: 'Tulis sekarang',
+                    icon: Icons.edit_outlined,
+                    gradient: AppColors.mintGradient,
+                    onPressed: _openEditor,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ];
     }
 
-    return RefreshIndicator(
-      onRefresh: () => _load(reset: true),
-      child: ListView.separated(
-        controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-        itemCount: _items.length + (_hasMore ? 1 : 0),
-        separatorBuilder: (_, _) => const SizedBox(height: 10),
-        itemBuilder: (context, index) {
-          if (index >= _items.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 18),
-              child: Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        sliver: SliverList.builder(
+          itemCount: _items.length + (_hasMore ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index >= _items.length) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
+              );
+            }
+            final entry = _items[index];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _JournalTile(
+                entry: entry,
+                onTap: () => _openDetail(entry),
               ),
             );
-          }
-          return _JournalCard(
-            entry: _items[index],
-            onTap: () => _openDetail(_items[index]),
-          );
-        },
+          },
+        ),
       ),
-    );
+    ];
   }
 }
 
-class _JournalCard extends StatelessWidget {
-  const _JournalCard({required this.entry, required this.onTap});
+class _JournalTile extends StatelessWidget {
+  const _JournalTile({required this.entry, required this.onTap});
 
   final JournalEntry entry;
   final VoidCallback onTap;
@@ -306,166 +546,95 @@ class _JournalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final date = DateTime.tryParse(entry.entryDate) ?? entry.createdAt;
-    return Material(
-      color: theme.colorScheme.surface,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      entry.displayTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+    return SoftCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 46,
+            height: 52,
+            decoration: BoxDecoration(
+              color: entry.isDraft
+                  ? AppColors.claySoft
+                  : AppColors.primaryContainer,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  DateFormat('d').format(date),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  DateFormat('MMM', 'id_ID').format(date),
+                  style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        entry.displayTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
                       ),
                     ),
-                  ),
-                  if (entry.isDraft)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'Draf',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSecondaryContainer,
+                    if (entry.isDraft)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.claySoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          'Draf',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.clay,
+                            fontSize: 10,
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                entry.excerpt,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.45,
+                  ],
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Container(
-                    width: 14,
-                    height: 2,
-                    decoration: BoxDecoration(
-                      color: AppColors.clay,
-                      borderRadius: BorderRadius.circular(1),
-                    ),
+                const SizedBox(height: 5),
+                Text(
+                  entry.excerpt,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.muted,
+                    height: 1.5,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    DateFormat('d MMM yyyy', 'id_ID').format(date),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onWrite});
-
-  final VoidCallback onWrite;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.auto_stories_outlined,
-              size: 54,
-              color: theme.colorScheme.primary,
+          const SizedBox(width: 8),
+          const Padding(
+            padding: EdgeInsets.only(top: 14),
+            child: Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 14,
+              color: AppColors.outline,
             ),
-            const SizedBox(height: 16),
-            Text(
-              'Belum ada jurnal',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Mulai dengan satu paragraf. Tidak perlu sempurna.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: onWrite,
-              icon: const Icon(Icons.edit_outlined),
-              label: const Text('Tulis jurnal pertama'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_outlined, size: 46),
-            const SizedBox(height: 14),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Coba lagi'),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

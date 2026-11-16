@@ -12,6 +12,8 @@ Last updated: 2026-11-16
 
 ## Completed
 
+- **Dawn Paper** visual direction: warm dawn gradients, soft orbs, floating
+  pill navigation, Plus Jakarta Sans + Lora, and a clay signature rule.
 - GoRouter with auth redirects and a stateful bottom navigation shell.
 - Welcome/privacy onboarding.
 - Register, login, refresh, logout, session restore, account deletion.
@@ -25,6 +27,8 @@ Last updated: 2026-11-16
 - `PRODUCT.md` and `DESIGN.md`.
 - Unit and widget tests for auth, models, router boot, and journal autosave.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers.
+- A debug APK build completed before the final visual pass. Rebuild and test on
+  Android at the next test cycle.
 
 ## Verification
 
@@ -35,17 +39,21 @@ flutter test        # 12 tests pass
 flutter build web --release \
   --dart-define=APP_ENV=development \
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
+flutter build apk --debug \
+  --dart-define=APP_ENV=development \
+  --dart-define=API_BASE_URL=http://10.0.2.2:8081/api/v1
 ```
 
 Authenticated flow was captured at 390×844 against a local backend with the
-mock LLM provider: login, journal list, detail, draft autosave, Companion, and
-profile.
+mock LLM provider: welcome, login, journal list, detail, draft autosave,
+Companion, and profile.
 
 ## Known deviations
 
 - The browser harness is a development convenience. The production target is
-  Android; Phase 1 is not complete until the flow runs on an emulator or the
-  Galaxy A35.
+  Android. The debug APK builds, but Phase 1 is not complete until the flow runs
+  on an emulator or the Galaxy A35. Device testing is scheduled for the next
+  test cycle.
 - The shell currently exposes Journal, Companion, and Profile. Insights is
   Phase 2 and is not shown as a fake tab.
 - The documentation package ships OpenAPI 1.2.0; the backend repository is

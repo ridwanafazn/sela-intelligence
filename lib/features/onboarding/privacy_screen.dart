@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../shared/widgets/dawn_background.dart';
+import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/page_frame.dart';
+import '../../shared/widgets/soft_card.dart';
 
 class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});
@@ -18,63 +21,124 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Privasi dan AI')),
-      body: SafeArea(
-        child: PageFrame(
-          maxWidth: 560,
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Sebelum mulai, ini yang perlu Anda tahu.',
-                style: theme.textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 24),
-              const _Section(
-                title: 'Jurnal adalah milik Anda',
-                body:
-                    'Jurnal disimpan di server SELA, bukan di perangkat ini. '
-                    'Isi jurnal tidak ditampilkan ke publik dan tidak dimasukkan ke log aplikasi.',
-              ),
-              const _Section(
-                title: 'Bagaimana AI memakai konteks',
-                body:
-                    'Companion dan insight memakai jurnal, pesan, dan memory yang Anda izinkan. '
-                    'AI dapat salah. Insight adalah interpretasi, bukan fakta atau diagnosis.',
-              ),
-              const _Section(
-                title: 'Bantuan krisis',
-                body:
-                    'Jika Anda dalam bahaya atau berpikir menyakiti diri, resource krisis '
-                    'selalu tersedia tanpa biaya. SELA bukan pengganti bantuan profesional.',
-              ),
-              const _Section(
-                title: 'Kontrol Anda',
-                body:
-                    'Anda dapat meninjau, mengoreksi, dan menghapus memory. '
-                    'Anda juga dapat menghapus akun beserta seluruh data Anda.',
-              ),
-              const SizedBox(height: 12),
-              CheckboxListTile(
-                value: _accepted,
-                onChanged: (value) =>
-                    setState(() => _accepted = value ?? false),
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: const Text('Saya mengerti dan ingin melanjutkan'),
-              ),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _accepted ? () => context.go('/register') : null,
-                child: const Text('Lanjut ke pendaftaran'),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => context.go('/login'),
-                child: const Text('Sudah punya akun? Masuk'),
-              ),
-            ],
+      backgroundColor: Colors.transparent,
+      body: DawnBackground(
+        child: SafeArea(
+          child: PageFrame(
+            maxWidth: 560,
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _BackButton(onPressed: () => context.go('/welcome')),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Privasi dan AI',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 26),
+                Text.rich(
+                  TextSpan(
+                    style: theme.textTheme.displaySmall,
+                    children: [
+                      const TextSpan(text: 'Sebelum mulai,\nini yang perlu '),
+                      TextSpan(
+                        text: 'Anda tahu',
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          color: AppColors.clay,
+                        ),
+                      ),
+                      const TextSpan(text: '.'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'SELA memakai jurnal sebagai konteks pribadi. Anda tetap memegang kendali.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.muted,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const _PrivacyCard(
+                  icon: Icons.lock_outline,
+                  title: 'Jurnal adalah milik Anda',
+                  body:
+                      'Jurnal disimpan di server SELA, bukan di perangkat ini. '
+                      'Isi jurnal tidak ditampilkan ke publik dan tidak dimasukkan ke log aplikasi.',
+                  tint: AppColors.primaryContainer,
+                ),
+                const SizedBox(height: 12),
+                const _PrivacyCard(
+                  icon: Icons.auto_awesome_outlined,
+                  title: 'Bagaimana AI memakai konteks',
+                  body:
+                      'Companion dan insight memakai jurnal, pesan, dan memory yang Anda izinkan. '
+                      'AI dapat salah. Insight adalah interpretasi, bukan fakta atau diagnosis.',
+                  tint: AppColors.lavenderSoft,
+                ),
+                const SizedBox(height: 12),
+                const _PrivacyCard(
+                  icon: Icons.favorite_border,
+                  title: 'Bantuan krisis',
+                  body:
+                      'Jika Anda dalam bahaya atau berpikir menyakiti diri, resource krisis '
+                      'selalu tersedia tanpa biaya. SELA bukan pengganti bantuan profesional.',
+                  tint: AppColors.claySoft,
+                ),
+                const SizedBox(height: 12),
+                const _PrivacyCard(
+                  icon: Icons.tune,
+                  title: 'Kontrol Anda',
+                  body:
+                      'Anda dapat meninjau, mengoreksi, dan menghapus memory. '
+                      'Anda juga dapat menghapus akun beserta seluruh data Anda.',
+                  tint: AppColors.surfaceVariant,
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(4, 2, 12, 2),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: CheckboxListTile(
+                    value: _accepted,
+                    activeColor: AppColors.primary,
+                    onChanged: (value) =>
+                        setState(() => _accepted = value ?? false),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(
+                      'Saya mengerti dan ingin melanjutkan',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                GradientButton(
+                  label: 'Lanjut ke pendaftaran',
+                  icon: Icons.arrow_forward_rounded,
+                  gradient: AppColors.primaryGradient,
+                  foregroundColor: Colors.white,
+                  onPressed: _accepted ? () => context.go('/register') : null,
+                ),
+                const SizedBox(height: 6),
+                Center(
+                  child: TextButton(
+                    onPressed: () => context.go('/login'),
+                    child: const Text('Sudah punya akun? Masuk'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -82,27 +146,80 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.body});
+class _BackButton extends StatelessWidget {
+  const _BackButton({required this.onPressed});
 
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onPressed,
+        child: Ink(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            shape: BoxShape.circle,
+            boxShadow: AppColors.cardShadow,
+          ),
+          child: const Icon(Icons.arrow_back, size: 20),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrivacyCard extends StatelessWidget {
+  const _PrivacyCard({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.tint,
+  });
+
+  final IconData icon;
   final String title;
   final String body;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
-      child: Column(
+    return SoftCard(
+      border: true,
+      shadow: false,
+      padding: const EdgeInsets.all(15),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 6),
-          Text(
-            body,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.muted,
-              height: 1.6,
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: tint,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, size: 19, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 3),
+                Text(
+                  body,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.muted,
+                    height: 1.55,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

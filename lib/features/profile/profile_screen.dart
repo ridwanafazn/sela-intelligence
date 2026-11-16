@@ -5,6 +5,8 @@ import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/config/app_config.dart';
 import '../../core/providers.dart';
+import '../../shared/widgets/dawn_background.dart';
+import '../../shared/widgets/soft_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -16,147 +18,229 @@ class ProfileScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
-      body: me == null
-          ? const Center(child: Text('Profil tidak tersedia.'))
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-              children: [
-                Row(
+      backgroundColor: Colors.transparent,
+      body: DawnBackground(
+        child: SafeArea(
+          bottom: false,
+          child: me == null
+              ? const Center(child: Text('Profil tidak tersedia.'))
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 112),
                   children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: theme.colorScheme.primaryContainer,
-                      child: Text(
-                        _initial(me.profile.displayName, me.user.email),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w600,
+                    Row(
+                      children: [
+                        Text('Profil', style: theme.textTheme.headlineMedium),
+                        const Spacer(),
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: AppColors.success,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Aktif',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.success,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 18),
+                    SoftCard(
+                      padding: const EdgeInsets.all(20),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFF9E2D2), Color(0xFFEDE8FA)],
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            me.profile.displayName?.trim().isNotEmpty == true
-                                ? me.profile.displayName!
-                                : 'Tanpa nama',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  AppColors.primaryContainer,
+                                  AppColors.lavenderSoft,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              _initial(me.profile.displayName, me.user.email),
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                color: AppColors.primaryDeep,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            me.user.email,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  me.profile.displayName?.trim().isNotEmpty ==
+                                          true
+                                      ? me.profile.displayName!
+                                      : 'Tanpa nama',
+                                  style: theme.textTheme.titleLarge,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  me.user.email,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Ruang refleksi pribadi',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _Section(
-                  title: 'Preferensi',
-                  children: [
-                    _InfoRow(
-                      icon: Icons.translate,
-                      label: 'Bahasa',
-                      value: _languageLabel(me.profile.language),
-                    ),
-                    _InfoRow(
-                      icon: Icons.schedule,
-                      label: 'Zona waktu',
-                      value: me.profile.timezone,
-                    ),
-                    _InfoRow(
-                      icon: Icons.forum_outlined,
-                      label: 'Gaya komunikasi',
-                      value: _styleLabel(me.profile.communicationStyle),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _Section(
-                  title: 'Privasi',
-                  children: [
-                    _InfoRow(
-                      icon: Icons.shield_outlined,
-                      label: 'Data jurnal',
-                      value: 'Server SELA',
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
-                      child: Text(
-                        'Isi jurnal tidak ditampilkan ke publik dan tidak masuk ke log aplikasi. '
-                        'Anda dapat menghapus akun beserta seluruh data.',
-                        style: TextStyle(fontSize: 12, color: AppColors.muted),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _Section(
-                  title: 'Pengembangan',
-                  children: [
-                    _InfoRow(
-                      icon: Icons.dns_outlined,
-                      label: 'API',
-                      value: AppConfig.isDevelopment
-                          ? 'Lokal'
-                          : AppConfig.environmentLabel,
-                    ),
-                    _InfoRow(
-                      icon: Icons.tune,
-                      label: 'Environment',
-                      value: AppConfig.environmentLabel,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                      child: Text(
-                        AppConfig.apiBaseUrl,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.muted,
+                    const SizedBox(height: 20),
+                    _Section(
+                      title: 'Preferensi',
+                      children: [
+                        _InfoRow(
+                          icon: Icons.translate,
+                          label: 'Bahasa',
+                          value: _languageLabel(me.profile.language),
                         ),
+                        _InfoRow(
+                          icon: Icons.schedule,
+                          label: 'Zona waktu',
+                          value: me.profile.timezone,
+                        ),
+                        _InfoRow(
+                          icon: Icons.forum_outlined,
+                          label: 'Gaya komunikasi',
+                          value: _styleLabel(me.profile.communicationStyle),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _Section(
+                      title: 'Privasi',
+                      children: [
+                        _InfoRow(
+                          icon: Icons.shield_outlined,
+                          label: 'Data jurnal',
+                          value: 'Server SELA',
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
+                          child: Text(
+                            'Isi jurnal tidak ditampilkan ke publik dan tidak masuk ke log aplikasi. '
+                            'Anda dapat menghapus akun beserta seluruh data.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.5,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _Section(
+                      title: 'Pengembangan',
+                      children: [
+                        _InfoRow(
+                          icon: Icons.dns_outlined,
+                          label: 'API',
+                          value: AppConfig.isDevelopment
+                              ? 'localhost'
+                              : 'Cloud Run',
+                        ),
+                        _InfoRow(
+                          icon: Icons.tune,
+                          label: 'Environment',
+                          value: _environmentLabel(),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                          child: Text(
+                            AppConfig.apiBaseUrl,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
+                          child: Text(
+                            'Fase 1 · fondasi aplikasi. Jangan gunakan data jurnal asli di lingkungan ini.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    SoftCard(
+                      onTap: () =>
+                          ref.read(authControllerProvider.notifier).logout(),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 16,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.logout, color: AppColors.primary),
+                          const SizedBox(width: 12),
+                          Text('Keluar', style: theme.textTheme.titleMedium),
+                          const Spacer(),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 14,
+                            color: AppColors.outline,
+                          ),
+                        ],
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
-                      child: Text(
-                        'Fase 1 · fondasi aplikasi. Jangan gunakan data jurnal asli di lingkungan ini.',
-                        style: TextStyle(fontSize: 12, color: AppColors.muted),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: () => _confirmDelete(context, ref),
+                      icon: Icon(
+                        Icons.delete_forever,
+                        color: theme.colorScheme.error,
+                      ),
+                      label: Text(
+                        'Hapus akun',
+                        style: TextStyle(color: theme.colorScheme.error),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      ref.read(authControllerProvider.notifier).logout(),
-                  icon: const Icon(Icons.logout),
-                  label: const Text('Keluar'),
-                ),
-                const SizedBox(height: 10),
-                TextButton.icon(
-                  onPressed: () => _confirmDelete(context, ref),
-                  icon: Icon(
-                    Icons.delete_forever,
-                    color: theme.colorScheme.error,
-                  ),
-                  label: Text(
-                    'Hapus akun',
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
-                ),
-              ],
-            ),
+        ),
+      ),
     );
+  }
+
+  String _environmentLabel() {
+    return switch (AppConfig.environment) {
+      AppEnvironment.development => 'Lokal',
+      AppEnvironment.staging => 'Staging',
+      AppEnvironment.production => 'Produksi',
+    };
   }
 
   String _languageLabel(String value) {
@@ -290,21 +374,15 @@ class _Section extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.outline,
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            title,
+            style: theme.textTheme.labelLarge?.copyWith(color: AppColors.muted),
           ),
         ),
-        const SizedBox(height: 6),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
-          ),
+        SoftCard(
+          padding: const EdgeInsets.all(16),
           child: Column(children: children),
         ),
       ],
@@ -327,11 +405,19 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: theme.colorScheme.outline),
-          const SizedBox(width: 10),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceVariant,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 16, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
           Text(label, style: theme.textTheme.bodyMedium),
           const Spacer(),
           Flexible(
@@ -340,7 +426,8 @@ class _InfoRow extends StatelessWidget {
               textAlign: TextAlign.right,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

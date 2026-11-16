@@ -29,7 +29,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ruang tenang untuk memahami diri.'), findsOneWidget);
+    expect(find.text('SELA'), findsOneWidget);
     expect(find.text('Mulai'), findsOneWidget);
   });
 

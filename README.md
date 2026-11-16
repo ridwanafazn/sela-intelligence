@@ -20,13 +20,15 @@ Implemented in this repository:
 - Companion conversation list, chat, and idempotent message sending.
 - Profile overview, logout, and re-authenticated account deletion.
 - Welcome and privacy/AI onboarding.
-- Calm paper-and-ink design system with bundled Lora and Inter fonts.
+- Dawn Paper design system: warm gradients, soft orbs, floating pill
+  navigation, and bundled Plus Jakarta Sans + Lora fonts.
 - Unit and widget tests for auth, models, router boot, and journal autosave.
 
 Not included yet:
 
 - Insights module and memory controls (Phase 2).
-- Android emulator/device validation (browser harness used for Phase 1).
+- Android emulator/device validation. A debug APK build completed before the
+  final visual pass; rebuild and validate at the next test cycle.
 - Offline journal database and sync (Phase 3).
 - Payments, push notifications, analytics, and crash reporting.
 
@@ -64,6 +66,18 @@ Product truth and design decisions are recorded locally in `PRODUCT.md` and
 - `flutter_secure_storage` for tokens.
 - `shared_preferences` reserved for non-sensitive preferences.
 - `intl` and Flutter localizations for Indonesian.
+- Plus Jakarta Sans for UI and headlines; Lora for journal writing and reading.
+
+## Design direction
+
+**Dawn Paper.** Warm cream paper, forest ink, peach and lavender dawn gradients,
+soft orbs, generous 24 dp surfaces, a floating pill navigation bar, and a clay
+rule as the recurring signature. The character is soft, friendly, and premium
+like the reference wellness app, without copying its purple palette or adding
+streak/score mechanics.
+
+`DESIGN.md` holds the tokens, type scale, shape, motion, and anti-patterns.
+`PRODUCT.md` holds product truth and phase context.
 
 ## Run the backend locally
 

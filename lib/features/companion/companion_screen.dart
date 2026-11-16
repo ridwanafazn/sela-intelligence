@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
+import '../../shared/widgets/dawn_background.dart';
+import '../../shared/widgets/soft_orb.dart';
 import 'companion_models.dart';
 import 'companion_repository.dart';
 
@@ -216,9 +219,78 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Companion'),
-        actions: [
+      backgroundColor: Colors.transparent,
+      body: DawnBackground(
+        child: SafeArea(
+          bottom: false,
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  children: [
+                    _buildHeader(theme),
+                    if (_conversations.length > 1)
+                      _buildConversationChips(theme),
+                    Expanded(
+                      child: _messages.isEmpty
+                          ? _Welcome(onPrompt: _usePrompt)
+                          : ListView.builder(
+                              controller: _scrollController,
+                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                              itemCount: _messages.length,
+                              itemBuilder: (context, index) =>
+                                  _Bubble(message: _messages[index]),
+                            ),
+                    ),
+                    if (_error != null)
+                      Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.errorSoft,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          _error!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ),
+                    _buildComposer(theme),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 16, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Companion', style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Ruang untuk berpikir dengan suara.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SoftOrb(
+            size: 44,
+            colors: [AppColors.lavender, AppColors.peach],
+          ),
+          const SizedBox(width: 8),
           IconButton(
             tooltip: 'Percakapan baru',
             onPressed: _loading ? null : _newConversation,
@@ -226,104 +298,80 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                if (_conversations.length > 1)
-                  SizedBox(
-                    height: 48,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: _conversations.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        final conversation = _conversations[index];
-                        return ChoiceChip(
-                          label: Text(
-                            conversation.displayTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          selected: _selected?.id == conversation.id,
-                          onSelected: (_) => _select(conversation),
-                        );
-                      },
-                    ),
-                  ),
-                Expanded(
-                  child: _messages.isEmpty
-                      ? _Welcome(onPrompt: _usePrompt)
-                      : ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                          itemCount: _messages.length,
-                          itemBuilder: (context, index) =>
-                              _MessageBubble(message: _messages[index]),
-                        ),
-                ),
-                if (_error != null)
-                  Container(
-                    width: double.infinity,
-                    color: theme.colorScheme.errorContainer,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    child: Text(
-                      _error!,
-                      style: TextStyle(
-                        color: theme.colorScheme.onErrorContainer,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _inputController,
-                            minLines: 1,
-                            maxLines: 4,
-                            textInputAction: TextInputAction.newline,
-                            onChanged: (_) {
-                              if (_pendingContent != null &&
-                                  _inputController.text.trim() !=
-                                      _pendingContent) {
-                                _pendingKey = null;
-                                _pendingContent = null;
-                              }
-                            },
-                            decoration: const InputDecoration(
-                              hintText: 'Tulis pesan...',
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton.filled(
-                          onPressed: _sending ? null : _send,
-                          icon: _sending
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.arrow_upward),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+    );
+  }
+
+  Widget _buildConversationChips(ThemeData theme) {
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: _conversations.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final conversation = _conversations[index];
+          final selected = _selected?.id == conversation.id;
+          return ChoiceChip(
+            label: Text(
+              conversation.displayTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
+            selected: selected,
+            onSelected: (_) => _select(conversation),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildComposer(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 6, 6, 6),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: AppColors.cardShadow,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _inputController,
+                minLines: 1,
+                maxLines: 4,
+                textInputAction: TextInputAction.newline,
+                onChanged: (_) {
+                  if (_pendingContent != null &&
+                      _inputController.text.trim() != _pendingContent) {
+                    _pendingKey = null;
+                    _pendingContent = null;
+                  }
+                },
+                decoration: const InputDecoration(
+                  hintText: 'Tulis pesan...',
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  filled: false,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            _SendButton(sending: _sending, onPressed: _send),
+          ],
+        ),
+      ),
     );
   }
 
@@ -333,8 +381,50 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   }
 }
 
-class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message});
+class _SendButton extends StatelessWidget {
+  const _SendButton({required this.sending, required this.onPressed});
+
+  final bool sending;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: sending ? 0.5 : 1,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: sending ? null : onPressed,
+          child: Ink(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.primary, AppColors.primaryDeep],
+              ),
+            ),
+            child: sending
+                ? const Padding(
+                    padding: EdgeInsets.all(13),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.arrow_upward, color: Colors.white, size: 20),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.message});
 
   final CompanionMessage message;
 
@@ -342,20 +432,30 @@ class _MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isUser = message.isUser;
+    final time = DateFormat(
+      'HH.mm',
+      'id_ID',
+    ).format(message.createdAt.toLocal());
+
     final bubble = Container(
-      constraints: const BoxConstraints(maxWidth: 560),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      constraints: const BoxConstraints(maxWidth: 300),
+      padding: const EdgeInsets.fromLTRB(15, 12, 15, 11),
       decoration: BoxDecoration(
-        color: isUser ? theme.colorScheme.primaryContainer : AppColors.surface,
-        border: isUser
-            ? null
-            : Border.all(color: theme.colorScheme.outlineVariant),
+        gradient: isUser
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF8DCCB), Color(0xFFF0C7B4)],
+              )
+            : null,
+        color: isUser ? null : AppColors.surface,
         borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(16),
-          topRight: const Radius.circular(16),
-          bottomLeft: Radius.circular(isUser ? 16 : 4),
-          bottomRight: Radius.circular(isUser ? 4 : 16),
+          topLeft: const Radius.circular(22),
+          topRight: const Radius.circular(22),
+          bottomLeft: Radius.circular(isUser ? 22 : 6),
+          bottomRight: Radius.circular(isUser ? 6 : 22),
         ),
+        boxShadow: isUser ? null : AppColors.cardShadow,
       ),
       child: SelectableText(
         message.content,
@@ -363,26 +463,26 @@ class _MessageBubble extends StatelessWidget {
       ),
     );
 
-    return Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: isUser
-            ? bubble
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'SELA',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.primary,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  bubble,
-                ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: isUser
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 5, left: 4, right: 4),
+            child: Text(
+              isUser ? time : 'SELA · $time',
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                color: AppColors.muted,
+                letterSpacing: isUser ? 0 : 0.6,
               ),
+            ),
+          ),
+          bubble,
+        ],
       ),
     );
   }
@@ -407,28 +507,26 @@ class _Welcome extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.spa_outlined,
-              size: 46,
-              color: theme.colorScheme.primary,
+            const SoftOrb(
+              size: 108,
+              colors: [AppColors.lavender, AppColors.peach],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 22),
             Text(
-              'Saya di sini untuk menemani',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              'Mau mulai dari mana?',
+              style: theme.textTheme.headlineSmall,
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               'Ceritakan apa yang sedang Anda pikirkan. Saya tidak menggantikan bantuan profesional.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                height: 1.5,
+                color: AppColors.muted,
+                height: 1.55,
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             Wrap(
               spacing: 8,
               runSpacing: 8,

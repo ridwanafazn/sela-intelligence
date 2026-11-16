@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
+import '../../shared/widgets/dawn_background.dart';
+import '../../shared/widgets/soft_card.dart';
 import 'journal_models.dart';
 import 'journal_repository.dart';
 
@@ -129,96 +131,200 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
     final entry = _entry;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Jurnal'),
-        actions: [
-          IconButton(
-            tooltip: 'Edit',
-            onPressed: entry == null ? null : _edit,
-            icon: const Icon(Icons.edit_outlined),
-          ),
-          IconButton(
-            tooltip: 'Hapus',
-            onPressed: entry == null ? null : _delete,
-            icon: const Icon(Icons.delete_outline),
-          ),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+      backgroundColor: Colors.transparent,
+      body: DawnBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Row(
                   children: [
-                    Text(_error!, textAlign: TextAlign.center),
-                    const SizedBox(height: 14),
-                    OutlinedButton(
-                      onPressed: _load,
-                      child: const Text('Coba lagi'),
+                    _CircleButton(
+                      icon: Icons.arrow_back,
+                      tooltip: 'Kembali',
+                      onPressed: () => context.pop(),
+                    ),
+                    const Spacer(),
+                    _CircleButton(
+                      icon: Icons.edit_outlined,
+                      tooltip: 'Edit',
+                      onPressed: entry == null ? null : _edit,
+                    ),
+                    const SizedBox(width: 8),
+                    _CircleButton(
+                      icon: Icons.delete_outline,
+                      tooltip: 'Hapus',
+                      onPressed: entry == null ? null : _delete,
+                      danger: true,
                     ),
                   ],
                 ),
               ),
-            )
-          : entry == null
-          ? const Center(child: Text('Jurnal tidak ditemukan.'))
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (entry.isDraft)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Chip(
-                        label: const Text('Draf'),
-                        backgroundColor: theme.colorScheme.secondaryContainer,
+              Expanded(
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _error != null
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: SoftCard(
+                            child: Column(
+                              children: [
+                                Text(
+                                  _error!,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                                const SizedBox(height: 14),
+                                OutlinedButton(
+                                  onPressed: _load,
+                                  child: const Text('Coba lagi'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    : entry == null
+                    ? const Center(child: Text('Jurnal tidak ditemukan.'))
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 18, 24, 40),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface,
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: AppColors.cardShadow,
+                                  ),
+                                  child: Text(
+                                    DateFormat(
+                                      'EEEE, d MMMM yyyy',
+                                      'id_ID',
+                                    ).format(
+                                      DateTime.tryParse(entry.entryDate) ??
+                                          entry.createdAt,
+                                    ),
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: AppColors.muted,
+                                    ),
+                                  ),
+                                ),
+                                if (entry.isDraft) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.claySoft,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      'Draf',
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(color: AppColors.clay),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 22),
+                            Text(
+                              entry.displayTitle,
+                              style: const TextStyle(
+                                fontFamily: 'Lora',
+                                fontSize: 30,
+                                height: 1.3,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Container(
+                              width: 42,
+                              height: 3,
+                              decoration: BoxDecoration(
+                                color: AppColors.clay,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            SelectableText(
+                              entry.content,
+                              style: const TextStyle(
+                                fontFamily: 'Lora',
+                                fontSize: 18,
+                                height: 1.8,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                            Text(
+                              'Versi ${entry.version}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: AppColors.outline,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  Text(
-                    entry.displayTitle,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(
-                      DateTime.tryParse(entry.entryDate) ?? entry.createdAt,
-                    ),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.muted,
-                    ),
-                  ),
-                  Container(
-                    width: 34,
-                    height: 2,
-                    margin: const EdgeInsets.only(top: 14, bottom: 22),
-                    color: AppColors.clay,
-                  ),
-                  SelectableText(
-                    entry.content,
-                    style: const TextStyle(
-                      fontFamily: 'Lora',
-                      fontSize: 18,
-                      height: 1.75,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Text(
-                    'Versi ${entry.version}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.outline,
-                    ),
-                  ),
-                ],
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CircleButton extends StatelessWidget {
+  const _CircleButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onPressed,
+          child: Ink(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+              boxShadow: AppColors.cardShadow,
             ),
+            child: Icon(
+              icon,
+              size: 20,
+              color: danger ? AppColors.error : AppColors.ink,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

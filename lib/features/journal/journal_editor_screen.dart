@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
+import '../../shared/widgets/dawn_background.dart';
 import 'journal_models.dart';
 import 'journal_repository.dart';
 
@@ -43,8 +44,6 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   bool _pendingPop = false;
   bool _allowPop = false;
   String? _pendingStatus;
-
-  bool get _isNew => _entry == null;
 
   @override
   void initState() {
@@ -429,6 +428,17 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     return _dirty ? Icons.edit_outlined : Icons.cloud_done_outlined;
   }
 
+  Future<void> _handleBack() async {
+    if (_dirty || _saving) {
+      await _confirmDiscard();
+      return;
+    }
+    setState(() => _allowPop = true);
+    if (mounted) {
+      context.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -441,144 +451,287 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         await _confirmDiscard();
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(_isNew ? 'Tulis jurnal' : 'Edit jurnal'),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: TextButton(
-                onPressed: _saving || _loading || _conflict ? null : _publish,
-                child: _saving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Terbitkan'),
+        backgroundColor: Colors.transparent,
+        body: DawnBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: Row(
+                    children: [
+                      _EditorCircleButton(
+                        icon: Icons.arrow_back,
+                        tooltip: 'Kembali',
+                        onPressed: _handleBack,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: _StatusPill(
+                            icon: _saveIcon,
+                            label: _saveLabel,
+                            color: _saveColor(context),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _PublishButton(
+                        enabled: !_saving && !_loading && !_conflict,
+                        onPressed: _publish,
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: _loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _error != null && _entry == null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(_error!, textAlign: TextAlign.center),
+                                const SizedBox(height: 14),
+                                OutlinedButton(
+                                  onPressed: _loadEntry,
+                                  child: const Text('Coba lagi'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TextField(
+                                controller: _titleController,
+                                textInputAction: TextInputAction.next,
+                                onChanged: _onChanged,
+                                style: const TextStyle(
+                                  fontFamily: 'Lora',
+                                  fontSize: 27,
+                                  height: 1.3,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.ink,
+                                ),
+                                decoration: const InputDecoration(
+                                  hintText: 'Judul (opsional)',
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  errorBorder: InputBorder.none,
+                                  focusedErrorBorder: InputBorder.none,
+                                  filled: false,
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ),
+                              Container(
+                                width: 38,
+                                height: 3,
+                                margin: const EdgeInsets.only(
+                                  top: 12,
+                                  bottom: 14,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.clay,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                              if (_error != null)
+                                Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 10),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.errorSoft,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _error!,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: AppColors.error,
+                                              ),
+                                        ),
+                                      ),
+                                      if (_conflict)
+                                        TextButton(
+                                          onPressed: _reload,
+                                          child: const Text('Muat ulang'),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              Expanded(
+                                child: TextField(
+                                  controller: _contentController,
+                                  expands: true,
+                                  maxLines: null,
+                                  minLines: null,
+                                  keyboardType: TextInputType.multiline,
+                                  textAlignVertical: TextAlignVertical.top,
+                                  onChanged: _onChanged,
+                                  style: const TextStyle(
+                                    fontFamily: 'Lora',
+                                    fontSize: 18,
+                                    height: 1.8,
+                                    color: AppColors.ink,
+                                  ),
+                                  decoration: const InputDecoration(
+                                    hintText:
+                                        'Apa yang ingin Anda catat hari ini?',
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    errorBorder: InputBorder.none,
+                                    focusedErrorBorder: InputBorder.none,
+                                    filled: false,
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditorCircleButton extends StatelessWidget {
+  const _EditorCircleButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onPressed,
+          child: Ink(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+              boxShadow: AppColors.cardShadow,
+            ),
+            child: Icon(icon, size: 20),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 190),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: color,
               ),
             ),
-          ],
-        ),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _error != null && _entry == null
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 14),
-                      OutlinedButton(
-                        onPressed: _loadEntry,
-                        child: const Text('Coba lagi'),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(_saveIcon, size: 15, color: _saveColor(context)),
-                          const SizedBox(width: 6),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 180),
-                            child: Text(
-                              _saveLabel,
-                              key: ValueKey(_saveLabel),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: _saveColor(context),
-                              ),
-                            ),
-                          ),
-                          if (_conflict) ...[
-                            const SizedBox(width: 4),
-                            TextButton(
-                              onPressed: _reload,
-                              child: const Text('Muat ulang'),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _titleController,
-                        textInputAction: TextInputAction.next,
-                        onChanged: _onChanged,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontFamily: 'Lora',
-                        ),
-                        decoration: const InputDecoration(
-                          hintText: 'Judul (opsional)',
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                      Container(
-                        width: 34,
-                        height: 2,
-                        margin: const EdgeInsets.only(top: 10, bottom: 12),
-                        color: AppColors.clay,
-                      ),
-                      if (_error != null)
-                        Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.errorContainer,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            _error!,
-                            style: TextStyle(
-                              color: theme.colorScheme.onErrorContainer,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      Expanded(
-                        child: TextField(
-                          controller: _contentController,
-                          expands: true,
-                          maxLines: null,
-                          minLines: null,
-                          textAlignVertical: TextAlignVertical.top,
-                          onChanged: _onChanged,
-                          style: const TextStyle(
-                            fontFamily: 'Lora',
-                            fontSize: 18,
-                            height: 1.7,
-                            color: AppColors.ink,
-                          ),
-                          decoration: const InputDecoration(
-                            hintText: 'Apa yang ingin Anda catat hari ini?',
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            errorBorder: InputBorder.none,
-                            focusedErrorBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PublishButton extends StatelessWidget {
+  const _PublishButton({required this.enabled, required this.onPressed});
+
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: enabled ? onPressed : null,
+          child: Ink(
+            height: 42,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.primary, AppColors.primaryDeep],
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Center(
+              child: Text(
+                'Terbitkan',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,4 +1,4 @@
-import fs from 'node:fs/promises';
+﻿import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const baseUrl = process.argv[2] ?? 'http://127.0.0.1:8095';
@@ -94,14 +94,14 @@ await send('Emulation.setDeviceMetricsOverride', {
   mobile: true,
 });
 
-await navigate('/login', 6000);
+await navigate('/login', 12000);
 await shot('flow_01_login.png');
 
-await click(195, 199);
+await click(195, 307);
 await type('preview@sela.local');
-await click(195, 259);
+await click(195, 367);
 await type('Preview!2026');
-await click(195, 327);
+await click(195, 435);
 await wait(5000);
 await shot('flow_02_journal_list.png');
 
@@ -111,7 +111,7 @@ if (journalId) {
 }
 
 await navigate('/journal/new', 3000);
-await click(195, 420);
+await click(195, 300);
 await type(
   'Malam ini saya ingin menulis satu hal yang saya syukuri: waktu tenang setelah hari yang sibuk.',
 );
