@@ -40,14 +40,16 @@ The project documentation package is maintained outside this repository:
 C:\Users\Ridwan\Documents\Default Project\sela-documentation
 ```
 
-Read these before changing product behavior:
+Read-only reference copies are included locally:
 
-- `sela-mobile/docs/flutter/01-development-guide.md`
-- `sela-mobile/docs/flutter/02-ui-ux-specification.md`
-- `sela-mobile/docs/flutter/03-mobile-implementation.md`
-- `sela-mobile/docs/flutter/04-testing-and-release.md`
-- `sela-backend/docs/shared/09-roadmap.md`
-- `sela-backend/docs/shared/openapi.yaml`
+- `docs/flutter/01-development-guide.md`
+- `docs/flutter/02-ui-ux-specification.md`
+- `docs/flutter/03-mobile-implementation.md`
+- `docs/flutter/04-testing-and-release.md`
+- `docs/shared/09-roadmap.md`
+
+The copies are described in `docs/README.md`. The canonical package remains the
+source of truth; update it and re-copy rather than editing the local copies.
 
 The documentation package ships OpenAPI **1.2.0**. The implemented backend
 repository `sela-server` is at **1.3.0** with the same paths plus newer error

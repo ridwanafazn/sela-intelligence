@@ -23,8 +23,10 @@ Last updated: 2026-11-16
   `If-Match`, and `Idempotency-Key`.
 - Companion conversation list, chat, and idempotent sends.
 - Profile overview, environment label, logout, and re-authenticated deletion.
-- Paper-and-ink design system with bundled Lora and Inter fonts.
-- `PRODUCT.md` and `DESIGN.md`.
+- Dawn Paper design system with bundled Plus Jakarta Sans + Lora.
+- `PRODUCT.md`, `DESIGN.md`, and `MOBILE-PHASES.md`.
+- Read-only copies of the canonical mobile docs in `docs/flutter/` and
+  `docs/shared/09-roadmap.md`; see `docs/README.md`.
 - Unit and widget tests for auth, models, router boot, and journal autosave.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers.
 - A debug APK build completed before the final visual pass. Rebuild and test on

@@ -1,7 +1,9 @@
 # SELA Mobile — Phase Focus
 
-Acuan: `sela-documentation/sela-mobile/docs/flutter/*` dan
-`sela-documentation/sela-backend/docs/shared/09-roadmap.md`.
+Acuan lokal: `docs/flutter/*` dan `docs/shared/09-roadmap.md`.
+Sumber kanonik: `C:\Users\Ridwan\Documents\Default Project\sela-documentation`.
+Checklist ini adalah ringkasan turunan, bukan salinan verbatim; status diambil
+dari kondisi repo mobile saat ini.
 
 Legend: ✅ selesai · 🟡 sebagian · ⬜ belum · ⛔ terblokir
 
