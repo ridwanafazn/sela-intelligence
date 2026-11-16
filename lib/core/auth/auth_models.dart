@@ -1,0 +1,100 @@
+class User {
+  const User({required this.id, required this.email, required this.createdAt});
+
+  final String id;
+  final String email;
+  final DateTime createdAt;
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['id'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+      createdAt:
+          DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
+}
+
+class Profile {
+  const Profile({
+    required this.displayName,
+    required this.language,
+    required this.timezone,
+    required this.communicationStyle,
+  });
+
+  final String? displayName;
+  final String language;
+  final String timezone;
+  final String communicationStyle;
+
+  factory Profile.fromJson(Map<String, dynamic> json) {
+    return Profile(
+      displayName: json['display_name'] as String?,
+      language: json['language'] as String? ?? 'id',
+      timezone: json['timezone'] as String? ?? 'Asia/Jakarta',
+      communicationStyle:
+          json['communication_style'] as String? ?? 'supportive',
+    );
+  }
+}
+
+class Me {
+  const Me({required this.user, required this.profile});
+
+  final User user;
+  final Profile profile;
+
+  factory Me.fromJson(Map<String, dynamic> json) {
+    final userJson = json['user'];
+    final profileJson = json['profile'];
+    if (userJson is! Map<String, dynamic> ||
+        profileJson is! Map<String, dynamic>) {
+      throw const FormatException('Invalid /me payload');
+    }
+    return Me(
+      user: User.fromJson(userJson),
+      profile: Profile.fromJson(profileJson),
+    );
+  }
+}
+
+class TokenPair {
+  const TokenPair({
+    required this.accessToken,
+    required this.refreshToken,
+    required this.expiresAt,
+  });
+
+  final String accessToken;
+  final String refreshToken;
+  final DateTime expiresAt;
+
+  factory TokenPair.fromAuthData(Map<String, dynamic> data) {
+    final expiresIn = (data['expires_in'] as num?)?.toInt() ?? 900;
+    return TokenPair(
+      accessToken: data['access_token'] as String? ?? '',
+      refreshToken: data['refresh_token'] as String? ?? '',
+      expiresAt: DateTime.now().toUtc().add(Duration(seconds: expiresIn)),
+    );
+  }
+
+  factory TokenPair.fromStorageJson(Map<String, dynamic> json) {
+    return TokenPair(
+      accessToken: json['access_token'] as String? ?? '',
+      refreshToken: json['refresh_token'] as String? ?? '',
+      expiresAt:
+          DateTime.tryParse(json['expires_at'] as String? ?? '') ??
+          DateTime.now().toUtc(),
+    );
+  }
+
+  Map<String, dynamic> toStorageJson() {
+    return {
+      'access_token': accessToken,
+      'refresh_token': refreshToken,
+      'expires_at': expiresAt.toUtc().toIso8601String(),
+    };
+  }
+}

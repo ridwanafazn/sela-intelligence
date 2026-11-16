@@ -1,0 +1,84 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../core/api/api_client.dart';
+import '../../core/api/api_envelope.dart';
+import '../../core/providers.dart';
+import 'companion_models.dart';
+
+abstract class CompanionRepository {
+  Future<List<Conversation>> listConversations({int limit = 20});
+
+  Future<Conversation> createConversation({String? title});
+
+  Future<List<CompanionMessage>> listMessages(
+    String conversationId, {
+    int limit = 50,
+  });
+
+  Future<SendResult> sendMessage({
+    required String conversationId,
+    required String content,
+    String? idempotencyKey,
+  });
+}
+
+class HttpCompanionRepository implements CompanionRepository {
+  HttpCompanionRepository(this._api);
+
+  final ApiClient _api;
+  final Uuid _uuid = const Uuid();
+
+  @override
+  Future<List<Conversation>> listConversations({int limit = 20}) async {
+    final response = await _api.get('/conversations', query: {'limit': limit});
+    return dataList(response)
+        .whereType<Map<String, dynamic>>()
+        .map(Conversation.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<Conversation> createConversation({String? title}) async {
+    final response = await _api.post(
+      '/conversations',
+      data: {
+        if (title != null && title.trim().isNotEmpty) 'title': title.trim(),
+      },
+    );
+    return Conversation.fromJson(dataMap(response));
+  }
+
+  @override
+  Future<List<CompanionMessage>> listMessages(
+    String conversationId, {
+    int limit = 50,
+  }) async {
+    final response = await _api.get(
+      '/conversations/$conversationId/messages',
+      query: {'limit': limit},
+    );
+    return dataList(response)
+        .whereType<Map<String, dynamic>>()
+        .map(CompanionMessage.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<SendResult> sendMessage({
+    required String conversationId,
+    required String content,
+    String? idempotencyKey,
+  }) async {
+    final response = await _api.post(
+      '/conversations/$conversationId/messages',
+      headers: {'Idempotency-Key': idempotencyKey ?? _uuid.v4()},
+      data: {'content': content},
+    );
+    return SendResult.fromJson(dataMap(response));
+  }
+}
+
+final companionRepositoryProvider = Provider<CompanionRepository>((ref) {
+  return HttpCompanionRepository(ref.watch(apiClientProvider));
+});

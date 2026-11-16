@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/auth/auth_controller.dart';
+import '../core/providers.dart';
+import '../features/auth/login_screen.dart';
+import '../features/auth/register_screen.dart';
+import '../features/companion/companion_screen.dart';
+import '../features/journal/journal_detail_screen.dart';
+import '../features/journal/journal_editor_screen.dart';
+import '../features/journal/journal_list_screen.dart';
+import '../features/journal/journal_models.dart';
+import '../features/onboarding/privacy_screen.dart';
+import '../features/onboarding/welcome_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/shell/home_shell.dart';
+import 'splash_screen.dart';
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final status = ValueNotifier<AuthStatus>(
+    ref.read(authControllerProvider).status,
+  );
+  ref.listen<AuthState>(authControllerProvider, (previous, next) {
+    if (status.value != next.status) {
+      status.value = next.status;
+    }
+  });
+
+  final router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: '/splash',
+    refreshListenable: status,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      final location = state.matchedLocation;
+      const authLocations = {'/welcome', '/privacy', '/login', '/register'};
+
+      if (auth.status == AuthStatus.loading) {
+        return location == '/splash' ? null : '/splash';
+      }
+
+      if (auth.status == AuthStatus.unauthenticated) {
+        if (authLocations.contains(location)) {
+          return null;
+        }
+        return '/welcome';
+      }
+
+      if (location == '/splash' || authLocations.contains(location)) {
+        return '/journal';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/privacy', builder: (_, _) => const PrivacyScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: '/journal/new',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const JournalEditorScreen(),
+      ),
+      GoRoute(
+        path: '/journal/:id/edit',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra;
+          return JournalEditorScreen(
+            entryId: state.pathParameters['id'],
+            entry: extra is JournalEntry ? extra : null,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/journal/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            JournalDetailScreen(entryId: state.pathParameters['id'] ?? ''),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return HomeShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/journal',
+                builder: (_, _) => const JournalListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/companion',
+                builder: (_, _) => const CompanionScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+
+  ref.onDispose(() {
+    status.dispose();
+    router.dispose();
+  });
+  return router;
+});

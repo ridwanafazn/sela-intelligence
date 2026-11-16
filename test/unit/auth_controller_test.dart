@@ -1,0 +1,114 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sela/core/auth/auth_controller.dart';
+import 'package:sela/core/auth/auth_models.dart';
+import 'package:sela/core/auth/token_store.dart';
+import 'package:sela/core/providers.dart';
+
+import '../helpers/fake_auth_repository.dart';
+
+void main() {
+  test('initialize without a token is unauthenticated', () async {
+    final store = MemoryTokenStore();
+    final repository = FakeAuthRepository();
+    final container = ProviderContainer(
+      overrides: [
+        tokenStoreProvider.overrideWithValue(store),
+        authRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(authControllerProvider.notifier).initialize();
+
+    expect(
+      container.read(authControllerProvider).status,
+      AuthStatus.unauthenticated,
+    );
+    expect(repository.meCalls, 0);
+  });
+
+  test('initialize with a token restores the session', () async {
+    final store = MemoryTokenStore();
+    await store.write(
+      TokenPair(
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 5)),
+      ),
+    );
+    final repository = FakeAuthRepository();
+    final container = ProviderContainer(
+      overrides: [
+        tokenStoreProvider.overrideWithValue(store),
+        authRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(authControllerProvider.notifier).initialize();
+
+    final state = container.read(authControllerProvider);
+    expect(state.status, AuthStatus.authenticated);
+    expect(state.me?.user.email, 'ridwan@example.com');
+    expect(repository.meCalls, 1);
+  });
+
+  test('login authenticates and logout clears the token', () async {
+    final store = MemoryTokenStore();
+    final repository = FakeAuthRepository();
+    final container = ProviderContainer(
+      overrides: [
+        tokenStoreProvider.overrideWithValue(store),
+        authRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final controller = container.read(authControllerProvider.notifier);
+    await controller.login(email: 'ridwan@example.com', password: 'password');
+
+    expect(
+      container.read(authControllerProvider).status,
+      AuthStatus.authenticated,
+    );
+
+    await store.write(
+      TokenPair(
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 5)),
+      ),
+    );
+    await controller.logout();
+
+    expect(
+      container.read(authControllerProvider).status,
+      AuthStatus.unauthenticated,
+    );
+    expect(repository.loggedOut, isTrue);
+    expect(await store.read(), isNull);
+  });
+
+  test('delete account returns to unauthenticated state', () async {
+    final store = MemoryTokenStore();
+    final repository = FakeAuthRepository();
+    final container = ProviderContainer(
+      overrides: [
+        tokenStoreProvider.overrideWithValue(store),
+        authRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(authControllerProvider.notifier)
+        .deleteAccount('password');
+
+    expect(
+      container.read(authControllerProvider).status,
+      AuthStatus.unauthenticated,
+    );
+    expect(repository.deleted, isTrue);
+  });
+}
