@@ -47,6 +47,17 @@ If the PC's LAN IP changes, rebuild the APK with the new `API_BASE_URL`, and
 update the cleartext allowlist in
 `android/app/src/main/res/xml/network_security_config.xml`.
 
+## Download from the phone browser
+
+While the PC is on the same Wi-Fi, serve the build directory:
+
+```powershell
+cd C:\Users\Ridwan\Git-v2\sela-mobile
+python -m http.server 8097 --bind 0.0.0.0 --directory build\dist
+```
+
+Open `http://192.168.0.106:8097/` on the phone and tap Download APK.
+
 ## Install on the Galaxy A35
 
 ### Option A - transfer the file
