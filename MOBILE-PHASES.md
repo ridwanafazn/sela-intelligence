@@ -21,12 +21,13 @@ dependensi eksternal.
 | Fase mobile | Fokus | Status |
 |---|---|---|
 | Phase 1 | Walking skeleton: shell, auth, journal | `[~]` kode selesai; Android/staging belum |
-| Phase 2 | Core MVP: Companion, memory, insight, profile, privacy, search | `[~]` Companion selesai; sisanya belum |
+| Phase 2 | Core MVP: Companion, memory, insight, profile, privacy, search | `[x]` kode selesai; browser validated; Android/staging belum |
 | Phase 3 | Beta hardening: quality, observability, offline L1 | `[ ]` |
-| Phase 4 | Post-MVP depth | `[~]` backend siap; UI Flutter belum |
+| Phase 4 | Post-MVP depth | `[~]` backend siap; UI Flutter sebagian |
 
-Posisi sekarang: **Phase 1 code complete**, gate resmi belum karena staging dan
-validasi Android. Backend sudah siap sampai Phase 4B.
+Posisi sekarang: **Phase 2 code complete dan tervalidasi di browser**, gate
+Android/staging belum. Backend siap sampai Phase 4B. Lihat
+`docs/flutter/05-phase-2-implementation.md`.
 
 ## Baseline backend
 
@@ -63,9 +64,9 @@ Tujuan: membuktikan jalur mobile -> API -> database untuk auth dan journal.
 - [x] Secure token storage
 - [x] Re-authenticated account deletion
 - [x] Auth state transitions tested
-- [ ] Email verification screen
-- [ ] Password reset request/confirm
-- [ ] Session inventory dan revoke-all
+- [x] Email verification screen
+- [x] Password reset request/confirm
+- [x] Session inventory dan revoke-all
 
 ### Journal
 
@@ -115,52 +116,52 @@ Tujuan: reflection loop lengkap di mobile.
 
 ### Memory
 
-- [ ] List memory
-- [ ] Detail memory
-- [ ] Source memory
-- [ ] Confirm / correct / reject
-- [ ] Delete memory
-- [ ] Status: candidate, active, rejected, superseded, deleted
-- [ ] Sensitive-memory consent screen
+- [x] List memory
+- [x] Detail memory
+- [x] Source memory
+- [x] Confirm / correct / reject
+- [x] Delete memory
+- [x] Status: candidate, active, rejected, superseded, deleted
+- [x] Sensitive-memory consent screen
 
 ### Insights
 
-- [ ] List insight
-- [ ] Request asynchronous insight
-- [ ] Poll `/insight-jobs/{id}` dengan backoff
-- [ ] Evidence rows
-- [ ] Confidence/uncertainty
-- [ ] Feedback confirm/correct/reject
-- [ ] Delete insight
-- [ ] `insufficient_evidence` state
-- [ ] Stop polling saat screen tidak terlihat
-- [ ] Scheduled insight opt-in, edit, disable
+- [x] List insight
+- [x] Request asynchronous insight
+- [x] Poll `/insight-jobs/{id}` dengan backoff
+- [x] Evidence rows
+- [x] Confidence/uncertainty
+- [x] Feedback confirm/correct/reject
+- [x] Delete insight
+- [x] `insufficient_evidence` state
+- [x] Stop polling saat screen tidak terlihat
+- [x] Scheduled insight opt-in, edit, disable
 
 ### Profile, privacy, and new backend surfaces
 
 - [x] Lihat profile
 - [x] Logout
 - [x] Hapus akun
-- [~] Privacy explanation (onboarding + profile section)
-- [ ] Edit display name
-- [ ] Edit bahasa
-- [ ] Edit zona waktu
-- [ ] Edit gaya komunikasi
-- [ ] Privacy center: `ai_context_mode` dan `memory_extraction_enabled`
-- [ ] Memory controls di Profile
-- [ ] Deletion consequences yang lebih lengkap
-- [ ] Data export screen
-- [ ] Entitlement/plan display
-- [ ] Unified search screen
-- [ ] Journal-analysis request, polling, inspect, stale state, delete
+- [x] Privacy explanation (onboarding + profile section)
+- [x] Edit display name
+- [x] Edit bahasa
+- [x] Edit zona waktu
+- [x] Edit gaya komunikasi
+- [x] Privacy center: `ai_context_mode` dan `memory_extraction_enabled`
+- [x] Memory controls di Profile
+- [x] Deletion consequences yang lebih lengkap
+- [x] Data export screen
+- [x] Entitlement/plan display
+- [x] Unified search screen
+- [x] Journal-analysis request, polling, inspect, stale state, delete
 
 ### Exit criteria
 
-- [ ] Memory dan insight UI selesai
-- [ ] Profile preferences selesai
-- [ ] Privacy center, search, dan analysis UI selesai
+- [x] Memory dan insight UI selesai
+- [x] Profile preferences selesai
+- [x] Privacy center, search, dan analysis UI selesai
 - [blocked] Staging end-to-end
-- [~] Companion sudah berjalan, belum divalidasi staging
+- [~] Browser flow tervalidasi; Android belum
 
 ## Phase 3 - Beta Hardening Mobile
 
@@ -212,11 +213,11 @@ Backend sudah menyediakan:
 
 Flutter masih perlu:
 
-- [ ] Journal analysis UI
-- [ ] Scheduled insight controls
-- [ ] Privacy center UI
-- [ ] Data export UI
-- [ ] Advanced search UI
+- [x] Journal analysis UI
+- [x] Scheduled insight controls
+- [x] Privacy center UI
+- [x] Data export UI
+- [x] Advanced search UI
 - [ ] Push notifications
 - [ ] Encrypted read cache
 - [ ] Full offline-first
@@ -240,7 +241,7 @@ Backend selesai:
 
 Mobile/eksternal:
 
-- [ ] Email verification, reset, session, export, privacy, consent screens
+- [x] Email verification, reset, session, export, privacy, consent screens
 - [ ] Payment webhook (Midtrans/Xendit/Play Billing)
 - [ ] Free vs premium limit enforcement
 - [ ] Admin/support tooling
@@ -277,7 +278,7 @@ Mobile/eksternal:
 .\tool\sync_backend_docs.ps1
 dart format .
 flutter analyze     # clean
-flutter test        # 12 tests passed
+flutter test        # 21 tests passed
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1

@@ -27,6 +27,11 @@ class HomeShell extends StatelessWidget {
             label: 'Jurnal',
           ),
           SoftNavItem(
+            icon: Icons.insights_outlined,
+            selectedIcon: Icons.insights,
+            label: 'Insight',
+          ),
+          SoftNavItem(
             icon: Icons.forum_outlined,
             selectedIcon: Icons.forum,
             label: 'Companion',

@@ -68,6 +68,37 @@ class AuthController extends Notifier<AuthState> {
     state = AuthState.authenticated(me);
   }
 
+  Future<void> refreshMe() async {
+    final me = await ref.read(authRepositoryProvider).me();
+    state = AuthState.authenticated(me);
+  }
+
+  Future<void> updateProfile({
+    required String displayName,
+    required String language,
+    required String timezone,
+    required String communicationStyle,
+  }) async {
+    final me = await ref
+        .read(authRepositoryProvider)
+        .updateProfile(
+          displayName: displayName,
+          language: language,
+          timezone: timezone,
+          communicationStyle: communicationStyle,
+        );
+    state = AuthState.authenticated(me);
+  }
+
+  Future<void> verifyEmail(String token) async {
+    await ref.read(authRepositoryProvider).confirmEmailVerification(token);
+    await refreshMe();
+  }
+
+  Future<void> resendVerification() {
+    return ref.read(authRepositoryProvider).requestEmailVerification();
+  }
+
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     await ref.read(tokenStoreProvider).clear();

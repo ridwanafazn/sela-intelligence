@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/soft_card.dart';
+import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/soft_orb.dart';
 import 'journal_models.dart';
 import 'journal_repository.dart';
@@ -250,12 +251,19 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
           ),
         ),
         const SizedBox(width: 12),
-        const Padding(
-          padding: EdgeInsets.only(top: 4),
-          child: SoftOrb(
-            size: 58,
-            colors: [AppColors.lavender, AppColors.peach],
-          ),
+        Column(
+          children: [
+            SoftIconButton(
+              icon: Icons.search,
+              tooltip: 'Cari semua',
+              onPressed: () => context.push('/search'),
+            ),
+            const SizedBox(height: 10),
+            const SoftOrb(
+              size: 48,
+              colors: [AppColors.lavender, AppColors.peach],
+            ),
+          ],
         ),
       ],
     );

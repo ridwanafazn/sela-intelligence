@@ -56,6 +56,14 @@ class ApiClient {
     return _send('PATCH', path, data: data, headers: headers);
   }
 
+  Future<Response<dynamic>> put(
+    String path, {
+    Object? data,
+    Map<String, String>? headers,
+  }) {
+    return _send('PUT', path, data: data, headers: headers);
+  }
+
   Future<Response<dynamic>> delete(
     String path, {
     Object? data,

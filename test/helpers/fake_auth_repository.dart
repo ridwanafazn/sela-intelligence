@@ -1,18 +1,24 @@
 import 'package:sela/core/auth/auth_models.dart';
 import 'package:sela/core/auth/auth_repository.dart';
 
-Me fakeMe({String? displayName = 'Ridwan'}) {
+Me fakeMe({
+  String? displayName = 'Ridwan',
+  bool emailVerified = true,
+  String communicationStyle = 'adaptive',
+}) {
   return Me(
     user: User(
       id: 'user-1',
       email: 'ridwan@example.com',
+      emailVerified: emailVerified,
+      emailVerifiedAt: emailVerified ? DateTime.utc(2026, 11, 16) : null,
       createdAt: DateTime.utc(2026, 11, 16),
     ),
     profile: Profile(
       displayName: displayName,
       language: 'id',
       timezone: 'Asia/Jakarta',
-      communicationStyle: 'supportive',
+      communicationStyle: communicationStyle,
     ),
   );
 }
@@ -24,6 +30,11 @@ class FakeAuthRepository implements AuthRepository {
   int meCalls = 0;
   bool loggedOut = false;
   bool deleted = false;
+  bool verificationRequested = false;
+  bool passwordResetRequested = false;
+  bool passwordResetConfirmed = false;
+  int revokedSessions = 0;
+  int revokedOtherSessions = 0;
 
   set currentUser(Me me) => _me = me;
 
@@ -33,7 +44,7 @@ class FakeAuthRepository implements AuthRepository {
     required String password,
     String? displayName,
   }) async {
-    _me = fakeMe(displayName: displayName);
+    _me = fakeMe(displayName: displayName, emailVerified: false);
     return _me;
   }
 
@@ -49,6 +60,25 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Me> updateProfile({
+    required String displayName,
+    required String language,
+    required String timezone,
+    required String communicationStyle,
+  }) async {
+    _me = Me(
+      user: _me.user,
+      profile: Profile(
+        displayName: displayName.trim().isEmpty ? null : displayName.trim(),
+        language: language,
+        timezone: timezone,
+        communicationStyle: communicationStyle,
+      ),
+    );
+    return _me;
+  }
+
+  @override
   Future<void> logout() async {
     loggedOut = true;
   }
@@ -56,5 +86,61 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> deleteAccount(String password) async {
     deleted = true;
+  }
+
+  @override
+  Future<void> requestEmailVerification() async {
+    verificationRequested = true;
+  }
+
+  @override
+  Future<void> confirmEmailVerification(String token) async {
+    _me = Me(
+      user: User(
+        id: _me.user.id,
+        email: _me.user.email,
+        emailVerified: true,
+        emailVerifiedAt: DateTime.now().toUtc(),
+        createdAt: _me.user.createdAt,
+      ),
+      profile: _me.profile,
+    );
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    passwordResetRequested = true;
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    passwordResetConfirmed = true;
+  }
+
+  @override
+  Future<List<AuthSession>> listSessions() async {
+    return [
+      AuthSession(
+        id: 'session-1',
+        createdAt: DateTime.utc(2026, 11, 16),
+        lastUsedAt: DateTime.utc(2026, 11, 16),
+        expiresAt: DateTime.utc(2026, 12, 16),
+        revokedAt: null,
+        current: true,
+      ),
+    ];
+  }
+
+  @override
+  Future<void> revokeSession(String sessionId) async {
+    revokedSessions++;
+  }
+
+  @override
+  Future<void> revokeOtherSessions() async {
+    revokedOtherSessions++;
   }
 }

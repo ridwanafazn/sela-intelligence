@@ -5,11 +5,9 @@ The backend lives in a separate repository: `sela-server`.
 
 ## Status
 
-**Phase 1 — Walking Skeleton, mobile code complete.** The staging deployment
-gate and Android-device validation are still pending. The backend is now
-complete through Phase 4B, so the next mobile work is the remaining Phase 2
-flows plus the new privacy, search, session, email-verification, reset, and
-journal-analysis screens.
+**Phase 2 — Core MVP Mobile, code complete and browser-validated.** The staging
+deployment gate and Android-device validation are still pending. The backend is
+complete through Phase 4B.
 
 Implemented in this repository:
 
@@ -21,22 +19,27 @@ Implemented in this repository:
   create, edit, delete, server-side draft autosave after two seconds, save
   status, optimistic concurrency (`If-Match`), and unsaved-changes protection.
 - Companion conversation list, chat, and idempotent message sending.
-- Profile overview, logout, and re-authenticated account deletion.
+- Profile overview, editing, privacy center, legal consent, export, and
+  entitlement display.
+- Insights list, request, polling, detail, evidence, feedback, delete, and
+  schedule controls.
+- Memory list, detail, sources, review actions, delete, and sensitive consent.
+- Unified search across journals, memories, insights, and analyses.
+- Journal analysis request, polling, inspection, stale state, and delete.
+- Email verification, password reset, session inventory, and revoke-all.
 - Welcome and privacy/AI onboarding.
 - Dawn Paper design system: warm gradients, soft orbs, floating pill
   navigation, and bundled Plus Jakarta Sans + Lora fonts.
-- Unit and widget tests for auth, models, router boot, and journal autosave.
+- 21 unit and widget tests for auth, models, router boot, autosave, consent, and
+  phase-2 screens.
 
 Not included yet:
 
-- Insights module and memory controls (Phase 2).
-- Privacy center, unified search, and journal-analysis screens.
-- Email verification, password reset, session inventory/revoke-all.
-- Account export and entitlement screens.
 - Android emulator/device validation. A debug APK build completed before the
-  final visual pass; rebuild and validate at the next test cycle.
+  final visual pass; browser validation is complete.
 - Offline journal database and sync (Phase 3).
-- Push notifications, analytics, crash reporting, and additional localization.
+- Push notifications, encrypted read cache, full offline-first, multi-device
+  sync, analytics, crash reporting, and additional localization.
 
 ## Authoritative documents
 
@@ -62,7 +65,8 @@ Current backend baseline: OpenAPI `1.7.0`, schema `21`, Phase 4A and 4B
 complete. The verified staging path is local Docker + Neon + OpenRouter +
 Ollama; GCP is deferred.
 
-Mobile Flutter specifications remain in `docs/flutter/`. Product truth and
+Mobile Flutter specifications remain in `docs/flutter/`. Phase 2 implementation
+details are in `docs/flutter/05-phase-2-implementation.md`. Product truth and
 design decisions are local in `PRODUCT.md` and `DESIGN.md`.
 
 See `docs/README.md` for the documentation map.

@@ -238,6 +238,45 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                 ],
                               ],
                             ),
+                            if (!entry.isDraft) ...[
+                              const SizedBox(height: 14),
+                              SoftCard(
+                                onTap: () => context.push(
+                                  '/journal/${entry.id}/analysis',
+                                ),
+                                padding: const EdgeInsets.all(15),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.lavenderSoft,
+                                    AppColors.primaryContainer,
+                                  ],
+                                ),
+                                shadow: false,
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.auto_awesome,
+                                      size: 20,
+                                      color: AppColors.primary,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        'Analisis jurnal ini',
+                                        style: theme.textTheme.titleSmall,
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      size: 13,
+                                      color: AppColors.primary,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 22),
                             Text(
                               entry.displayTitle,

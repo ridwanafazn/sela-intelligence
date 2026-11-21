@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 
 import '../api/api_client.dart';
 import '../api/api_envelope.dart';
@@ -17,9 +17,33 @@ abstract class AuthRepository {
 
   Future<Me> me();
 
+  Future<Me> updateProfile({
+    required String displayName,
+    required String language,
+    required String timezone,
+    required String communicationStyle,
+  });
+
   Future<void> logout();
 
   Future<void> deleteAccount(String password);
+
+  Future<void> requestEmailVerification();
+
+  Future<void> confirmEmailVerification(String token);
+
+  Future<void> requestPasswordReset(String email);
+
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  });
+
+  Future<List<AuthSession>> listSessions();
+
+  Future<void> revokeSession(String sessionId);
+
+  Future<void> revokeOtherSessions();
 }
 
 class HttpAuthRepository implements AuthRepository {
@@ -64,6 +88,26 @@ class HttpAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Me> updateProfile({
+    required String displayName,
+    required String language,
+    required String timezone,
+    required String communicationStyle,
+  }) async {
+    final trimmed = displayName.trim();
+    final response = await _api.patch(
+      '/me',
+      data: {
+        'display_name': trimmed.isEmpty ? null : trimmed,
+        'language': language,
+        'timezone': timezone,
+        'communication_style': communicationStyle,
+      },
+    );
+    return Me.fromJson(dataMap(response));
+  }
+
+  @override
   Future<void> logout() async {
     try {
       await _api.post('/auth/logout');
@@ -80,6 +124,57 @@ class HttpAuthRepository implements AuthRepository {
       data: {'password': password, 'confirmation': 'DELETE'},
     );
     await _tokens.clear();
+  }
+
+  @override
+  Future<void> requestEmailVerification() async {
+    await _api.post('/auth/email-verification/resend');
+  }
+
+  @override
+  Future<void> confirmEmailVerification(String token) async {
+    await _api.post(
+      '/auth/email-verification/confirm',
+      data: {'token': token.trim()},
+    );
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    await _api.post(
+      '/auth/password-reset/request',
+      data: {'email': email.trim()},
+    );
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    await _api.post(
+      '/auth/password-reset/confirm',
+      data: {'token': token.trim(), 'new_password': newPassword},
+    );
+  }
+
+  @override
+  Future<List<AuthSession>> listSessions() async {
+    final response = await _api.get('/auth/sessions');
+    return dataList(response)
+        .whereType<Map<String, dynamic>>()
+        .map(AuthSession.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> revokeSession(String sessionId) async {
+    await _api.delete('/auth/sessions/$sessionId');
+  }
+
+  @override
+  Future<void> revokeOtherSessions() async {
+    await _api.delete('/auth/sessions');
   }
 
   Future<void> _storeTokens(Response<dynamic> response) async {

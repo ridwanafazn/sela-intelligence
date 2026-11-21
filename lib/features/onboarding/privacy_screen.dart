@@ -109,17 +109,21 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     color: Colors.white.withValues(alpha: 0.55),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: CheckboxListTile(
-                    value: _accepted,
-                    activeColor: AppColors.primary,
-                    onChanged: (value) =>
-                        setState(() => _accepted = value ?? false),
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    title: Text(
-                      'Saya mengerti dan ingin melanjutkan',
-                      style: theme.textTheme.bodyMedium,
-                    ),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: _accepted,
+                        activeColor: AppColors.primary,
+                        onChanged: (value) =>
+                            setState(() => _accepted = value ?? false),
+                      ),
+                      Expanded(
+                        child: Text(
+                          'Saya mengerti dan ingin melanjutkan',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 14),

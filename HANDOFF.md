@@ -1,12 +1,12 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-11-21 (backend Phase 4B sync)
+Last updated: 2026-11-21 (Phase 2 mobile complete)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-mobile`
 - Flutter: 3.47.0
-- Phase: **Phase 1 - Walking Skeleton**, mobile code complete
+- Phase: **Phase 2 - Core MVP Mobile**, code complete and browser-validated
 - Staging deployment and Android-device validation are still pending
 - Backend: `C:\Users\Ridwan\Git-v2\sela-server`
   - OpenAPI `1.7.0`
@@ -35,8 +35,18 @@ Last updated: 2026-11-21 (backend Phase 4B sync)
 - `PRODUCT.md`, `DESIGN.md`, and `MOBILE-PHASES.md`.
 - Backend contract snapshots and sync tooling in `docs/backend/` and
   `tool/sync_backend_docs.ps1`.
-- Unit and widget tests for auth, models, router boot, and journal autosave.
-- Local CORS proxy and Chrome DevTools screenshot/flow helpers.
+- Insights list, request, polling, detail, evidence, feedback, delete, and
+  schedule controls.
+- Memory list, detail, sources, review actions, delete, and sensitive consent.
+- Profile editing, privacy center, legal/adult consent, and export.
+- Unified search across journals, memories, insights, and analyses.
+- Journal analysis request, polling, inspection, stale state, and delete.
+- Email verification, password reset, and session management.
+- 21 unit and widget tests pass.
+- Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT
+  support for consent and privacy updates.
+- Browser validation at 390x844 with seeded journal, memory, insight, and
+  analysis data.
 - A debug APK build completed before the final visual pass. Rebuild and test on
   Android at the next test cycle.
 
@@ -59,7 +69,7 @@ Last updated: 2026-11-21 (backend Phase 4B sync)
 ```powershell
 dart format .
 flutter analyze     # clean
-flutter test        # 12 tests pass
+flutter test        # 21 tests pass
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
@@ -69,17 +79,17 @@ flutter build apk --debug `
 ```
 
 Authenticated flow was captured at 390x844 against a local backend with the
-mock LLM provider: welcome, login, journal list, detail, draft autosave,
-Companion, and profile.
+mock LLM provider: welcome, register, journal list, insights, profile, memory,
+privacy, search, journal analysis, schedule, sessions, and profile editing.
 
 ## Known deviations
 
 - The browser harness is a development convenience. The production target is
-  Android. The debug APK builds, but Phase 1 is not complete until the flow runs
-  on an emulator or the Galaxy A35. Device testing is scheduled for the next
-  test cycle.
-- The shell currently exposes Journal, Companion, and Profile. Insights,
-  memory review, privacy center, and search are not shown as fake tabs.
+  Android. The debug APK builds, but Phase 2 is not fully validated until the
+  flow runs on an emulator or the Galaxy A35. Device testing is scheduled for
+  the next test cycle.
+- The shell exposes Journal, Insight, Companion, and Profile.
+- Phase 2 was validated in Chrome/web only. Android is intentionally deferred.
 - Backend snapshots are read-only. Do not edit `docs/backend/*`; edit the
   backend repository and rerun `tool/sync_backend_docs.ps1`.
 - `impeccable` has a Snyk critical finding because its launcher downloads a
@@ -88,18 +98,11 @@ Companion, and profile.
 ## Next steps
 
 1. Run `.\tool\sync_backend_docs.ps1` and read `docs/backend/SYNC.md`.
-2. Finish Phase 2 mobile: insights, memory review, profile preferences,
-   schedule controls, and sensitive-memory consent.
-3. Add the new backend surfaces:
-   - email verification and password reset,
-   - session inventory and revoke-all,
-   - privacy center,
-   - unified search,
-   - journal analysis,
-   - data export and entitlement.
-4. Run the core flow against local staging and the Galaxy A35.
-5. Phase 3: Drift + SQLCipher outbox, sync, conflict UI, observability,
-   accessibility/localization passes, Play closed testing.
+2. Validate the Phase 2 flow on the Galaxy A35 when device testing resumes.
+3. Phase 3: Drift + SQLCipher outbox, sync, conflict UI, observability,
+   accessibility/localization passes, and Play closed testing.
+4. Phase 4 Flutter-native depth: push notifications, encrypted read cache,
+   full offline-first, multi-device sync, and additional localization.
 
 ## Useful commands
 

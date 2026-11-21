@@ -4,16 +4,27 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_controller.dart';
 import '../core/providers.dart';
+import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
+import '../features/auth/sessions_screen.dart';
 import '../features/companion/companion_screen.dart';
+import '../features/insights/insight_detail_screen.dart';
+import '../features/insights/insight_schedule_screen.dart';
+import '../features/insights/insights_screen.dart';
+import '../features/journal/journal_analysis_screen.dart';
 import '../features/journal/journal_detail_screen.dart';
 import '../features/journal/journal_editor_screen.dart';
 import '../features/journal/journal_list_screen.dart';
 import '../features/journal/journal_models.dart';
+import '../features/memory/memory_detail_screen.dart';
+import '../features/memory/memory_list_screen.dart';
 import '../features/onboarding/privacy_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
+import '../features/privacy/privacy_screen.dart';
+import '../features/profile/profile_edit_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/search/search_screen.dart';
 import '../features/shell/home_shell.dart';
 import 'splash_screen.dart';
 
@@ -36,7 +47,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final location = state.matchedLocation;
-      const authLocations = {'/welcome', '/privacy', '/login', '/register'};
+      const authLocations = {
+        '/welcome',
+        '/privacy',
+        '/login',
+        '/register',
+        '/forgot-password',
+      };
 
       if (auth.status == AuthStatus.loading) {
         return location == '/splash' ? null : '/splash';
@@ -62,9 +79,61 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(
+        path: '/forgot-password',
+        builder: (_, _) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/profile/edit',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const ProfileEditScreen(),
+      ),
+      GoRoute(
+        path: '/memories',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const MemoryListScreen(),
+      ),
+      GoRoute(
+        path: '/memories/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            MemoryDetailScreen(memoryId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: '/privacy-center',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const PrivacyCenterScreen(),
+      ),
+      GoRoute(
+        path: '/sessions',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const SessionsScreen(),
+      ),
+      GoRoute(
+        path: '/search',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: '/insights/schedule',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const InsightScheduleScreen(),
+      ),
+      GoRoute(
+        path: '/insights/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            InsightDetailScreen(insightId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
         path: '/journal/new',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const JournalEditorScreen(),
+      ),
+      GoRoute(
+        path: '/journal/:id/analysis',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            JournalAnalysisScreen(journalId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: '/journal/:id/edit',
@@ -93,6 +162,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/journal',
                 builder: (_, _) => const JournalListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/insights',
+                builder: (_, _) => const InsightsScreen(),
               ),
             ],
           ),

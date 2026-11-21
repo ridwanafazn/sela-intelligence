@@ -41,7 +41,7 @@ HOP_BY_HOP = {
 
 CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": (
         "Authorization, Content-Type, Idempotency-Key, If-Match, Accept"
     ),
@@ -65,6 +65,9 @@ class ProxyHandler(BaseHTTPRequestHandler):
         self._proxy()
 
     def do_POST(self) -> None:  # noqa: N802
+        self._proxy()
+
+    def do_PUT(self) -> None:  # noqa: N802
         self._proxy()
 
     def do_PATCH(self) -> None:  # noqa: N802

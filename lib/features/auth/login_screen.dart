@@ -198,6 +198,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         TextButton(
                           onPressed: _loading
                               ? null
+                              : () => context.push('/forgot-password'),
+                          child: const Text('Lupa password?'),
+                        ),
+                        TextButton(
+                          onPressed: _loading
+                              ? null
                               : () => context.go('/register'),
                           child: const Text('Belum punya akun? Daftar'),
                         ),

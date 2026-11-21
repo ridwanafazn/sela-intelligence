@@ -1,18 +1,217 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/config/app_config.dart';
+import '../../core/export/export_download.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
+import '../../shared/widgets/status_chip.dart';
+import 'account_models.dart';
+import 'account_repository.dart';
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  Entitlement? _entitlement;
+  bool _loadingEntitlement = true;
+  bool _exporting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_loadEntitlement);
+  }
+
+  Future<void> _loadEntitlement() async {
+    try {
+      final entitlement = await ref
+          .read(accountRepositoryProvider)
+          .entitlement();
+      if (mounted) {
+        setState(() => _entitlement = entitlement);
+      }
+    } on ApiException {
+      // The plan card is optional; keep the rest of the profile usable.
+    } catch (_) {
+      // Ignore optional entitlement failures.
+    } finally {
+      if (mounted) {
+        setState(() => _loadingEntitlement = false);
+      }
+    }
+  }
+
+  Future<void> _export() async {
+    if (_exporting) {
+      return;
+    }
+    setState(() => _exporting = true);
+    try {
+      final json = await ref.read(accountRepositoryProvider).exportData();
+      final stamp = DateFormat('yyyyMMdd-HHmmss')
+          .format(DateTime.now().toUtc());
+      await downloadExportFile('sela-export-$stamp.json', json);
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Export data diunduh.')));
+      }
+    } on UnsupportedError {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Export file tersedia di build web. Di perangkat, fitur ini akan memakai file picker.',
+            ),
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.userMessage)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tidak bisa mengekspor data.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _exporting = false);
+      }
+    }
+  }
+
+  Future<void> _showVerificationDialog() async {
+    final tokenController = TextEditingController();
+    String? localError;
+    bool sending = false;
+    bool verifying = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> resend() async {
+              setDialogState(() => sending = true);
+              try {
+                await ref
+                    .read(authControllerProvider.notifier)
+                    .resendVerification();
+                if (dialogContext.mounted) {
+                  setDialogState(() => localError = null);
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    const SnackBar(content: Text('Email verifikasi dikirim.')),
+                  );
+                }
+              } on ApiException catch (error) {
+                if (dialogContext.mounted) {
+                  setDialogState(() => localError = error.userMessage);
+                }
+              } finally {
+                if (dialogContext.mounted) {
+                  setDialogState(() => sending = false);
+                }
+              }
+            }
+
+            Future<void> verify() async {
+              final token = tokenController.text.trim();
+              if (token.isEmpty) {
+                setDialogState(() => localError = 'Masukkan token verifikasi.');
+                return;
+              }
+              setDialogState(() {
+                verifying = true;
+                localError = null;
+              });
+              try {
+                await ref
+                    .read(authControllerProvider.notifier)
+                    .verifyEmail(token);
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop();
+                }
+                if (mounted) {
+                  ScaffoldMessenger.of(this.context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Email berhasil diverifikasi.'),
+                    ),
+                  );
+                }
+              } on ApiException catch (error) {
+                if (dialogContext.mounted) {
+                  setDialogState(() => localError = error.userMessage);
+                }
+              } finally {
+                if (dialogContext.mounted) {
+                  setDialogState(() => verifying = false);
+                }
+              }
+            }
+
+            return AlertDialog(
+              title: const Text('Verifikasi email'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Masukkan token dari email verifikasi. Di staging lokal, token tersedia di outbox email backend.',
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: tokenController,
+                    decoration: const InputDecoration(
+                      labelText: 'Token verifikasi',
+                      prefixIcon: Icon(Icons.key_outlined),
+                    ),
+                  ),
+                  if (localError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      localError!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: sending ? null : resend,
+                  child: Text(sending ? 'Mengirim...' : 'Kirim ulang'),
+                ),
+                FilledButton(
+                  onPressed: verifying ? null : verify,
+                  child: Text(verifying ? 'Memverifikasi...' : 'Verifikasi'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    tokenController.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final me = auth.me;
     final theme = Theme.of(context);
@@ -100,11 +299,21 @@ class ProfileScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Text(
-                                  'Ruang refleksi pribadi',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: AppColors.primary,
-                                  ),
+                                StatusChip(
+                                  label: me.user.emailVerified
+                                      ? 'Email terverifikasi'
+                                      : 'Email belum diverifikasi',
+                                  color: me.user.emailVerified
+                                      ? AppColors.success
+                                      : AppColors.warning,
+                                  background:
+                                      (me.user.emailVerified
+                                              ? AppColors.success
+                                              : AppColors.warning)
+                                          .withValues(alpha: 0.12),
+                                  icon: me.user.emailVerified
+                                      ? Icons.verified_outlined
+                                      : Icons.error_outline,
                                 ),
                               ],
                             ),
@@ -112,6 +321,34 @@ class ProfileScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    if (!me.user.emailVerified) ...[
+                      const SizedBox(height: 14),
+                      SoftCard(
+                        color: AppColors.claySoft,
+                        shadow: false,
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.mark_email_unread_outlined,
+                              color: AppColors.warning,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Verifikasi email untuk mengamankan akunmu.',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _showVerificationDialog,
+                              child: const Text('Verifikasi'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 20),
                     _Section(
                       title: 'Preferensi',
@@ -120,39 +357,66 @@ class ProfileScreen extends ConsumerWidget {
                           icon: Icons.translate,
                           label: 'Bahasa',
                           value: _languageLabel(me.profile.language),
+                          onTap: () => _editProfile(),
                         ),
                         _InfoRow(
                           icon: Icons.schedule,
                           label: 'Zona waktu',
                           value: me.profile.timezone,
+                          onTap: () => _editProfile(),
                         ),
                         _InfoRow(
                           icon: Icons.forum_outlined,
                           label: 'Gaya komunikasi',
                           value: _styleLabel(me.profile.communicationStyle),
+                          onTap: () => _editProfile(),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
                     _Section(
-                      title: 'Privasi',
+                      title: 'Ruang refleksimu',
                       children: [
                         _InfoRow(
-                          icon: Icons.shield_outlined,
-                          label: 'Data jurnal',
-                          value: 'Server SELA',
+                          icon: Icons.search,
+                          label: 'Cari',
+                          value: 'Jurnal, memory, insight',
+                          onTap: () => _push('/search'),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
-                          child: Text(
-                            'Isi jurnal tidak ditampilkan ke publik dan tidak masuk ke log aplikasi. '
-                            'Anda dapat menghapus akun beserta seluruh data.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.5,
-                              color: AppColors.muted,
-                            ),
-                          ),
+                        _InfoRow(
+                          icon: Icons.psychology_outlined,
+                          label: 'Memory',
+                          value: 'Tinjau dan koreksi',
+                          onTap: () => _push('/memories'),
+                        ),
+                        _InfoRow(
+                          icon: Icons.shield_outlined,
+                          label: 'Privasi',
+                          value: 'Konteks AI dan consent',
+                          onTap: () => _push('/privacy-center'),
+                        ),
+                        _InfoRow(
+                          icon: Icons.devices_outlined,
+                          label: 'Sesi & perangkat',
+                          value: 'Kelola akses',
+                          onTap: () => _push('/sessions'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _Section(
+                      title: 'Data & paket',
+                      children: [
+                        _InfoRow(
+                          icon: Icons.workspace_premium_outlined,
+                          label: 'Paket',
+                          value: _entitlementLabel(),
+                        ),
+                        _InfoRow(
+                          icon: Icons.download_outlined,
+                          label: 'Export data',
+                          value: _exporting ? 'Menyiapkan...' : 'Unduh JSON',
+                          onTap: _exporting ? null : _export,
                         ),
                       ],
                     ),
@@ -185,7 +449,7 @@ class ProfileScreen extends ConsumerWidget {
                         const Padding(
                           padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
                           child: Text(
-                            'Fase 1 · fondasi aplikasi. Jangan gunakan data jurnal asli di lingkungan ini.',
+                            'Fase 2 - core MVP mobile. Gunakan data sintetis di lingkungan ini.',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.muted,
@@ -235,6 +499,32 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _editProfile() async {
+    final changed = await context.push<bool>('/profile/edit');
+    if (changed == true && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Profil diperbarui.')));
+    }
+  }
+
+  Future<void> _push(String location) async {
+    await context.push(location);
+  }
+
+  String _entitlementLabel() {
+    if (_loadingEntitlement) {
+      return 'Memuat...';
+    }
+    final entitlement = _entitlement;
+    if (entitlement == null) {
+      return 'Tidak tersedia';
+    }
+    if (entitlement.isPremium) {
+      return 'Premium';
+    }
+    return 'Gratis';
+  }
+
   String _environmentLabel() {
     return switch (AppConfig.environment) {
       AppEnvironment.development => 'Lokal',
@@ -253,10 +543,10 @@ class ProfileScreen extends ConsumerWidget {
 
   String _styleLabel(String value) {
     return switch (value) {
-      'supportive' => 'Suportif',
       'adaptive' => 'Adaptif',
+      'gentle' => 'Lembut',
       'direct' => 'Langsung',
-      'reflective' => 'Reflektif',
+      'balanced' => 'Seimbang',
       _ => value,
     };
   }
@@ -395,16 +685,18 @@ class _InfoRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: [
@@ -431,8 +723,24 @@ class _InfoRow extends StatelessWidget {
               ),
             ),
           ),
+          if (onTap != null) ...[
+            const SizedBox(width: 6),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 12,
+              color: AppColors.outline,
+            ),
+          ],
         ],
       ),
+    );
+    if (onTap == null) {
+      return row;
+    }
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: row,
     );
   }
 }

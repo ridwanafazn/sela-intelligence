@@ -1,14 +1,26 @@
 class User {
-  const User({required this.id, required this.email, required this.createdAt});
+  const User({
+    required this.id,
+    required this.email,
+    required this.emailVerified,
+    required this.emailVerifiedAt,
+    required this.createdAt,
+  });
 
   final String id;
   final String email;
+  final bool emailVerified;
+  final DateTime? emailVerifiedAt;
   final DateTime createdAt;
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'] as String? ?? '',
       email: json['email'] as String? ?? '',
+      emailVerified: json['email_verified'] as bool? ?? false,
+      emailVerifiedAt: DateTime.tryParse(
+        json['email_verified_at'] as String? ?? '',
+      ),
       createdAt:
           DateTime.tryParse(json['created_at'] as String? ?? '') ??
           DateTime.now(),
@@ -34,8 +46,7 @@ class Profile {
       displayName: json['display_name'] as String?,
       language: json['language'] as String? ?? 'id',
       timezone: json['timezone'] as String? ?? 'Asia/Jakarta',
-      communicationStyle:
-          json['communication_style'] as String? ?? 'supportive',
+      communicationStyle: json['communication_style'] as String? ?? 'adaptive',
     );
   }
 }
@@ -56,6 +67,41 @@ class Me {
     return Me(
       user: User.fromJson(userJson),
       profile: Profile.fromJson(profileJson),
+    );
+  }
+}
+
+class AuthSession {
+  const AuthSession({
+    required this.id,
+    required this.createdAt,
+    required this.lastUsedAt,
+    required this.expiresAt,
+    required this.revokedAt,
+    required this.current,
+  });
+
+  final String id;
+  final DateTime createdAt;
+  final DateTime? lastUsedAt;
+  final DateTime expiresAt;
+  final DateTime? revokedAt;
+  final bool current;
+
+  bool get active => revokedAt == null && expiresAt.isAfter(DateTime.now());
+
+  factory AuthSession.fromJson(Map<String, dynamic> json) {
+    return AuthSession(
+      id: json['id'] as String? ?? '',
+      createdAt:
+          DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.now(),
+      lastUsedAt: DateTime.tryParse(json['last_used_at'] as String? ?? ''),
+      expiresAt:
+          DateTime.tryParse(json['expires_at'] as String? ?? '') ??
+          DateTime.now(),
+      revokedAt: DateTime.tryParse(json['revoked_at'] as String? ?? ''),
+      current: json['current'] as bool? ?? false,
     );
   }
 }

@@ -44,6 +44,7 @@ release references.
 - `02-ui-ux-specification.md`
 - `03-mobile-implementation.md`
 - `04-testing-and-release.md`
+- `05-phase-2-implementation.md`
 
 These remain mobile-owned documents. When they conflict with the backend
 contract, `docs/backend/openapi.yaml` wins for API behavior.

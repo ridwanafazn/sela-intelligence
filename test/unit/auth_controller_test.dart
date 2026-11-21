@@ -111,4 +111,39 @@ void main() {
     );
     expect(repository.deleted, isTrue);
   });
+
+  test('profile update and email verification refresh auth state', () async {
+    final store = MemoryTokenStore();
+    final repository = FakeAuthRepository(me: fakeMe(emailVerified: false));
+    final container = ProviderContainer(
+      overrides: [
+        tokenStoreProvider.overrideWithValue(store),
+        authRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final controller = container.read(authControllerProvider.notifier);
+    await controller.login(email: 'ridwan@example.com', password: 'password');
+
+    await controller.updateProfile(
+      displayName: 'Ridwan Baru',
+      language: 'en',
+      timezone: 'Asia/Makassar',
+      communicationStyle: 'gentle',
+    );
+
+    var state = container.read(authControllerProvider);
+    expect(state.me?.profile.displayName, 'Ridwan Baru');
+    expect(state.me?.profile.language, 'en');
+    expect(state.me?.profile.communicationStyle, 'gentle');
+    expect(state.me?.user.emailVerified, isFalse);
+
+    await controller.verifyEmail('token');
+    state = container.read(authControllerProvider);
+    expect(state.me?.user.emailVerified, isTrue);
+
+    await controller.resendVerification();
+    expect(repository.verificationRequested, isTrue);
+  });
 }

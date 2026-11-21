@@ -62,7 +62,7 @@ Android-device validation:
 The backend is complete through Phase 4B: OpenAPI `1.7.0`, schema `21`,
 per-entry journal analysis, privacy preferences, and unified search.
 
-The current mobile focus is Phase 2 - Core MVP:
+Phase 2 - Core MVP is code complete and browser-validated:
 
 - Insights, memory review, and schedule controls.
 - Profile preferences, sensitive-memory consent, and the privacy center.
@@ -70,8 +70,9 @@ The current mobile focus is Phase 2 - Core MVP:
 - Unified search and the journal-analysis screen.
 - Data export and entitlement display.
 
-Phase 3 - Beta Hardening adds accessibility, performance, crash reporting,
-Play closed testing, and offline journaling with Drift + SQLCipher.
+The next mobile focus is Phase 3 - Beta Hardening: accessibility, performance,
+crash reporting, Play closed testing, and offline journaling with Drift +
+SQLCipher. Android validation remains scheduled separately.
 
 ## Constraints
 
