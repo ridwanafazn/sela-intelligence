@@ -184,18 +184,22 @@ Guided writing must remain optional.
 
 ### AI Analysis
 
-Journal analysis is deferred to post-MVP (Phase 4).
+The backend implements asynchronous per-entry journal analysis. The Flutter
+screen is Phase 2 work.
 
-The MVP editor must not show analysis actions or call an undocumented endpoint.
+The editor must show analysis only as an explicit user action, never
+automatically. The analysis must not interrupt writing and must never modify
+the original journal text.
 
-When the feature is introduced, it must not interrupt the writing experience, must be explicitly requested by the user, and must never modify the original journal text.
+The UI must support:
 
-Possible future actions:
+- request and job polling,
+- inspect summary, observation, interpretation, confidence, and reflection
+  question,
+- a stale marker when the entry changes,
+- delete the analysis.
 
-- Understand this entry.
-- Explore what I am feeling.
-- Find another perspective.
-- Connect this entry with previous experiences.
+Do not call an endpoint that is absent from `docs/backend/openapi.yaml`.
 
 ### Journal States
 
@@ -309,11 +313,12 @@ Do not show an “explore further” action unless a supported endpoint exists.
 
 ### On-Demand and Scheduled Insights
 
-The MVP supports on-demand insights only.
+The backend supports on-demand and scheduled insights. Users explicitly request
+an insight and receive an asynchronous result.
 
-Users explicitly request an analysis and receive an asynchronous result.
-
-Scheduled insights, such as weekly or monthly reflections, are post-MVP. When introduced, they must not create pressure or imply that users failed when they did not journal.
+Scheduled weekly or monthly reflections require explicit opt-in and can be
+disabled at any time. They must not create pressure or imply that users failed
+when they did not journal.
 
 ### Insight States
 
@@ -361,8 +366,11 @@ Allow users to manage their identity, preferences, personal context, and privacy
 
 - Privacy explanation.
 - Account deletion with re-authentication and clear consequences.
-- Current-session logout.
-- Data export and a granular privacy preference center are deferred to the next development phase.
+- Current-session logout, session inventory, and revoke-all.
+- Data export.
+- Privacy center: AI context mode and automatic memory-extraction control.
+- Sensitive-memory consent.
+- Unified search.
 
 **Application**
 
@@ -463,7 +471,7 @@ Notifications should be useful, optional, and non-punitive.
 Potential notifications:
 
 - A user-requested reminder.
-- A weekly insight is ready, when scheduled insights are introduced post-MVP.
+- A weekly insight is ready from an opted-in scheduled insight.
 - An important account or security notification.
 
 Do not use guilt-inducing messages such as:

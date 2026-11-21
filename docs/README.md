@@ -1,32 +1,76 @@
-# Documentation Copies
+# SELA Mobile Documentation
 
-These files are read-only reference copies from the canonical SELA
-documentation package:
+This directory contains the mobile documentation and read-only backend
+contract snapshots.
 
-```text
-C:\Users\Ridwan\Documents\Default Project\sela-documentation
+## Canonical sources
+
+| Area | Source |
+|---|---|
+| Backend API, database, and AI behavior | `C:\Users\Ridwan\Git-v2\sela-server` |
+| Mobile Flutter specifications | `C:\Users\Ridwan\Documents\Default Project\sela-documentation\sela-mobile\docs\flutter` |
+| Product truth and design | Local `PRODUCT.md` and `DESIGN.md` |
+| Mobile phase checklist | Local `MOBILE-PHASES.md` |
+| Current session state | Local `HANDOFF.md` |
+
+## Backend snapshots
+
+`docs/backend/` contains read-only snapshots copied from the backend repository.
+Current baseline:
+
+- OpenAPI `1.7.0`,
+- database schema `21`,
+- backend Phase 4A and 4B complete,
+- verified local staging path,
+- GCP deferred.
+
+Read `docs/backend/SYNC.md` for the exact source commit and versions.
+
+Sync:
+
+```powershell
+.\tool\sync_backend_docs.ps1
 ```
 
-Sources:
+Do not edit `docs/backend/*.md` or `docs/backend/openapi.yaml` directly. Update
+the backend repository and re-run the script.
 
-- `docs/flutter/*` — copied from `sela-mobile/docs/flutter/`.
-- `docs/shared/09-roadmap.md` — copied from `sela-backend/docs/shared/`.
+## Flutter specifications
 
-The canonical package remains the source of truth. Do not edit these copies
-silently; update the canonical package and re-copy them.
+`docs/flutter/` contains the mobile implementation, UI/UX, development, and
+release references.
 
-Canonical API contract for the implemented backend:
+- `01-development-guide.md`
+- `02-ui-ux-specification.md`
+- `03-mobile-implementation.md`
+- `04-testing-and-release.md`
 
-```text
-C:\Users\Ridwan\Git-v2\sela-server\docs\shared\openapi.yaml
-```
+These remain mobile-owned documents. When they conflict with the backend
+contract, `docs/backend/openapi.yaml` wins for API behavior.
 
-The documentation package ships OpenAPI 1.2.0. The backend repository is at
-1.3.0 with the same paths plus newer error details. Treat the repository
-contract as canonical until the docs package is reconciled.
+## Local derived documents
 
-Local, derived documents:
-
-- `PRODUCT.md` — product truth and phase context.
+- `PRODUCT.md` — product truth and current mobile phase context.
 - `DESIGN.md` — Dawn Paper design system.
-- `MOBILE-PHASES.md` — mobile phase checklist and current status.
+- `MOBILE-PHASES.md` — mobile checklist, status, and backend dependency map.
+- `HANDOFF.md` — current session state and next actions.
+
+## Sync workflow for a backend change
+
+1. Backend changes the contract, migration, or behavior and updates backend
+   docs.
+2. Backend runs `go test ./...`, integration tests, and OpenAPI lint.
+3. Mobile runs `.\tool\sync_backend_docs.ps1`.
+4. Read `docs/backend/SYNC.md` and `docs/backend/openapi.yaml`.
+5. Update Dart models, repositories, and screens.
+6. Run `dart format .`, `flutter analyze`, and `flutter test`.
+7. Record the contract version in `HANDOFF.md` when it changes.
+
+## Documentation rule
+
+A mobile feature is implementation-ready only when:
+
+- the endpoint exists in `docs/backend/openapi.yaml`,
+- the backend behavior is documented,
+- the backend tests pass,
+- the mobile phase checklist lists the dependency.

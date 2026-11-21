@@ -285,11 +285,16 @@ Networking responsibilities should be centralized:
 
 Feature repositories should not independently implement token refresh or low-level HTTP configuration.
 
-The API contract is maintained in:
+The API contract is maintained in the backend repository:
 
-`../sela-intelligence/docs/shared/openapi.yaml`
+```text
+C:\Users\Ridwan\Git-v2\sela-server\docs\shared\openapi.yaml
+```
 
-The mobile implementation must follow the backend contract rather than inventing separate request and response formats.
+A read-only snapshot is synchronized into this repository at
+`docs/backend/openapi.yaml`. Run `.\tool\sync_backend_docs.ps1` before changing
+API models. The mobile implementation must follow the backend contract rather
+than inventing separate request and response formats.
 
 ## 11. Secure Storage
 
@@ -315,7 +320,8 @@ The local database key must be stored in the platform secure store. Local journa
 
 Recommended workflow:
 
-1. Read the relevant shared product and API documentation.
+1. Run `.\tool\sync_backend_docs.ps1`, then read `docs/backend/SYNC.md` and the
+   relevant backend contract.
 2. Confirm the expected screen and user flow.
 3. Implement domain and data layers.
 4. Implement presentation and interaction.

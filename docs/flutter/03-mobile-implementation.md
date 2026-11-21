@@ -84,8 +84,11 @@ Base API path:
 The mobile application must follow the contract defined in:
 
 ```text
-../sela-intelligence/docs/shared/openapi.yaml
+C:\Users\Ridwan\Git-v2\sela-server\docs\shared\openapi.yaml
 ```
+
+The synchronized read-only snapshot is `docs/backend/openapi.yaml`. Run
+`.\tool\sync_backend_docs.ps1` before changing API models.
 
 Do not independently invent API endpoints, field names, or response formats.
 
@@ -132,11 +135,15 @@ The mobile application must support the authentication flow defined by the backe
 Expected operations:
 
 - Register.
+- Verify email and resend verification.
 - Login.
+- Request and confirm password reset.
 - Refresh session.
 - Logout.
 - Retrieve current user and profile.
+- List sessions, revoke one, and revoke all others.
 - Request account deletion with re-authentication.
+- Export account data.
 
 ### Token Storage
 
@@ -246,7 +253,16 @@ Responsibilities:
 - Autosave server-side drafts.
 - Publish drafts.
 
-Journal analysis is deferred to post-MVP (Phase 4). Do not add UI or API calls for journal analysis in the MVP.
+Journal analysis is implemented in the backend:
+
+- `POST /journals/{journalId}/analysis` with `Idempotency-Key`,
+- `GET /journals/{journalId}/analysis`,
+- `DELETE /journals/{journalId}/analysis`,
+- `GET /journal-analysis-jobs/{jobId}`.
+
+The Flutter editor must expose it as an explicit action, poll the job, show the
+stale marker after an edit, and allow deletion. See
+`docs/backend/19-journal-analysis.md`.
 
 #### Journal Data Flow
 
@@ -404,7 +420,13 @@ Memory statuses:
 
 Memory items should show understandable descriptions and, where available, their source and status.
 
-The granular privacy preference center is deferred. Do not display controls that the backend does not enforce.
+The backend enforces privacy preferences at `GET` and `PUT /me/privacy`:
+
+- `ai_context_mode`: `none`, `journals`, or `journals_and_memories`.
+- `memory_extraction_enabled`: automatic memory extraction opt-out.
+
+The Flutter screen is pending. Do not display controls that the backend does not
+enforce.
 
 Do not expose raw embeddings or internal retrieval metadata.
 

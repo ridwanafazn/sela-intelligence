@@ -6,7 +6,10 @@ The backend lives in a separate repository: `sela-server`.
 ## Status
 
 **Phase 1 — Walking Skeleton, mobile code complete.** The staging deployment
-gate and Android-device validation are still pending.
+gate and Android-device validation are still pending. The backend is now
+complete through Phase 4B, so the next mobile work is the remaining Phase 2
+flows plus the new privacy, search, session, email-verification, reset, and
+journal-analysis screens.
 
 Implemented in this repository:
 
@@ -27,37 +30,42 @@ Implemented in this repository:
 Not included yet:
 
 - Insights module and memory controls (Phase 2).
+- Privacy center, unified search, and journal-analysis screens.
+- Email verification, password reset, session inventory/revoke-all.
+- Account export and entitlement screens.
 - Android emulator/device validation. A debug APK build completed before the
   final visual pass; rebuild and validate at the next test cycle.
 - Offline journal database and sync (Phase 3).
-- Payments, push notifications, analytics, and crash reporting.
+- Push notifications, analytics, crash reporting, and additional localization.
 
 ## Authoritative documents
 
-The project documentation package is maintained outside this repository:
+Backend behavior is canonical in `sela-server` and synchronized into this
+repository as read-only snapshots:
 
 ```text
-C:\Users\Ridwan\Documents\Default Project\sela-documentation
+docs/backend/openapi.yaml
+docs/backend/06-api-contract.md
+docs/backend/09-roadmap.md
+docs/backend/19-journal-analysis.md
+docs/backend/20-phase-4b.md
+docs/backend/SYNC.md
 ```
 
-Read-only reference copies are included locally:
+Sync before changing API models or repositories:
 
-- `docs/flutter/01-development-guide.md`
-- `docs/flutter/02-ui-ux-specification.md`
-- `docs/flutter/03-mobile-implementation.md`
-- `docs/flutter/04-testing-and-release.md`
-- `docs/shared/09-roadmap.md`
+```powershell
+.\tool\sync_backend_docs.ps1
+```
 
-The copies are described in `docs/README.md`. The canonical package remains the
-source of truth; update it and re-copy rather than editing the local copies.
+Current backend baseline: OpenAPI `1.7.0`, schema `21`, Phase 4A and 4B
+complete. The verified staging path is local Docker + Neon + OpenRouter +
+Ollama; GCP is deferred.
 
-The documentation package ships OpenAPI **1.2.0**. The implemented backend
-repository `sela-server` is at **1.3.0** with the same paths plus newer error
-details. Treat `sela-server/docs/shared/openapi.yaml` as canonical until the
-documentation package is reconciled.
+Mobile Flutter specifications remain in `docs/flutter/`. Product truth and
+design decisions are local in `PRODUCT.md` and `DESIGN.md`.
 
-Product truth and design decisions are recorded locally in `PRODUCT.md` and
-`DESIGN.md`.
+See `docs/README.md` for the documentation map.
 
 ## Technology
 
@@ -83,15 +91,25 @@ streak/score mechanics.
 
 ## Run the backend locally
 
-In `sela-server`:
+The verified staging path is in `sela-server`:
+
+```powershell
+cd C:\Users\Ridwan\Git-v2\sela-server
+.\scripts\staging-local-init.ps1
+.\scripts\staging-local.ps1 up
+```
+
+For a direct local API process:
 
 ```powershell
 docker compose up -d
 go run ./cmd/migrate up
-
-# Terminal 1
 go run ./cmd/api
 ```
+
+The local staging API is usually exposed at `http://127.0.0.1:18080/api/v1`.
+The direct local API uses `http://127.0.0.1:8080/api/v1`. Check
+`docs/backend/SYNC.md` and the backend `README.md` before wiring a base URL.
 
 The API does not send CORS headers because the production target is native
 Android. For browser development, run the local proxy from this repository:

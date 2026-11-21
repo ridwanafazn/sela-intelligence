@@ -50,7 +50,8 @@ purple template or adding streaks, scores, or gamification. See `DESIGN.md`.
 
 ## Phase context
 
-The current mobile phase is **Phase 1 — Walking Skeleton**:
+Phase 1 - Walking Skeleton is code-complete and awaiting staging and
+Android-device validation:
 
 - Flutter shell, theme, and routing.
 - Authentication and secure token storage.
@@ -58,8 +59,19 @@ The current mobile phase is **Phase 1 — Walking Skeleton**:
 - Journal list, editor, detail, search, and server-side draft autosave.
 - Loading, empty, error, and offline/network states.
 
-Companion and Insights are Phase 2. Offline journaling (Drift + SQLCipher) is
-Phase 3.
+The backend is complete through Phase 4B: OpenAPI `1.7.0`, schema `21`,
+per-entry journal analysis, privacy preferences, and unified search.
+
+The current mobile focus is Phase 2 - Core MVP:
+
+- Insights, memory review, and schedule controls.
+- Profile preferences, sensitive-memory consent, and the privacy center.
+- Email verification, password reset, session inventory, and revoke-all.
+- Unified search and the journal-analysis screen.
+- Data export and entitlement display.
+
+Phase 3 - Beta Hardening adds accessibility, performance, crash reporting,
+Play closed testing, and offline journaling with Drift + SQLCipher.
 
 ## Constraints
 

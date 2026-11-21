@@ -121,6 +121,26 @@ Integration tests should validate important end-to-end flows.
 - Verify the updated status.
 - Request account deletion and verify local state is cleared.
 
+### Account Security Flow
+
+- Register and receive the verification screen.
+- Confirm email verification and reject a reused token.
+- Request password reset and confirm a new password.
+- Verify old sessions are revoked after reset.
+- List sessions, mark the current session, revoke one, and revoke others.
+- Export data and verify the attachment contains no credential material.
+
+### Privacy, Search, and Analysis Flow
+
+- Change `ai_context_mode` and `memory_extraction_enabled`.
+- Verify Companion and insight behavior respect the selected mode.
+- Search across journals, memories, insights, and analyses.
+- Request a journal analysis with `Idempotency-Key`.
+- Poll the analysis job and inspect the result.
+- Edit the journal and verify the stale marker.
+- Delete the analysis and verify it disappears.
+- Verify cross-account isolation.
+
 Use a staging backend and controlled test accounts.
 
 Do not use real personal journal content as test fixtures.
@@ -129,7 +149,10 @@ Do not use real personal journal content as test fixtures.
 
 The mobile application must remain consistent with:
 
-`../sela-intelligence/docs/shared/openapi.yaml`
+`C:\Users\Ridwan\Git-v2\sela-server\docs\shared\openapi.yaml`
+
+The synchronized snapshot is `docs/backend/openapi.yaml`. Run
+`.\tool\sync_backend_docs.ps1` before contract tests.
 
 Contract tests should verify:
 
