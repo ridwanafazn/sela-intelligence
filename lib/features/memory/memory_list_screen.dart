@@ -363,7 +363,7 @@ class _MemoryCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 const StatusChip(
                   label: 'Sensitif',
-                  color: AppColors.warning,
+                  color: AppColors.accent,
                   background: AppColors.accentSoft,
                   icon: AppIcons.lock,
                 ),
@@ -422,7 +422,7 @@ class _MemoryCard extends StatelessWidget {
 
   Color _statusColor(String value) {
     return switch (value) {
-      'candidate' => AppColors.warning,
+      'candidate' => AppColors.accent,
       'active' => AppColors.success,
       'rejected' => AppColors.error,
       _ => AppColors.muted,

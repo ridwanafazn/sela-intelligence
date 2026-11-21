@@ -38,6 +38,9 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
   Material Symbols Rounded icons.
 - Matte SELA launcher icon: navy rounded square, open-journal mark in
   periwinkle/lavender with a mint dot, adaptive and legacy Android assets.
+- Portfolio screenshot set in `assets/portfolio/`: Alya Prameswari synthetic
+  persona, five weeks of journals, calendar, weekly/monthly insights, memory,
+  and profile; 2x and 3x PNGs plus a contact sheet.
 - `PRODUCT.md`, `DESIGN.md`, and `MOBILE-PHASES.md`.
 - Backend contract snapshots and sync tooling in `docs/backend/` and
   `tool/sync_backend_docs.ps1`.
@@ -71,7 +74,7 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
     and logout cancellation,
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
-  - version `1.3.1+5`.
+  - version `1.3.2+6`.
 - 32 unit and widget tests pass, including read-cache offline fallback and
   memory graph rendering.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT

@@ -5,9 +5,12 @@ const output = process.argv[3];
 const port = process.argv[4] ?? '9223';
 const width = Number(process.argv[5] ?? '390');
 const height = Number(process.argv[6] ?? '844');
+const scale = Number(process.argv[7] ?? '1');
 
 if (!url || !output) {
-  console.error('usage: node tool/cdp_screenshot.mjs <url> <output.png> [port] [width] [height]');
+  console.error(
+    'usage: node tool/cdp_screenshot.mjs <url> <output.png> [port] [width] [height] [scale]',
+  );
   process.exit(1);
 }
 
@@ -53,7 +56,7 @@ await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', {
   width,
   height,
-  deviceScaleFactor: 1,
+  deviceScaleFactor: scale,
   mobile: true,
 });
 await send('Page.navigate', { url });

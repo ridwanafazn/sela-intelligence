@@ -7,9 +7,12 @@ const text = process.argv[4];
 const output = process.argv[5];
 const port = process.argv[6] ?? '9223';
 const waitMs = Number(process.argv[7] ?? '3500');
+const scale = Number(process.argv[8] ?? '1');
 
 if (!Number.isFinite(x) || !Number.isFinite(y) || !text || !output) {
-  console.error('usage: node tool/cdp_type_shot.mjs <x> <y> <text> <output.png> [port] [waitMs]');
+  console.error(
+    'usage: node tool/cdp_type_shot.mjs <x> <y> <text> <output.png> [port] [waitMs] [scale]',
+  );
   process.exit(1);
 }
 
@@ -57,7 +60,7 @@ await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', {
   width: 390,
   height: 844,
-  deviceScaleFactor: 1,
+  deviceScaleFactor: scale,
   mobile: true,
 });
 

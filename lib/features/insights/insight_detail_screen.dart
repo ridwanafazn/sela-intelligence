@@ -431,10 +431,17 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
       'monthly' => 'Insight bulanan',
       _ => 'Insight',
     };
-    if (insight.periodStart == null || insight.periodEnd == null) {
+    final start = DateTime.tryParse(insight.periodStart ?? '');
+    final end = DateTime.tryParse(insight.periodEnd ?? '');
+    if (start == null || end == null) {
       return period;
     }
-    return '$period · ${insight.periodStart} – ${insight.periodEnd}';
+    final sameMonth = start.year == end.year && start.month == end.month;
+    final range = sameMonth
+        ? '${start.day}\u2013${DateFormat('d MMMM yyyy', 'id_ID').format(end)}'
+        : '${DateFormat('d MMM', 'id_ID').format(start)} \u2013 '
+              '${DateFormat('d MMMM yyyy', 'id_ID').format(end)}';
+    return '$period \u00b7 $range';
   }
 
   String _feedbackStatus(String value) {
