@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 
@@ -32,10 +32,11 @@ class SoftNavigationBar extends StatelessWidget {
       top: false,
       child: Container(
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: AppColors.outlineSoft),
           boxShadow: AppColors.cardShadow,
         ),
         child: Row(
@@ -52,12 +53,15 @@ class SoftNavigationBar extends StatelessWidget {
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeOut,
-                      height: 52,
+                      height: 56,
                       decoration: BoxDecoration(
                         color: currentIndex == index
-                            ? AppColors.primaryContainer
+                            ? AppColors.primary
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(23),
+                        boxShadow: currentIndex == index
+                            ? AppColors.primaryGlow
+                            : null,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -68,20 +72,20 @@ class SoftNavigationBar extends StatelessWidget {
                                 : items[index].icon,
                             size: 20,
                             color: currentIndex == index
-                                ? AppColors.primary
+                                ? Colors.white
                                 : AppColors.muted,
                           ),
                           const SizedBox(height: 2),
                           Text(
                             items[index].label,
                             style: TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 10.5,
+                              fontFamily: 'Manrope',
+                              fontSize: 10,
                               fontWeight: currentIndex == index
-                                  ? FontWeight.w700
+                                  ? FontWeight.w800
                                   : FontWeight.w600,
                               color: currentIndex == index
-                                  ? AppColors.primary
+                                  ? Colors.white
                                   : AppColors.muted,
                             ),
                           ),

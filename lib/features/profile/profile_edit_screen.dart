@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +9,8 @@ import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
+
+import 'package:sela/app/theme/app_icons.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key});
@@ -104,7 +106,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -133,7 +135,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             maxLength: 100,
                             decoration: const InputDecoration(
                               labelText: 'Nama tampilan',
-                              prefixIcon: Icon(Icons.person_outline),
+                              prefixIcon: Icon(AppIcons.personSelected),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -141,7 +143,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             initialValue: _language,
                             decoration: const InputDecoration(
                               labelText: 'Bahasa',
-                              prefixIcon: Icon(Icons.translate),
+                              prefixIcon: Icon(AppIcons.translate),
                             ),
                             items: const [
                               DropdownMenuItem(
@@ -162,7 +164,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Zona waktu',
                               hintText: 'Asia/Jakarta',
-                              prefixIcon: Icon(Icons.schedule),
+                              prefixIcon: Icon(AppIcons.schedule),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -170,7 +172,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             initialValue: _style,
                             decoration: const InputDecoration(
                               labelText: 'Gaya komunikasi',
-                              prefixIcon: Icon(Icons.forum_outlined),
+                              prefixIcon: Icon(AppIcons.chat),
                             ),
                             items: [
                               for (final entry in _styles.entries)
@@ -195,7 +197,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                           const SizedBox(height: 18),
                           GradientButton(
                             label: 'Simpan profil',
-                            icon: Icons.check,
+                            icon: AppIcons.check,
                             loading: _saving,
                             gradient: AppColors.primaryGradient,
                             foregroundColor: Colors.white,

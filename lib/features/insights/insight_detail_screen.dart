@@ -13,6 +13,8 @@ import '../../shared/widgets/status_chip.dart';
 import 'insight_models.dart';
 import 'insight_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class InsightDetailScreen extends ConsumerStatefulWidget {
   const InsightDetailScreen({super.key, required this.insightId});
 
@@ -212,14 +214,14 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
                     const Spacer(),
                     if (insight != null)
                       SoftIconButton(
-                        icon: Icons.delete_outline,
+                        icon: AppIcons.delete,
                         tooltip: 'Hapus',
                         danger: true,
                         onPressed: _working ? null : _delete,
@@ -255,7 +257,7 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                             alignment: Alignment.centerLeft,
                             child: StatusChip(
                               label: _confidenceLabel(insight.confidenceLabel),
-                              icon: Icons.insights,
+                              icon: AppIcons.insightsSelected,
                               color: _confidenceColor(insight.confidenceLabel),
                               background: _confidenceColor(
                                 insight.confidenceLabel,
@@ -296,7 +298,7 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                               body: insight.hypothesis!,
                             ),
                           SoftCard(
-                            color: AppColors.lavenderSoft,
+                            color: AppColors.violetSoft,
                             shadow: false,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,19 +389,19 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                                 onPressed: _working
                                     ? null
                                     : () => _feedback('confirm'),
-                                icon: const Icon(Icons.check, size: 16),
+                                icon: const Icon(AppIcons.check, size: 16),
                                 label: const Text('Sesuai'),
                               ),
                               OutlinedButton.icon(
                                 onPressed: _working ? null : _correct,
-                                icon: const Icon(Icons.edit_outlined, size: 16),
+                                icon: const Icon(AppIcons.edit, size: 16),
                                 label: const Text('Koreksi'),
                               ),
                               OutlinedButton.icon(
                                 onPressed: _working
                                     ? null
                                     : () => _feedback('reject'),
-                                icon: const Icon(Icons.close, size: 16),
+                                icon: const Icon(AppIcons.close, size: 16),
                                 label: const Text('Tolak'),
                               ),
                             ],
@@ -462,9 +464,9 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
 
   IconData _sourceIcon(String type) {
     return switch (type) {
-      'memory' => Icons.psychology_outlined,
-      'message' => Icons.forum_outlined,
-      _ => Icons.menu_book_outlined,
+      'memory' => AppIcons.brain,
+      'message' => AppIcons.chat,
+      _ => AppIcons.journal,
     };
   }
 }

@@ -14,6 +14,8 @@ import '../../shared/widgets/status_chip.dart';
 import 'account_models.dart';
 import 'account_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -177,7 +179,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     controller: tokenController,
                     decoration: const InputDecoration(
                       labelText: 'Token verifikasi',
-                      prefixIcon: Icon(Icons.key_outlined),
+                      prefixIcon: Icon(AppIcons.key),
                     ),
                   ),
                   if (localError != null) ...[
@@ -250,32 +252,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     const SizedBox(height: 18),
                     SoftCard(
                       padding: const EdgeInsets.all(20),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFFF9E2D2), Color(0xFFEDE8FA)],
-                      ),
+                      gradient: AppColors.primaryGradient,
                       child: Row(
                         children: [
                           Container(
                             width: 64,
                             height: 64,
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppColors.primaryContainer,
-                                  AppColors.lavenderSoft,
-                                ],
-                              ),
+                              color: Colors.white.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.22),
+                              ),
                             ),
                             alignment: Alignment.center,
                             child: Text(
                               _initial(me.profile.displayName, me.user.email),
                               style: theme.textTheme.headlineSmall?.copyWith(
-                                color: AppColors.primaryDeep,
+                                color: Colors.white,
                               ),
                             ),
                           ),
@@ -289,31 +283,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                           true
                                       ? me.profile.displayName!
                                       : 'Tanpa nama',
-                                  style: theme.textTheme.titleLarge,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    color: Colors.white,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   me.user.email,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall?.copyWith(
-                                    color: AppColors.muted,
+                                    color: Colors.white.withValues(alpha: 0.88),
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 10),
                                 StatusChip(
                                   label: me.user.emailVerified
                                       ? 'Email terverifikasi'
                                       : 'Email belum diverifikasi',
-                                  color: me.user.emailVerified
-                                      ? AppColors.success
-                                      : AppColors.warning,
-                                  background:
-                                      (me.user.emailVerified
-                                              ? AppColors.success
-                                              : AppColors.warning)
-                                          .withValues(alpha: 0.12),
+                                  color: AppColors.primaryDeep,
+                                  background: Colors.white,
                                   icon: me.user.emailVerified
-                                      ? Icons.verified_outlined
-                                      : Icons.error_outline,
+                                      ? AppIcons.verified
+                                      : AppIcons.error,
                                 ),
                               ],
                             ),
@@ -324,19 +318,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     if (!me.user.emailVerified) ...[
                       const SizedBox(height: 14),
                       SoftCard(
-                        color: AppColors.claySoft,
+                        color: AppColors.skyTint,
                         shadow: false,
                         child: Row(
                           children: [
                             const Icon(
-                              Icons.mark_email_unread_outlined,
-                              color: AppColors.warning,
+                              AppIcons.mailUnread,
+                              color: AppColors.primary,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 'Verifikasi email untuk mengamankan akunmu.',
                                 style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.primaryDeep,
                                   height: 1.4,
                                 ),
                               ),
@@ -354,19 +349,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       title: 'Preferensi',
                       children: [
                         _InfoRow(
-                          icon: Icons.translate,
+                          icon: AppIcons.translate,
                           label: 'Bahasa',
                           value: _languageLabel(me.profile.language),
                           onTap: () => _editProfile(),
                         ),
                         _InfoRow(
-                          icon: Icons.schedule,
+                          icon: AppIcons.schedule,
                           label: 'Zona waktu',
                           value: me.profile.timezone,
                           onTap: () => _editProfile(),
                         ),
                         _InfoRow(
-                          icon: Icons.forum_outlined,
+                          icon: AppIcons.chat,
                           label: 'Gaya komunikasi',
                           value: _styleLabel(me.profile.communicationStyle),
                           onTap: () => _editProfile(),
@@ -378,25 +373,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       title: 'Ruang refleksimu',
                       children: [
                         _InfoRow(
-                          icon: Icons.search,
+                          icon: AppIcons.search,
                           label: 'Cari',
                           value: 'Jurnal, memory, insight',
                           onTap: () => _push('/search'),
                         ),
                         _InfoRow(
-                          icon: Icons.psychology_outlined,
+                          icon: AppIcons.brain,
                           label: 'Memory',
                           value: 'Tinjau dan koreksi',
                           onTap: () => _push('/memories'),
                         ),
                         _InfoRow(
-                          icon: Icons.shield_outlined,
+                          icon: AppIcons.shield,
                           label: 'Privasi',
                           value: 'Konteks AI dan consent',
                           onTap: () => _push('/privacy-center'),
                         ),
                         _InfoRow(
-                          icon: Icons.devices_outlined,
+                          icon: AppIcons.devices,
                           label: 'Sesi & perangkat',
                           value: 'Kelola akses',
                           onTap: () => _push('/sessions'),
@@ -408,18 +403,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       title: 'Data & paket',
                       children: [
                         _InfoRow(
-                          icon: Icons.workspace_premium_outlined,
+                          icon: AppIcons.medal,
                           label: 'Paket',
                           value: _entitlementLabel(),
                         ),
                         _InfoRow(
-                          icon: Icons.download_outlined,
+                          icon: AppIcons.download,
                           label: 'Export data',
                           value: _exporting ? 'Menyiapkan...' : 'Unduh JSON',
                           onTap: _exporting ? null : _export,
                         ),
                         _InfoRow(
-                          icon: Icons.policy_outlined,
+                          icon: AppIcons.policy,
                           label: 'Privasi & penghapusan',
                           value: 'Kebijakan beta',
                           onTap: () => _push('/legal'),
@@ -431,14 +426,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       title: 'Pengembangan',
                       children: [
                         _InfoRow(
-                          icon: Icons.dns_outlined,
+                          icon: AppIcons.database,
                           label: 'API',
                           value: AppConfig.isDevelopment
                               ? 'localhost'
                               : 'Cloud Run',
                         ),
                         _InfoRow(
-                          icon: Icons.tune,
+                          icon: AppIcons.tune,
                           label: 'Environment',
                           value: _environmentLabel(),
                         ),
@@ -474,12 +469,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.logout, color: AppColors.primary),
+                          const Icon(AppIcons.logout, color: AppColors.primary),
                           const SizedBox(width: 12),
                           Text('Keluar', style: theme.textTheme.titleMedium),
                           const Spacer(),
                           const Icon(
-                            Icons.arrow_forward_ios_rounded,
+                            AppIcons.chevronRight,
                             size: 14,
                             color: AppColors.outline,
                           ),
@@ -490,7 +485,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     TextButton.icon(
                       onPressed: () => _confirmDelete(context, ref),
                       icon: Icon(
-                        Icons.delete_forever,
+                        AppIcons.delete,
                         color: theme.colorScheme.error,
                       ),
                       label: Text(
@@ -732,7 +727,7 @@ class _InfoRow extends StatelessWidget {
           if (onTap != null) ...[
             const SizedBox(width: 6),
             const Icon(
-              Icons.arrow_forward_ios_rounded,
+              AppIcons.chevronRight,
               size: 12,
               color: AppColors.outline,
             ),

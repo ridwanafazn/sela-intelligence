@@ -11,6 +11,8 @@ import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -113,7 +115,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.go('/login'),
                     ),
@@ -149,7 +151,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                               keyboardType: TextInputType.emailAddress,
                               decoration: const InputDecoration(
                                 labelText: 'Email',
-                                prefixIcon: Icon(Icons.mail_outline),
+                                prefixIcon: Icon(AppIcons.mail),
                               ),
                             ),
                             if (_requested) ...[
@@ -158,7 +160,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                 controller: _tokenController,
                                 decoration: const InputDecoration(
                                   labelText: 'Token pemulihan',
-                                  prefixIcon: Icon(Icons.key_outlined),
+                                  prefixIcon: Icon(AppIcons.key),
                                 ),
                               ),
                               const SizedBox(height: 14),
@@ -167,7 +169,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                 obscureText: true,
                                 decoration: const InputDecoration(
                                   labelText: 'Password baru',
-                                  prefixIcon: Icon(Icons.lock_outline),
+                                  prefixIcon: Icon(AppIcons.lock),
                                 ),
                               ),
                             ],
@@ -186,9 +188,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                               label: _requested
                                   ? 'Simpan password'
                                   : 'Kirim token',
-                              icon: _requested
-                                  ? Icons.check
-                                  : Icons.send_outlined,
+                              icon: _requested ? AppIcons.check : AppIcons.send,
                               loading: _requesting || _confirming,
                               gradient: AppColors.primaryGradient,
                               foregroundColor: Colors.white,

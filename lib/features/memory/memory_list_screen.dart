@@ -15,6 +15,8 @@ import '../../shared/widgets/status_chip.dart';
 import 'memory_models.dart';
 import 'memory_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class MemoryListScreen extends ConsumerStatefulWidget {
   const MemoryListScreen({super.key});
 
@@ -171,7 +173,7 @@ class _MemoryListScreenState extends ConsumerState<MemoryListScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -179,13 +181,13 @@ class _MemoryListScreenState extends ConsumerState<MemoryListScreen> {
                     Text('Memory', style: theme.textTheme.titleLarge),
                     const Spacer(),
                     SoftIconButton(
-                      icon: Icons.hub_outlined,
+                      icon: AppIcons.graph,
                       tooltip: 'Grafik memory',
                       onPressed: () => context.push('/memories/graph'),
                     ),
                     const SizedBox(width: 4),
                     SoftIconButton(
-                      icon: Icons.refresh,
+                      icon: AppIcons.refresh,
                       tooltip: 'Muat ulang',
                       onPressed: _bootstrap,
                     ),
@@ -283,7 +285,7 @@ class _MemoryListScreenState extends ConsumerState<MemoryListScreen> {
                         )
                       else if (_error != null)
                         EmptyState(
-                          icon: Icons.cloud_off_outlined,
+                          icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat memory',
                           message: _error!,
                           action: OutlinedButton(
@@ -293,7 +295,7 @@ class _MemoryListScreenState extends ConsumerState<MemoryListScreen> {
                         )
                       else if (_items.isEmpty)
                         const EmptyState(
-                          icon: Icons.psychology_outlined,
+                          icon: AppIcons.brain,
                           title: 'Belum ada memory',
                           message: 'Memory muncul setelah SELA memproses jurnal atau percakapan yang cukup.',
                         )
@@ -362,8 +364,8 @@ class _MemoryCard extends StatelessWidget {
                 const StatusChip(
                   label: 'Sensitif',
                   color: AppColors.warning,
-                  background: AppColors.claySoft,
-                  icon: Icons.lock_outline,
+                  background: AppColors.accentSoft,
+                  icon: AppIcons.lock,
                 ),
               ],
               const Spacer(),
@@ -393,7 +395,7 @@ class _MemoryCard extends StatelessWidget {
                   ),
                 ),
               const Spacer(),
-              const Icon(Icons.link, size: 14, color: AppColors.muted),
+              const Icon(AppIcons.link, size: 14, color: AppColors.muted),
               const SizedBox(width: 4),
               Text(
                 '${item.sourceCount} sumber',

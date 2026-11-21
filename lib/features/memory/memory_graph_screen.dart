@@ -14,6 +14,8 @@ import '../../shared/widgets/soft_icon_button.dart';
 import 'memory_models.dart';
 import 'memory_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 const _canvasSize = 1040.0;
 const _center = Offset(_canvasSize / 2, _canvasSize / 2);
 
@@ -103,7 +105,7 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -115,7 +117,7 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
                       ),
                     ),
                     SoftIconButton(
-                      icon: Icons.refresh,
+                      icon: AppIcons.refresh,
                       tooltip: 'Muat ulang',
                       onPressed: _load,
                     ),
@@ -129,7 +131,7 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
                     ? Padding(
                         padding: const EdgeInsets.all(24),
                         child: EmptyState(
-                          icon: Icons.cloud_off_outlined,
+                          icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat grafik',
                           message: _error!,
                           action: OutlinedButton(
@@ -140,7 +142,7 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
                       )
                     : _items.isEmpty
                     ? const EmptyState(
-                        icon: Icons.hub_outlined,
+                        icon: AppIcons.graph,
                         title: 'Belum ada memory',
                         message: 'Grafik akan muncul setelah SELA memiliki memory tentangmu.',
                       )
@@ -165,7 +167,7 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                const Icon(Icons.touch_app_outlined, color: AppColors.muted),
+                const Icon(AppIcons.tap, color: AppColors.muted),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -334,7 +336,7 @@ class _MemoryNode extends StatelessWidget {
               height: node.diameter,
               decoration: BoxDecoration(
                 color: item.isSensitive
-                    ? AppColors.lavenderSoft
+                    ? AppColors.violetSoft
                     : AppColors.surface,
                 shape: BoxShape.circle,
                 border: Border.all(
@@ -362,7 +364,7 @@ class _MemoryNode extends StatelessWidget {
                       right: 4,
                       bottom: 4,
                       child: Icon(
-                        Icons.lock_outline,
+                        AppIcons.lock,
                         size: 13,
                         color: AppColors.primaryDeep,
                       ),
@@ -633,24 +635,24 @@ class _GraphPainter extends CustomPainter {
 
 IconData _categoryIcon(String? category) {
   return switch (category?.toLowerCase()) {
-    'pekerjaan' || 'karier' || 'work' => Icons.work_outline,
-    'hubungan' || 'relationship' => Icons.people_outline,
-    'kesehatan' || 'health' => Icons.favorite_border,
-    'keluarga' || 'family' => Icons.home_outlined,
-    'tujuan' || 'goal' => Icons.flag_outlined,
-    'nilai' || 'value' => Icons.self_improvement_outlined,
-    _ => Icons.psychology_outlined,
+    'pekerjaan' || 'karier' || 'work' => AppIcons.briefcase,
+    'hubungan' || 'relationship' => AppIcons.people,
+    'kesehatan' || 'health' => AppIcons.heart,
+    'keluarga' || 'family' => AppIcons.home,
+    'tujuan' || 'goal' => AppIcons.flag,
+    'nilai' || 'value' => AppIcons.flower,
+    _ => AppIcons.brain,
   };
 }
 
 Color _categoryColor(String category) {
   const palette = [
     AppColors.primary,
-    AppColors.clay,
+    AppColors.accent,
     Color(0xFF6B629E),
-    Color(0xFF3F6B4F),
-    Color(0xFF9A5B58),
+    Color(0xFF2E8B7A),
     Color(0xFF4E6C8A),
+    Color(0xFF7A5AF8),
   ];
   var hash = 0;
   for (final unit in category.codeUnits) {

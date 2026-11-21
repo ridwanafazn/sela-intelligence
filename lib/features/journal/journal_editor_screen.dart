@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +11,9 @@ import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import 'journal_models.dart';
 import 'offline_journal_repository.dart';
+
+import 'package:sela/app/theme/app_icons.dart';
+import 'package:sela/shared/widgets/current_rule.dart';
 
 enum _SaveState { idle, saving, saved, failed }
 
@@ -423,15 +426,15 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
 
   IconData get _saveIcon {
     if (_conflict || _saveState == _SaveState.failed) {
-      return Icons.error_outline;
+      return AppIcons.error;
     }
     if (_saveState == _SaveState.saved) {
-      return Icons.check_circle_outline;
+      return AppIcons.checkCircle;
     }
     if (_saveState == _SaveState.saving) {
-      return Icons.sync;
+      return AppIcons.sync;
     }
-    return _dirty ? Icons.edit_outlined : Icons.cloud_done_outlined;
+    return _dirty ? AppIcons.edit : AppIcons.cloudCheck;
   }
 
   Future<void> _handleBack() async {
@@ -467,7 +470,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                   child: Row(
                     children: [
                       _EditorCircleButton(
-                        icon: Icons.arrow_back,
+                        icon: AppIcons.arrowBack,
                         tooltip: 'Kembali',
                         onPressed: _handleBack,
                       ),
@@ -520,10 +523,11 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                 textInputAction: TextInputAction.next,
                                 onChanged: _onChanged,
                                 style: const TextStyle(
-                                  fontFamily: 'Lora',
-                                  fontSize: 27,
-                                  height: 1.3,
-                                  fontWeight: FontWeight.w600,
+                                  fontFamily: 'BricolageGrotesque',
+                                  fontSize: 28,
+                                  height: 1.25,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.5,
                                   color: AppColors.ink,
                                 ),
                                 decoration: const InputDecoration(
@@ -537,17 +541,9 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                   contentPadding: EdgeInsets.zero,
                                 ),
                               ),
-                              Container(
-                                width: 38,
-                                height: 3,
-                                margin: const EdgeInsets.only(
-                                  top: 12,
-                                  bottom: 14,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.clay,
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
+                              const Padding(
+                                padding: EdgeInsets.only(top: 12, bottom: 14),
+                                child: CurrentRule(width: 38, height: 3),
                               ),
                               if (_error != null)
                                 Container(
@@ -587,7 +583,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                   textAlignVertical: TextAlignVertical.top,
                                   onChanged: _onChanged,
                                   style: const TextStyle(
-                                    fontFamily: 'Lora',
+                                    fontFamily: 'Manrope',
                                     fontSize: 18,
                                     height: 1.8,
                                     color: AppColors.ink,
@@ -686,7 +682,7 @@ class _StatusPill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
+                fontFamily: 'Manrope',
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: color,
@@ -729,7 +725,7 @@ class _PublishButton extends StatelessWidget {
               child: Text(
                 'Terbitkan',
                 style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
+                  fontFamily: 'Manrope',
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,

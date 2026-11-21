@@ -14,6 +14,8 @@ import '../../shared/widgets/status_chip.dart';
 import 'journal_analysis_models.dart';
 import 'journal_analysis_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class JournalAnalysisScreen extends ConsumerStatefulWidget {
   const JournalAnalysisScreen({super.key, required this.journalId});
 
@@ -214,7 +216,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -223,7 +225,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                     const Spacer(),
                     if (analysis != null)
                       SoftIconButton(
-                        icon: Icons.delete_outline,
+                        icon: AppIcons.delete,
                         tooltip: 'Hapus analisis',
                         danger: true,
                         onPressed: _requesting ? null : _delete,
@@ -237,7 +239,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                     : _error != null
                     ? Center(
                         child: EmptyState(
-                          icon: Icons.cloud_off_outlined,
+                          icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat analisis',
                           message: _error!,
                           action: OutlinedButton(
@@ -251,20 +253,20 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                         children: [
                           if (analysis == null)
                             const EmptyState(
-                              icon: Icons.auto_awesome_outlined,
+                              icon: AppIcons.sparkle,
                               title: 'Belum ada analisis',
                               message: 'Minta SELA membaca satu jurnal ini dan merangkum pola, pertanyaan, serta arah refleksi yang muncul.',
                             )
                           else ...[
                             if (analysis.stale)
                               SoftCard(
-                                color: AppColors.claySoft,
+                                color: AppColors.accentSoft,
                                 shadow: false,
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const Icon(
-                                      Icons.update,
+                                      AppIcons.history,
                                       color: AppColors.warning,
                                     ),
                                     const SizedBox(width: 10),
@@ -288,7 +290,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                   label: _confidenceLabel(
                                     analysis.confidenceLabel,
                                   ),
-                                  icon: Icons.insights,
+                                  icon: AppIcons.insightsSelected,
                                   color: _confidenceColor(
                                     analysis.confidenceLabel,
                                   ),
@@ -326,7 +328,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                 body: analysis.hypothesis!,
                               ),
                             SoftCard(
-                              color: AppColors.lavenderSoft,
+                              color: AppColors.violetSoft,
                               shadow: false,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,7 +361,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       const Icon(
-                                        Icons.menu_book_outlined,
+                                        AppIcons.journal,
                                         size: 17,
                                         color: AppColors.primary,
                                       ),
@@ -379,7 +381,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                           if (_statusMessage != null) ...[
                             const SizedBox(height: 12),
                             SoftCard(
-                              color: AppColors.claySoft,
+                              color: AppColors.accentSoft,
                               shadow: false,
                               child: Row(
                                 children: [
@@ -393,7 +395,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                     )
                                   else
                                     const Icon(
-                                      Icons.info_outline,
+                                      AppIcons.info,
                                       size: 18,
                                       color: AppColors.warning,
                                     ),
@@ -416,7 +418,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                 : analysis == null
                                 ? 'Minta analisis'
                                 : 'Minta analisis terbaru',
-                            icon: Icons.auto_awesome,
+                            icon: AppIcons.sparkle,
                             loading: _requesting,
                             onPressed: canRequest ? _request : null,
                           ),

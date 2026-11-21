@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../shared/widgets/soft_navigation_bar.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.navigationShell});
 
@@ -22,23 +24,23 @@ class HomeShell extends StatelessWidget {
         },
         items: const [
           SoftNavItem(
-            icon: Icons.menu_book_outlined,
-            selectedIcon: Icons.menu_book,
+            icon: AppIcons.journal,
+            selectedIcon: AppIcons.journalSelected,
             label: 'Jurnal',
           ),
           SoftNavItem(
-            icon: Icons.insights_outlined,
-            selectedIcon: Icons.insights,
+            icon: AppIcons.insights,
+            selectedIcon: AppIcons.insightsSelected,
             label: 'Insight',
           ),
           SoftNavItem(
-            icon: Icons.forum_outlined,
-            selectedIcon: Icons.forum,
+            icon: AppIcons.chat,
+            selectedIcon: AppIcons.chatSelected,
             label: 'Companion',
           ),
           SoftNavItem(
-            icon: Icons.person_outline,
-            selectedIcon: Icons.person,
+            icon: AppIcons.person,
+            selectedIcon: AppIcons.personSelected,
             label: 'Profil',
           ),
         ],

@@ -20,7 +20,7 @@ class SplashScreen extends StatelessWidget {
             children: [
               const SoftOrb(
                 size: 132,
-                colors: [AppColors.lavender, AppColors.peach],
+                colors: [AppColors.violet, AppColors.sky],
               ),
               const SizedBox(height: 26),
               Text(

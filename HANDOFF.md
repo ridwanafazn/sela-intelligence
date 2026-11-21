@@ -22,8 +22,9 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
 
 ## Completed
 
-- **Dawn Paper** visual direction: warm dawn gradients, soft orbs, floating
-  pill navigation, Plus Jakarta Sans + Lora, and a clay signature rule.
+- **Cold Current** visual direction: blue-white light, cobalt and glacier
+  accents, floating cobalt pill navigation, Bricolage Grotesque + Manrope, and
+  a cobalt-to-cyan-violet current rule.
 - GoRouter with auth redirects and a stateful bottom navigation shell.
 - Welcome/privacy onboarding.
 - Register, login, refresh, logout, session restore, account deletion.
@@ -33,7 +34,8 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
   `If-Match`, and `Idempotency-Key`.
 - Companion conversation list, chat, and idempotent sends.
 - Profile overview, environment label, logout, and re-authenticated deletion.
-- Dawn Paper design system with bundled Plus Jakarta Sans + Lora.
+- Cold Current design system with bundled Bricolage Grotesque + Manrope and
+  Material Symbols Rounded icons.
 - `PRODUCT.md`, `DESIGN.md`, and `MOBILE-PHASES.md`.
 - Backend contract snapshots and sync tooling in `docs/backend/` and
   `tool/sync_backend_docs.ps1`.
@@ -67,7 +69,7 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
     and logout cancellation,
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
-  - version `1.1.0+2`.
+  - version `1.2.0+3`.
 - 31 unit and widget tests pass, including read-cache offline fallback and
   memory graph rendering.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT

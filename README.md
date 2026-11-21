@@ -44,8 +44,9 @@ Implemented in this repository:
 - Accessibility semantics on primary controls and journal tiles.
 - Legal/privacy and deletion disclosure screens.
 - Welcome and privacy/AI onboarding.
-- Dawn Paper design system: warm gradients, soft orbs, floating pill
-  navigation, and bundled Plus Jakarta Sans + Lora fonts.
+- Cold Current design system: blue-white light, cobalt and glacier accents,
+  floating cobalt pill navigation, Material Symbols Rounded, and bundled
+  Bricolage Grotesque + Manrope fonts.
 - 31 unit and widget tests for auth, models, router boot, autosave, consent,
   phase-2 screens, offline sync, read cache, and memory graph.
 
@@ -99,15 +100,17 @@ See `docs/README.md` for the documentation map.
 - `flutter_secure_storage` for tokens.
 - `shared_preferences` reserved for non-sensitive preferences.
 - `intl` and Flutter localizations for Indonesian.
-- Plus Jakarta Sans for UI and headlines; Lora for journal writing and reading.
+- Bricolage Grotesque for display, screen titles, and journal titles; Manrope
+  for UI and long-form journal content.
+- Material Symbols Rounded for the icon family.
 
 ## Design direction
 
-**Dawn Paper.** Warm cream paper, forest ink, peach and lavender dawn gradients,
-soft orbs, generous 24 dp surfaces, a floating pill navigation bar, and a clay
-rule as the recurring signature. The character is soft, friendly, and premium
-like the reference wellness app, without copying its purple palette or adding
-streak/score mechanics.
+**Cold Current.** Blue-white light, deep navy ink, saturated cobalt, glacier
+cyan, violet, and mint, generous 26 dp surfaces, a floating cobalt pill
+navigation bar, and a cobalt-to-cyan-violet current rule as the recurring
+signature. The character is clear, confident, and modern like a well-made
+fintech app, without warm cream, yellow, or streak/score mechanics.
 
 `DESIGN.md` holds the tokens, type scale, shape, motion, and anti-patterns.
 `PRODUCT.md` holds product truth and phase context.

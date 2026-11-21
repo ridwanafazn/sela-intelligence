@@ -54,7 +54,7 @@ contract, `docs/backend/openapi.yaml` wins for API behavior.
 ## Local derived documents
 
 - `PRODUCT.md` — product truth and current mobile phase context.
-- `DESIGN.md` — Dawn Paper design system.
+- `DESIGN.md` - Cold Current design system.
 - `MOBILE-PHASES.md` — mobile checklist, status, and backend dependency map.
 - `HANDOFF.md` — current session state and next actions.
 

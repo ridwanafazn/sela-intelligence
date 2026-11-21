@@ -7,6 +7,8 @@ import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});
 
@@ -51,7 +53,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                       TextSpan(
                         text: 'Anda tahu',
                         style: theme.textTheme.displaySmall?.copyWith(
-                          color: AppColors.clay,
+                          color: AppColors.accent,
                         ),
                       ),
                       const TextSpan(text: '.'),
@@ -68,7 +70,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 ),
                 const SizedBox(height: 24),
                 const _PrivacyCard(
-                  icon: Icons.lock_outline,
+                  icon: AppIcons.lock,
                   title: 'Jurnal adalah milik Anda',
                   body:
                       'Jurnal disimpan di server SELA, bukan di perangkat ini. '
@@ -77,25 +79,25 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 ),
                 const SizedBox(height: 12),
                 const _PrivacyCard(
-                  icon: Icons.auto_awesome_outlined,
+                  icon: AppIcons.sparkle,
                   title: 'Bagaimana AI memakai konteks',
                   body:
                       'Companion dan insight memakai jurnal, pesan, dan memory yang Anda izinkan. '
                       'AI dapat salah. Insight adalah interpretasi, bukan fakta atau diagnosis.',
-                  tint: AppColors.lavenderSoft,
+                  tint: AppColors.violetSoft,
                 ),
                 const SizedBox(height: 12),
                 const _PrivacyCard(
-                  icon: Icons.favorite_border,
+                  icon: AppIcons.heart,
                   title: 'Bantuan krisis',
                   body:
                       'Jika Anda dalam bahaya atau berpikir menyakiti diri, resource krisis '
                       'selalu tersedia tanpa biaya. SELA bukan pengganti bantuan profesional.',
-                  tint: AppColors.claySoft,
+                  tint: AppColors.accentSoft,
                 ),
                 const SizedBox(height: 12),
                 const _PrivacyCard(
-                  icon: Icons.tune,
+                  icon: AppIcons.tune,
                   title: 'Kontrol Anda',
                   body:
                       'Anda dapat meninjau, mengoreksi, dan menghapus memory. '
@@ -129,7 +131,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 const SizedBox(height: 14),
                 GradientButton(
                   label: 'Lanjut ke pendaftaran',
-                  icon: Icons.arrow_forward_rounded,
+                  icon: AppIcons.arrowRight,
                   gradient: AppColors.primaryGradient,
                   foregroundColor: Colors.white,
                   onPressed: _accepted ? () => context.go('/register') : null,
@@ -170,7 +172,7 @@ class _BackButton extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: AppColors.cardShadow,
           ),
-          child: const Icon(Icons.arrow_back, size: 20),
+          child: const Icon(AppIcons.arrowBack, size: 20),
         ),
       ),
     );

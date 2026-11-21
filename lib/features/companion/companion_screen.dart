@@ -12,6 +12,8 @@ import '../../shared/widgets/soft_orb.dart';
 import 'companion_models.dart';
 import 'companion_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class CompanionScreen extends ConsumerStatefulWidget {
   const CompanionScreen({super.key});
 
@@ -294,15 +296,12 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               ],
             ),
           ),
-          const SoftOrb(
-            size: 44,
-            colors: [AppColors.lavender, AppColors.peach],
-          ),
+          const SoftOrb(size: 44, colors: [AppColors.violet, AppColors.sky]),
           const SizedBox(width: 8),
           IconButton(
             tooltip: 'Percakapan baru',
             onPressed: _loading ? null : _newConversation,
-            icon: const Icon(Icons.add_comment_outlined),
+            icon: const Icon(AppIcons.addComment),
           ),
         ],
       ),
@@ -423,7 +422,7 @@ class _SendButton extends StatelessWidget {
                       color: Colors.white,
                     ),
                   )
-                : const Icon(Icons.arrow_upward, color: Colors.white, size: 20),
+                : const Icon(AppIcons.arrowUp, color: Colors.white, size: 20),
           ),
         ),
       ),
@@ -453,7 +452,7 @@ class _Bubble extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFF8DCCB), Color(0xFFF0C7B4)],
+                colors: [Color(0xFFDCEBFF), Color(0xFFC9DBFF)],
               )
             : null,
         color: isUser ? null : AppColors.surface,
@@ -515,10 +514,7 @@ class _Welcome extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SoftOrb(
-              size: 108,
-              colors: [AppColors.lavender, AppColors.peach],
-            ),
+            const SoftOrb(size: 108, colors: [AppColors.violet, AppColors.sky]),
             const SizedBox(height: 22),
             Text(
               'Mau mulai dari mana?',

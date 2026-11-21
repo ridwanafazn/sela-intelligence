@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 
@@ -34,7 +34,7 @@ class StatusChip extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
+              fontFamily: 'Manrope',
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: color,

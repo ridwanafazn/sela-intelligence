@@ -6,6 +6,8 @@ import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class LegalScreen extends StatelessWidget {
   const LegalScreen({super.key});
 
@@ -23,7 +25,7 @@ class LegalScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -40,7 +42,7 @@ class LegalScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
                   children: [
                     SoftCard(
-                      color: AppColors.claySoft,
+                      color: AppColors.accentSoft,
                       shadow: false,
                       child: Text(
                         'Draf beta. Dokumen final menunggu review legal sebelum publik.',

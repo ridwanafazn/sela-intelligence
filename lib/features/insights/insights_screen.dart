@@ -18,6 +18,8 @@ import '../../shared/widgets/status_chip.dart';
 import 'insight_models.dart';
 import 'insight_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key});
 
@@ -113,7 +115,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             child: const _PeriodOption(
               title: 'Mingguan',
               subtitle: 'Tujuh hari terakhir',
-              icon: Icons.view_week_outlined,
+              icon: AppIcons.list,
             ),
           ),
           SimpleDialogOption(
@@ -121,7 +123,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             child: const _PeriodOption(
               title: 'Bulanan',
               subtitle: 'Bulan berjalan',
-              icon: Icons.calendar_month_outlined,
+              icon: AppIcons.calendar,
             ),
           ),
           SimpleDialogOption(
@@ -129,7 +131,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             child: const _PeriodOption(
               title: 'Rentang khusus',
               subtitle: 'Pilih tanggal mulai dan akhir',
-              icon: Icons.date_range_outlined,
+              icon: AppIcons.calendar,
             ),
           ),
         ],
@@ -293,7 +295,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       ),
                     ),
                     SoftIconButton(
-                      icon: Icons.notifications_active_outlined,
+                      icon: AppIcons.notification,
                       tooltip: 'Jadwal insight',
                       onPressed: () => context.push('/insights/schedule'),
                     ),
@@ -307,7 +309,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 const SizedBox(height: 4),
                 GradientButton(
                   label: _requesting ? 'Memproses...' : 'Buat insight',
-                  icon: Icons.auto_awesome,
+                  icon: AppIcons.sparkle,
                   loading: _requesting,
                   onPressed: _requesting ? null : _createInsight,
                 ),
@@ -315,7 +317,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   const SizedBox(height: 12),
                   SoftCard(
                     padding: const EdgeInsets.all(14),
-                    color: AppColors.claySoft,
+                    color: AppColors.accentSoft,
                     shadow: false,
                     child: Row(
                       children: [
@@ -327,7 +329,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           )
                         else
                           const Icon(
-                            Icons.info_outline,
+                            AppIcons.info,
                             size: 18,
                             color: AppColors.warning,
                           ),
@@ -371,7 +373,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   )
                 else if (_error != null)
                   EmptyState(
-                    icon: Icons.cloud_off_outlined,
+                    icon: AppIcons.cloudOff,
                     title: 'Tidak bisa memuat insight',
                     message: _error!,
                     action: OutlinedButton(
@@ -381,7 +383,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   )
                 else if (_items.isEmpty)
                   const EmptyState(
-                    icon: Icons.auto_awesome_outlined,
+                    icon: AppIcons.sparkle,
                     title: 'Belum ada insight',
                     message: 'Setelah beberapa jurnal, minta SELA merangkum pola yang muncul.',
                   )
@@ -480,7 +482,7 @@ class _InsightCard extends StatelessWidget {
                 label: label,
                 color: color,
                 background: color.withValues(alpha: 0.12),
-                icon: Icons.insights,
+                icon: AppIcons.insightsSelected,
               ),
               const Spacer(),
               Text(
@@ -506,7 +508,7 @@ class _InsightCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.link, size: 14, color: AppColors.muted),
+              const Icon(AppIcons.link, size: 14, color: AppColors.muted),
               const SizedBox(width: 4),
               Text(
                 '${item.evidenceCount} sumber',

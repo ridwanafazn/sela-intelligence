@@ -13,6 +13,8 @@ import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class SessionsScreen extends ConsumerStatefulWidget {
   const SessionsScreen({super.key});
 
@@ -130,7 +132,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -145,7 +147,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                     : _error != null
                     ? Center(
                         child: EmptyState(
-                          icon: Icons.cloud_off_outlined,
+                          icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat sesi',
                           message: _error!,
                           action: OutlinedButton(
@@ -198,8 +200,8 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                                                       : AppColors.muted)
                                                   .withValues(alpha: 0.12),
                                           icon: session.current
-                                              ? Icons.smartphone
-                                              : Icons.devices_other,
+                                              ? AppIcons.phone
+                                              : AppIcons.devices,
                                         ),
                                         const Spacer(),
                                         if (!session.current && session.active)
@@ -234,7 +236,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                           const SizedBox(height: 10),
                           OutlinedButton.icon(
                             onPressed: _working ? null : _revokeOthers,
-                            icon: const Icon(Icons.logout, size: 18),
+                            icon: const Icon(AppIcons.logout, size: 18),
                             label: const Text('Keluar dari semua sesi lain'),
                           ),
                         ],

@@ -16,7 +16,7 @@ class DawnBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: AppColors.dawnGradient),
+      decoration: const BoxDecoration(gradient: AppColors.auroraGradient),
       child: Stack(
         children: [
           Positioned(
@@ -27,7 +27,7 @@ class DawnBackground extends StatelessWidget {
                 opacity: 0.55,
                 child: SoftOrb(
                   size: 240,
-                  colors: const [AppColors.peach, AppColors.rose],
+                  colors: const [AppColors.sky, AppColors.ice],
                 ),
               ),
             ),
@@ -40,10 +40,7 @@ class DawnBackground extends StatelessWidget {
                 opacity: 0.35,
                 child: SoftOrb(
                   size: 250,
-                  colors: const [
-                    AppColors.lavender,
-                    AppColors.primaryContainer,
-                  ],
+                  colors: const [AppColors.violet, AppColors.primaryContainer],
                 ),
               ),
             ),

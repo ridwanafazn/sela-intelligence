@@ -6,7 +6,7 @@ class SoftOrb extends StatelessWidget {
   const SoftOrb({
     super.key,
     required this.size,
-    this.colors = const [AppColors.peach, AppColors.rose],
+    this.colors = const [AppColors.sky, AppColors.ice],
   });
 
   final double size;

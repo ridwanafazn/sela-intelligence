@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +14,8 @@ import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'search_models.dart';
 import 'search_repository.dart';
+
+import 'package:sela/app/theme/app_icons.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -121,7 +123,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -138,7 +140,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           filled: true,
                           fillColor: AppColors.surface,
                           prefixIcon: const Icon(
-                            Icons.search,
+                            AppIcons.search,
                             color: AppColors.muted,
                           ),
                           suffixIcon: _controller.text.isEmpty
@@ -148,7 +150,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                     _controller.clear();
                                     _onChanged('');
                                   },
-                                  icon: const Icon(Icons.close, size: 18),
+                                  icon: const Icon(AppIcons.close, size: 18),
                                 ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(18),
@@ -201,7 +203,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     : _error != null
                     ? Center(
                         child: EmptyState(
-                          icon: Icons.cloud_off_outlined,
+                          icon: AppIcons.cloudOff,
                           title: 'Pencarian gagal',
                           message: _error!,
                           action: OutlinedButton(
@@ -226,7 +228,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       )
                     : response.results.isEmpty
                     ? EmptyState(
-                        icon: Icons.search_off,
+                        icon: AppIcons.searchOff,
                         title: 'Tidak ada hasil',
                         message:
                             'Tidak ditemukan hasil untuk "${response.query}". Coba kata lain atau ubah filter.',
@@ -297,8 +299,8 @@ class _SearchResultCard extends StatelessWidget {
                 const StatusChip(
                   label: 'Sensitif',
                   color: AppColors.warning,
-                  background: AppColors.claySoft,
-                  icon: Icons.lock_outline,
+                  background: AppColors.accentSoft,
+                  icon: AppIcons.lock,
                 ),
               ],
               const Spacer(),

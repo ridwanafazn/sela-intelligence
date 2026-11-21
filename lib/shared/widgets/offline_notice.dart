@@ -5,6 +5,8 @@ import '../../app/theme/app_colors.dart';
 import '../../features/journal/sync_controller.dart';
 import 'soft_card.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class OfflineNotice extends ConsumerWidget {
   const OfflineNotice({
     super.key,
@@ -30,7 +32,7 @@ class OfflineNotice extends ConsumerWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const Icon(Icons.wifi_off_outlined, color: AppColors.warning),
+            const Icon(AppIcons.wifiOff, color: AppColors.warning),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

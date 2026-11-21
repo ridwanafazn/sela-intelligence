@@ -11,6 +11,9 @@ import '../../shared/widgets/soft_card.dart';
 import 'journal_models.dart';
 import 'offline_journal_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+import 'package:sela/shared/widgets/current_rule.dart';
+
 class JournalDetailScreen extends ConsumerStatefulWidget {
   const JournalDetailScreen({super.key, required this.entryId});
 
@@ -141,19 +144,19 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                 child: Row(
                   children: [
                     _CircleButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
                     const Spacer(),
                     _CircleButton(
-                      icon: Icons.edit_outlined,
+                      icon: AppIcons.edit,
                       tooltip: 'Edit',
                       onPressed: entry == null ? null : _edit,
                     ),
                     const SizedBox(width: 8),
                     _CircleButton(
-                      icon: Icons.delete_outline,
+                      icon: AppIcons.delete,
                       tooltip: 'Hapus',
                       onPressed: entry == null ? null : _delete,
                       danger: true,
@@ -226,13 +229,13 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                       vertical: 6,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.claySoft,
+                                      color: AppColors.accentSoft,
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Text(
                                       'Draf',
                                       style: theme.textTheme.labelSmall
-                                          ?.copyWith(color: AppColors.clay),
+                                          ?.copyWith(color: AppColors.accent),
                                     ),
                                   ),
                                 ],
@@ -247,7 +250,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                 child: Row(
                                   children: [
                                     const Icon(
-                                      Icons.warning_amber_rounded,
+                                      AppIcons.warning,
                                       color: AppColors.error,
                                     ),
                                     const SizedBox(width: 10),
@@ -264,13 +267,13 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                             ] else if (entry.pendingSync) ...[
                               const SizedBox(height: 12),
                               SoftCard(
-                                color: AppColors.claySoft,
+                                color: AppColors.accentSoft,
                                 shadow: false,
                                 padding: const EdgeInsets.all(14),
                                 child: Row(
                                   children: [
                                     const Icon(
-                                      Icons.sync,
+                                      AppIcons.sync,
                                       color: AppColors.warning,
                                     ),
                                     const SizedBox(width: 10),
@@ -298,7 +301,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    AppColors.lavenderSoft,
+                                    AppColors.violetSoft,
                                     AppColors.primaryContainer,
                                   ],
                                 ),
@@ -306,7 +309,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                 child: Row(
                                   children: [
                                     const Icon(
-                                      Icons.auto_awesome,
+                                      AppIcons.sparkle,
                                       size: 20,
                                       color: AppColors.primary,
                                     ),
@@ -318,7 +321,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                       ),
                                     ),
                                     const Icon(
-                                      Icons.arrow_forward_ios_rounded,
+                                      AppIcons.chevronRight,
                                       size: 13,
                                       color: AppColors.primary,
                                     ),
@@ -330,27 +333,21 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                             Text(
                               entry.displayTitle,
                               style: const TextStyle(
-                                fontFamily: 'Lora',
-                                fontSize: 30,
-                                height: 1.3,
-                                fontWeight: FontWeight.w600,
+                                fontFamily: 'BricolageGrotesque',
+                                fontSize: 31,
+                                height: 1.24,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.6,
                                 color: AppColors.ink,
                               ),
                             ),
                             const SizedBox(height: 14),
-                            Container(
-                              width: 42,
-                              height: 3,
-                              decoration: BoxDecoration(
-                                color: AppColors.clay,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
+                            const CurrentRule(width: 42, height: 3),
                             const SizedBox(height: 22),
                             SelectableText(
                               entry.content,
                               style: const TextStyle(
-                                fontFamily: 'Lora',
+                                fontFamily: 'Manrope',
                                 fontSize: 18,
                                 height: 1.8,
                                 color: AppColors.ink,
@@ -360,7 +357,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                             Text(
                               'Versi ${entry.version}',
                               style: theme.textTheme.labelSmall?.copyWith(
-                                color: AppColors.outline,
+                                color: AppColors.muted.withValues(alpha: 0.72),
                               ),
                             ),
                           ],

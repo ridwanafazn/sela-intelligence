@@ -11,7 +11,7 @@ class SoftCard extends StatelessWidget {
     this.gradient,
     this.color = AppColors.surface,
     this.border = false,
-    this.radius = 24,
+    this.radius = 26,
     this.shadow = true,
   });
 

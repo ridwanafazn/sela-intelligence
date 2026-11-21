@@ -13,6 +13,8 @@ import '../../shared/widgets/soft_icon_button.dart';
 import 'insight_models.dart';
 import 'insight_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class InsightScheduleScreen extends ConsumerStatefulWidget {
   const InsightScheduleScreen({super.key});
 
@@ -151,7 +153,7 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -247,14 +249,12 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                                       ButtonSegment(
                                         value: 'weekly',
                                         label: Text('Mingguan'),
-                                        icon: Icon(Icons.view_week_outlined),
+                                        icon: Icon(AppIcons.list),
                                       ),
                                       ButtonSegment(
                                         value: 'monthly',
                                         label: Text('Bulanan'),
-                                        icon: Icon(
-                                          Icons.calendar_month_outlined,
-                                        ),
+                                        icon: Icon(AppIcons.calendar),
                                       ),
                                     ],
                                     selected: {_cadence},

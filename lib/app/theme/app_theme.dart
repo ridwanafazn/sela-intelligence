@@ -15,12 +15,14 @@ class AppTheme {
           onPrimary: Colors.white,
           primaryContainer: AppColors.primaryContainer,
           onPrimaryContainer: AppColors.onPrimaryContainer,
-          secondary: AppColors.clay,
+          secondary: AppColors.accent,
           onSecondary: Colors.white,
-          secondaryContainer: AppColors.claySoft,
+          secondaryContainer: AppColors.accentSoft,
           onSecondaryContainer: AppColors.ink,
-          tertiary: AppColors.lavender,
+          tertiary: AppColors.sky,
           onTertiary: AppColors.ink,
+          tertiaryContainer: AppColors.skySoft,
+          onTertiaryContainer: AppColors.ink,
           surface: AppColors.surface,
           onSurface: AppColors.ink,
           onSurfaceVariant: AppColors.muted,
@@ -36,11 +38,12 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: 'PlusJakartaSans',
+      fontFamily: 'Manrope',
     );
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.background,
+      canvasColor: AppColors.background,
       textTheme: _textTheme(base.textTheme),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
@@ -50,38 +53,51 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: 'PlusJakartaSans',
-          fontSize: 18,
+          fontFamily: 'BricolageGrotesque',
+          fontSize: 21,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.4,
           color: AppColors.ink,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: AppColors.surfaceAlt,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
-          vertical: 16,
+          vertical: 17,
         ),
-        labelStyle: const TextStyle(color: AppColors.muted),
-        hintStyle: const TextStyle(color: AppColors.muted),
-        helperStyle: const TextStyle(color: AppColors.muted, fontSize: 12),
+        labelStyle: const TextStyle(
+          fontFamily: 'Manrope',
+          color: AppColors.muted,
+          fontWeight: FontWeight.w600,
+        ),
+        hintStyle: const TextStyle(
+          fontFamily: 'Manrope',
+          color: AppColors.muted,
+        ),
+        helperStyle: const TextStyle(
+          fontFamily: 'Manrope',
+          color: AppColors.muted,
+          fontSize: 12,
+        ),
         border: _inputBorder(AppColors.outline),
         enabledBorder: _inputBorder(AppColors.outline),
-        focusedBorder: _inputBorder(AppColors.primary, width: 1.5),
+        focusedBorder: _inputBorder(AppColors.primary, width: 1.8),
         errorBorder: _inputBorder(AppColors.error),
-        focusedErrorBorder: _inputBorder(AppColors.error, width: 1.5),
+        focusedErrorBorder: _inputBorder(AppColors.error, width: 1.8),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: const Size.fromHeight(56),
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           elevation: 0,
+          shadowColor: AppColors.primary,
           textStyle: const TextStyle(
-            fontFamily: 'PlusJakartaSans',
+            fontFamily: 'Manrope',
             fontSize: 15,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
@@ -90,11 +106,11 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 50),
+          minimumSize: const Size(48, 52),
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.outline),
           textStyle: const TextStyle(
-            fontFamily: 'PlusJakartaSans',
+            fontFamily: 'Manrope',
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
@@ -107,9 +123,9 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
-            fontFamily: 'PlusJakartaSans',
+            fontFamily: 'Manrope',
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -128,11 +144,11 @@ class AppTheme {
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
-            fontFamily: 'PlusJakartaSans',
+            fontFamily: 'Manrope',
             fontSize: 11,
             fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w500,
+                ? FontWeight.w800
+                : FontWeight.w600,
             color: states.contains(WidgetState.selected)
                 ? AppColors.primary
                 : AppColors.muted,
@@ -150,15 +166,21 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.ink,
         contentTextStyle: const TextStyle(
-          fontFamily: 'PlusJakartaSans',
+          fontFamily: 'Manrope',
           color: Colors.white,
+          fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: Colors.transparent,
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.outlineSoft,
@@ -166,28 +188,35 @@ class AppTheme {
         space: 1,
       ),
       chipTheme: base.chipTheme.copyWith(
-        backgroundColor: AppColors.surfaceVariant,
+        backgroundColor: AppColors.surfaceAlt,
         selectedColor: AppColors.primaryContainer,
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         labelStyle: const TextStyle(
-          fontFamily: 'PlusJakartaSans',
+          fontFamily: 'Manrope',
           fontSize: 13,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           color: AppColors.ink,
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,
       ),
-      iconTheme: const IconThemeData(color: AppColors.ink),
+      iconTheme: const IconThemeData(color: AppColors.ink, size: 22),
       listTileTheme: const ListTileThemeData(iconColor: AppColors.primary),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: AppColors.primary,
         selectionColor: AppColors.primary.withValues(alpha: 0.18),
         selectionHandleColor: AppColors.primary,
       ),
-      splashColor: AppColors.primary.withValues(alpha: 0.06),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll(4),
+        radius: const Radius.circular(8),
+        thumbColor: WidgetStatePropertyAll(
+          AppColors.primary.withValues(alpha: 0.28),
+        ),
+      ),
+      splashColor: AppColors.primary.withValues(alpha: 0.07),
       highlightColor: AppColors.primary.withValues(alpha: 0.04),
     );
   }
@@ -200,83 +229,88 @@ class AppTheme {
   }
 
   static TextTheme _textTheme(TextTheme base) {
-    const sans = 'PlusJakartaSans';
+    const display = 'BricolageGrotesque';
+    const sans = 'Manrope';
     return base.copyWith(
       displaySmall: const TextStyle(
-        fontFamily: sans,
-        fontSize: 34,
+        fontFamily: display,
+        fontSize: 36,
+        height: 1.12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -1.1,
+        color: AppColors.ink,
+      ),
+      headlineMedium: const TextStyle(
+        fontFamily: display,
+        fontSize: 30,
         height: 1.18,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.8,
         color: AppColors.ink,
       ),
-      headlineMedium: const TextStyle(
-        fontFamily: sans,
-        fontSize: 28,
-        height: 1.25,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.6,
-        color: AppColors.ink,
-      ),
       headlineSmall: const TextStyle(
-        fontFamily: sans,
-        fontSize: 24,
-        height: 1.3,
+        fontFamily: display,
+        fontSize: 25,
+        height: 1.24,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
+        letterSpacing: -0.5,
         color: AppColors.ink,
       ),
       titleLarge: const TextStyle(
-        fontFamily: sans,
-        fontSize: 20,
-        height: 1.3,
+        fontFamily: display,
+        fontSize: 21,
+        height: 1.25,
         fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
         color: AppColors.ink,
       ),
       titleMedium: const TextStyle(
         fontFamily: sans,
         fontSize: 16,
-        height: 1.5,
-        fontWeight: FontWeight.w600,
+        height: 1.45,
+        fontWeight: FontWeight.w700,
         color: AppColors.ink,
       ),
       titleSmall: const TextStyle(
         fontFamily: sans,
         fontSize: 14,
         height: 1.4,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: AppColors.ink,
       ),
       bodyLarge: const TextStyle(
         fontFamily: sans,
         fontSize: 16,
-        height: 1.6,
+        height: 1.62,
+        fontWeight: FontWeight.w500,
         color: AppColors.ink,
       ),
       bodyMedium: const TextStyle(
         fontFamily: sans,
         fontSize: 15,
         height: 1.6,
+        fontWeight: FontWeight.w500,
         color: AppColors.ink,
       ),
       bodySmall: const TextStyle(
         fontFamily: sans,
         fontSize: 13,
-        height: 1.5,
+        height: 1.55,
+        fontWeight: FontWeight.w500,
         color: AppColors.muted,
       ),
       labelLarge: const TextStyle(
         fontFamily: sans,
         fontSize: 14,
-        height: 1.4,
-        fontWeight: FontWeight.w700,
+        height: 1.35,
+        fontWeight: FontWeight.w800,
         color: AppColors.ink,
       ),
       labelSmall: const TextStyle(
         fontFamily: sans,
         fontSize: 12,
-        height: 1.4,
-        fontWeight: FontWeight.w600,
+        height: 1.35,
+        fontWeight: FontWeight.w700,
         color: AppColors.muted,
       ),
     );

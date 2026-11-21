@@ -11,6 +11,9 @@ import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_orb.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+import 'package:sela/shared/widgets/current_rule.dart';
+
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -80,14 +83,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 4,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.clay,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
+                    const CurrentRule(width: 4, height: 38, radius: 2),
                     const SizedBox(width: 11),
                     Text(
                       'SELA',
@@ -98,7 +94,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const Spacer(),
                     const SoftOrb(
                       size: 42,
-                      colors: [AppColors.lavender, AppColors.peach],
+                      colors: [AppColors.violet, AppColors.sky],
                     ),
                   ],
                 ),
@@ -111,7 +107,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       TextSpan(
                         text: 'kembali',
                         style: theme.textTheme.displaySmall?.copyWith(
-                          color: AppColors.clay,
+                          color: AppColors.accent,
                         ),
                       ),
                       const TextSpan(text: '.'),
@@ -141,7 +137,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Email',
-                            prefixIcon: Icon(Icons.mail_outline),
+                            prefixIcon: Icon(AppIcons.mail),
                           ),
                           validator: (value) {
                             final email = value?.trim() ?? '';
@@ -160,7 +156,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           onFieldSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
                             labelText: 'Password',
-                            prefixIcon: const Icon(Icons.lock_outline),
+                            prefixIcon: const Icon(AppIcons.lock),
                             suffixIcon: IconButton(
                               tooltip: _obscurePassword
                                   ? 'Tampilkan password'
@@ -170,8 +166,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               icon: Icon(
                                 _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
+                                    ? AppIcons.eye
+                                    : AppIcons.eyeOff,
                               ),
                             ),
                           ),
@@ -242,7 +238,7 @@ class _ErrorBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, size: 18, color: AppColors.error),
+          const Icon(AppIcons.error, size: 18, color: AppColors.error),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

@@ -8,6 +8,8 @@ import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_orb.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -24,80 +26,104 @@ class WelcomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 4,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.clay,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(width: 11),
-                    Text(
-                      'SELA',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        letterSpacing: 2.5,
-                      ),
-                    ),
-                    const Spacer(),
-                    const SoftOrb(
-                      size: 42,
-                      colors: [AppColors.lavender, AppColors.peach],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 34),
-                Text.rich(
-                  TextSpan(
-                    style: theme.textTheme.displaySmall,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 26),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: AppColors.primaryGlow,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const TextSpan(text: 'Ruang tenang untuk\n'),
-                      TextSpan(
-                        text: 'memahami diri',
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          color: AppColors.clay,
+                      Row(
+                        children: [
+                          Container(
+                            width: 4,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Colors.white, AppColors.ice],
+                              ),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(width: 11),
+                          Text(
+                            'SELA',
+                            style: theme.textTheme.headlineMedium?.copyWith(
+                              color: Colors.white,
+                              letterSpacing: 3,
+                            ),
+                          ),
+                          const Spacer(),
+                          const SoftOrb(
+                            size: 38,
+                            colors: [AppColors.ice, AppColors.sky],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 30),
+                      Text.rich(
+                        TextSpan(
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            color: Colors.white,
+                            fontSize: 32,
+                            height: 1.16,
+                          ),
+                          children: [
+                            const TextSpan(text: 'Ruang tenang\n'),
+                            TextSpan(
+                              text: 'untuk memahami diri.',
+                              style: theme.textTheme.displaySmall?.copyWith(
+                                color: AppColors.ice,
+                                fontSize: 32,
+                                height: 1.16,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const TextSpan(text: '.'),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Tulis apa yang terjadi. Kenali pola yang berulang. '
+                        'Ambil keputusan dengan lebih jernih.',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          height: 1.6,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                Text(
-                  'Tulis apa yang terjadi. Kenali pola yang berulang. '
-                  'Ambil keputusan dengan lebih jernih.',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: AppColors.muted,
-                    height: 1.65,
-                  ),
-                ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 22),
                 const _ValueCard(
-                  icon: Icons.lock_outline,
+                  icon: AppIcons.lock,
                   title: 'Jurnal yang privat',
                   body: 'Isi jurnal tidak ditampilkan ke publik dan tidak masuk ke log aplikasi.',
-                  tint: AppColors.primaryContainer,
+                  tint: AppColors.skyTint,
                 ),
                 const SizedBox(height: 12),
                 const _ValueCard(
-                  icon: Icons.forum_outlined,
+                  icon: AppIcons.chat,
                   title: 'Companion yang mengingat konteks',
                   body: 'Companion memakai jurnal dan memory yang Anda izinkan, bukan obrolan generik.',
-                  tint: AppColors.lavenderSoft,
+                  tint: AppColors.violetTint,
                 ),
                 const SizedBox(height: 12),
                 const _ValueCard(
-                  icon: Icons.insights_outlined,
+                  icon: AppIcons.insights,
                   title: 'Insight dengan bukti',
                   body: 'Setiap insight menunjukkan sumber dan tingkat keyakinan. Anda bisa menolaknya.',
-                  tint: AppColors.claySoft,
+                  tint: AppColors.mintTint,
                 ),
                 const SizedBox(height: 30),
                 GradientButton(
                   label: 'Mulai',
-                  icon: Icons.arrow_forward_rounded,
+                  icon: AppIcons.arrowRight,
                   gradient: AppColors.primaryGradient,
                   foregroundColor: Colors.white,
                   onPressed: () => context.go('/privacy'),
@@ -142,20 +168,20 @@ class _ValueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SoftCard(
-      border: true,
+      color: tint,
       shadow: false,
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: tint,
-              borderRadius: BorderRadius.circular(14),
+              color: Colors.white.withValues(alpha: 0.78),
+              borderRadius: BorderRadius.circular(15),
             ),
-            child: Icon(icon, size: 20, color: AppColors.primary),
+            child: Icon(icon, size: 21, color: AppColors.primary),
           ),
           const SizedBox(width: 13),
           Expanded(

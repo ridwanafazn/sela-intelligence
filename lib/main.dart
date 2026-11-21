@@ -31,14 +31,18 @@ Future<void> main() async {
     return const Directionality(
       textDirection: TextDirection.ltr,
       child: ColoredBox(
-        color: Color(0xFFFBF7F1),
+        color: Color(0xFFF2F7FE),
         child: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
               'Terjadi kesalahan tampilan. Muat ulang aplikasi.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xFF221F1C), fontSize: 14),
+              style: TextStyle(
+                color: Color(0xFF0E1730),
+                fontFamily: 'Manrope',
+                fontSize: 14,
+              ),
             ),
           ),
         ),

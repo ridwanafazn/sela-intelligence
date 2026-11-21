@@ -18,6 +18,9 @@ import 'journal_models.dart';
 import 'offline_journal_repository.dart';
 import 'sync_controller.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+import 'package:sela/shared/widgets/current_rule.dart';
+
 class JournalListScreen extends ConsumerStatefulWidget {
   const JournalListScreen({super.key});
 
@@ -235,7 +238,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: AppColors.error),
+            const Icon(AppIcons.warning, color: AppColors.error),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -255,7 +258,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const Icon(Icons.cloud_off_outlined, color: AppColors.warning),
+            const Icon(AppIcons.cloudOff, color: AppColors.warning),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -289,12 +292,12 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     }
     if (sync.pending > 0) {
       return SoftCard(
-        color: AppColors.claySoft,
+        color: AppColors.accentSoft,
         shadow: false,
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const Icon(Icons.sync, color: AppColors.warning),
+            const Icon(AppIcons.sync, color: AppColors.warning),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -318,7 +321,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            const Icon(Icons.cloud_off_outlined, color: AppColors.error),
+            const Icon(AppIcons.cloudOff, color: AppColors.error),
             const SizedBox(width: 10),
             Expanded(
               child: Text(sync.error!, style: theme.textTheme.bodySmall),
@@ -447,13 +450,18 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
               const SizedBox(height: 20),
               Text.rich(
                 TextSpan(
-                  style: theme.textTheme.displaySmall,
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    fontSize: 32,
+                    height: 1.14,
+                  ),
                   children: [
                     const TextSpan(text: 'Apa yang ingin kamu\n'),
                     TextSpan(
                       text: 'pahami',
                       style: theme.textTheme.displaySmall?.copyWith(
-                        color: AppColors.clay,
+                        color: AppColors.accent,
+                        fontSize: 32,
+                        height: 1.14,
                       ),
                     ),
                     const TextSpan(text: ' hari ini?'),
@@ -467,15 +475,12 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
         Column(
           children: [
             SoftIconButton(
-              icon: Icons.search,
+              icon: AppIcons.search,
               tooltip: 'Cari semua',
               onPressed: () => context.push('/search'),
             ),
             const SizedBox(height: 10),
-            const SoftOrb(
-              size: 48,
-              colors: [AppColors.lavender, AppColors.peach],
-            ),
+            const SoftOrb(size: 48, colors: [AppColors.violet, AppColors.sky]),
           ],
         ),
       ],
@@ -486,23 +491,24 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     return SoftCard(
       onTap: _openEditor,
       padding: const EdgeInsets.all(20),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFF9E2D2), Color(0xFFEDE8FA)],
-      ),
+      gradient: AppColors.primaryGradient,
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Tulis jurnal', style: theme.textTheme.titleLarge),
+                Text(
+                  'Tulis jurnal',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Text(
                   'Mulai dari satu paragraf. Tidak perlu sempurna.',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.muted,
+                    color: Colors.white.withValues(alpha: 0.78),
                     height: 1.5,
                   ),
                 ),
@@ -514,10 +520,11 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.72),
+              color: Colors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
-            child: const Icon(Icons.edit_outlined, color: AppColors.primary),
+            child: const Icon(AppIcons.edit, color: Colors.white),
           ),
         ],
       ),
@@ -535,7 +542,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
       },
       decoration: InputDecoration(
         hintText: 'Cari jurnal...',
-        prefixIcon: const Icon(Icons.search, color: AppColors.muted),
+        prefixIcon: const Icon(AppIcons.search, color: AppColors.muted),
         suffixIcon: _searchController.text.isEmpty
             ? null
             : IconButton(
@@ -546,7 +553,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                   setState(() {});
                   unawaited(_load(reset: true));
                 },
-                icon: const Icon(Icons.close),
+                icon: const Icon(AppIcons.close),
               ),
       ),
     );
@@ -589,7 +596,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
             const SizedBox(width: 8),
             ActionChip(
               avatar: const Icon(
-                Icons.date_range_outlined,
+                AppIcons.calendar,
                 size: 16,
                 color: AppColors.primary,
               ),
@@ -608,7 +615,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                   setState(() => _dateRange = null);
                   unawaited(_load(reset: true));
                 },
-                icon: const Icon(Icons.close, size: 18),
+                icon: const Icon(AppIcons.close, size: 18),
               ),
           ],
         ),
@@ -619,14 +626,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   Widget _buildSectionHeader(ThemeData theme) {
     return Row(
       children: [
-        Container(
-          width: 18,
-          height: 3,
-          decoration: BoxDecoration(
-            color: AppColors.clay,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
+        const CurrentRule(width: 18, height: 3),
         const SizedBox(width: 8),
         Text('Jurnal terbaru', style: theme.textTheme.titleLarge),
         const Spacer(),
@@ -659,7 +659,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
               child: Column(
                 children: [
                   const Icon(
-                    Icons.cloud_off_outlined,
+                    AppIcons.cloudOff,
                     size: 38,
                     color: AppColors.muted,
                   ),
@@ -672,7 +672,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                   const SizedBox(height: 14),
                   OutlinedButton.icon(
                     onPressed: () => _load(reset: true),
-                    icon: const Icon(Icons.refresh),
+                    icon: const Icon(AppIcons.refresh),
                     label: const Text('Coba lagi'),
                   ),
                 ],
@@ -692,16 +692,16 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
               child: Column(
                 children: [
                   const SoftOrb(
-                    size: 96,
-                    colors: [AppColors.primaryContainer, AppColors.lavender],
+                    size: 68,
+                    colors: [AppColors.primaryContainer, AppColors.violet],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                   Text(
                     'Mulai halaman pertama',
                     style: theme.textTheme.titleLarge,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     'Tidak perlu menunggu suasana sempurna. Satu paragraf sudah cukup.',
                     textAlign: TextAlign.center,
@@ -709,11 +709,12 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                       color: AppColors.muted,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                   GradientButton(
                     label: 'Tulis sekarang',
-                    icon: Icons.edit_outlined,
-                    gradient: AppColors.mintGradient,
+                    icon: AppIcons.edit,
+                    gradient: AppColors.primaryGradient,
+                    foregroundColor: Colors.white,
                     onPressed: _openEditor,
                   ),
                 ],
@@ -784,9 +785,7 @@ class _JournalTile extends StatelessWidget {
               width: 46,
               height: 52,
               decoration: BoxDecoration(
-                color: entry.isDraft
-                    ? AppColors.claySoft
-                    : AppColors.primaryContainer,
+                color: entry.isDraft ? AppColors.accent : AppColors.primary,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -795,12 +794,16 @@ class _JournalTile extends StatelessWidget {
                   Text(
                     DateFormat('d').format(date),
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
                     DateFormat('MMM', 'id_ID').format(date),
-                    style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      fontSize: 10,
+                    ),
                   ),
                 ],
               ),
@@ -845,7 +848,7 @@ class _JournalTile extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.claySoft,
+                            color: AppColors.accentSoft,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -863,13 +866,13 @@ class _JournalTile extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.claySoft,
+                            color: AppColors.accentSoft,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             'Draf',
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: AppColors.clay,
+                              color: AppColors.accent,
                               fontSize: 10,
                             ),
                           ),
@@ -893,7 +896,7 @@ class _JournalTile extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(top: 14),
               child: Icon(
-                Icons.arrow_forward_ios_rounded,
+                AppIcons.chevronRight,
                 size: 14,
                 color: AppColors.outline,
               ),

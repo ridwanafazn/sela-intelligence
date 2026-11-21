@@ -1,0 +1,79 @@
+import 'package:material_symbols_icons/symbols.dart';
+
+/// The app's icon vocabulary, drawn from Material Symbols Rounded.
+///
+/// Keeping the mapping in one place makes it possible to replace the icon
+/// family without touching every screen again.
+abstract final class AppIcons {
+  static const arrowBack = Symbols.arrow_back_rounded;
+  static const cloudOff = Symbols.cloud_off_rounded;
+  static const lock = Symbols.lock_rounded;
+  static const edit = Symbols.edit_note_rounded;
+  static const chat = Symbols.chat_bubble_rounded;
+  static const chatSelected = Symbols.chat_bubble_rounded;
+  static const brain = Symbols.psychology_rounded;
+  static const close = Symbols.close_rounded;
+  static const delete = Symbols.delete_rounded;
+  static const search = Symbols.search_rounded;
+  static const insights = Symbols.insights_rounded;
+  static const insightsSelected = Symbols.insights_rounded;
+  static const error = Symbols.error_rounded;
+  static const journal = Symbols.menu_book_rounded;
+  static const journalSelected = Symbols.menu_book_rounded;
+  static const chevronRight = Symbols.chevron_right_rounded;
+  static const check = Symbols.check_rounded;
+  static const sync = Symbols.sync_rounded;
+  static const sparkle = Symbols.auto_awesome_rounded;
+  static const person = Symbols.person_rounded;
+  static const personSelected = Symbols.person_rounded;
+  static const refresh = Symbols.refresh_rounded;
+  static const mail = Symbols.mail_rounded;
+  static const graph = Symbols.hub_rounded;
+  static const info = Symbols.info_rounded;
+  static const logout = Symbols.logout_rounded;
+  static const key = Symbols.key_rounded;
+  static const link = Symbols.link_rounded;
+  static const schedule = Symbols.schedule_rounded;
+  static const eyeOff = Symbols.visibility_off_rounded;
+  static const list = Symbols.view_week_rounded;
+  static const calendar = Symbols.calendar_month_rounded;
+  static const warning = Symbols.warning_rounded;
+  static const arrowRight = Symbols.arrow_forward_rounded;
+  static const translate = Symbols.translate_rounded;
+  static const tune = Symbols.tune_rounded;
+  static const eye = Symbols.visibility_rounded;
+  static const heart = Symbols.favorite_rounded;
+  static const circle = Symbols.radio_button_unchecked_rounded;
+  static const radioSelected = Symbols.radio_button_checked_rounded;
+  static const searchOff = Symbols.search_off_rounded;
+  static const wifiOff = Symbols.wifi_off_rounded;
+  static const medal = Symbols.workspace_premium_rounded;
+  static const briefcase = Symbols.work_rounded;
+  static const phone = Symbols.smartphone_rounded;
+  static const verified = Symbols.verified_rounded;
+  static const history = Symbols.update_rounded;
+  static const shield = Symbols.shield_rounded;
+  static const flower = Symbols.self_improvement_rounded;
+  static const send = Symbols.send_rounded;
+  static const tap = Symbols.touch_app_rounded;
+  static const database = Symbols.dns_rounded;
+  static const devices = Symbols.devices_rounded;
+  static const download = Symbols.download_rounded;
+  static const flag = Symbols.flag_rounded;
+  static const checkCircle = Symbols.check_circle_rounded;
+  static const arrowUp = Symbols.arrow_upward_rounded;
+  static const cloudCheck = Symbols.cloud_done_rounded;
+  static const compare = Symbols.compare_arrows_rounded;
+  static const people = Symbols.people_rounded;
+  static const notification = Symbols.notifications_active_rounded;
+  static const policy = Symbols.policy_rounded;
+  static const home = Symbols.home_rounded;
+  static const gavel = Symbols.gavel_rounded;
+  static const addComment = Symbols.add_comment_rounded;
+  static const mailUnread = Symbols.mark_email_unread_rounded;
+  static const lockReset = Symbols.lock_reset_rounded;
+  static const plus = Symbols.add_rounded;
+  static const pencil = Symbols.edit_rounded;
+  static const caretDown = Symbols.expand_more_rounded;
+  static const arrowUpRight = Symbols.arrow_outward_rounded;
+}

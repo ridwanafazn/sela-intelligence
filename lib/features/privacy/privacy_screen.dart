@@ -12,6 +12,8 @@ import '../../shared/widgets/status_chip.dart';
 import '../profile/account_models.dart';
 import '../profile/account_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class PrivacyCenterScreen extends ConsumerStatefulWidget {
   const PrivacyCenterScreen({super.key});
 
@@ -210,7 +212,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
@@ -225,7 +227,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                     : _error != null
                     ? Center(
                         child: EmptyState(
-                          icon: Icons.cloud_off_outlined,
+                          icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat privasi',
                           message: _error!,
                           action: OutlinedButton(
@@ -252,7 +254,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                           if (needsConsent) ...[
                             const SizedBox(height: 14),
                             SoftCard(
-                              color: AppColors.claySoft,
+                              color: AppColors.accentSoft,
                               shadow: false,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +262,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                   Row(
                                     children: [
                                       const Icon(
-                                        Icons.gavel_outlined,
+                                        AppIcons.gavel,
                                         color: AppColors.warning,
                                       ),
                                       const SizedBox(width: 8),
@@ -376,7 +378,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                   Row(
                                     children: [
                                       const Icon(
-                                        Icons.lock_outline,
+                                        AppIcons.lock,
                                         size: 18,
                                         color: AppColors.primary,
                                       ),
@@ -436,7 +438,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                           const SizedBox(height: 14),
                           OutlinedButton.icon(
                             onPressed: () => context.push('/memories'),
-                            icon: const Icon(Icons.psychology_outlined),
+                            icon: const Icon(AppIcons.brain),
                             label: const Text('Kelola memory dan consent'),
                           ),
                           const SizedBox(height: 18),
@@ -486,9 +488,7 @@ class _ModeOption extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Icon(
-                selected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
+                selected ? AppIcons.radioSelected : AppIcons.circle,
                 size: 20,
                 color: selected ? AppColors.primary : AppColors.muted,
               ),

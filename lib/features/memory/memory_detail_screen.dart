@@ -13,6 +13,8 @@ import '../../shared/widgets/status_chip.dart';
 import 'memory_models.dart';
 import 'memory_repository.dart';
 
+import 'package:sela/app/theme/app_icons.dart';
+
 class MemoryDetailScreen extends ConsumerStatefulWidget {
   const MemoryDetailScreen({super.key, required this.memoryId});
 
@@ -219,14 +221,14 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                 child: Row(
                   children: [
                     SoftIconButton(
-                      icon: Icons.arrow_back,
+                      icon: AppIcons.arrowBack,
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
                     const Spacer(),
                     if (memory != null)
                       SoftIconButton(
-                        icon: Icons.delete_outline,
+                        icon: AppIcons.delete,
                         tooltip: 'Hapus',
                         danger: true,
                         onPressed: _working ? null : _delete,
@@ -272,8 +274,8 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                                 const StatusChip(
                                   label: 'Sensitif',
                                   color: AppColors.warning,
-                                  background: AppColors.claySoft,
-                                  icon: Icons.lock_outline,
+                                  background: AppColors.accentSoft,
+                                  icon: AppIcons.lock,
                                 ),
                               StatusChip(
                                 label:
@@ -299,12 +301,12 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                                 onPressed: _working || memory.status == 'active'
                                     ? null
                                     : () => _feedback('confirm'),
-                                icon: const Icon(Icons.check, size: 16),
+                                icon: const Icon(AppIcons.check, size: 16),
                                 label: const Text('Konfirmasi'),
                               ),
                               OutlinedButton.icon(
                                 onPressed: _working ? null : _correct,
-                                icon: const Icon(Icons.edit_outlined, size: 16),
+                                icon: const Icon(AppIcons.edit, size: 16),
                                 label: const Text('Koreksi'),
                               ),
                               OutlinedButton.icon(
@@ -312,7 +314,7 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                                     _working || memory.status == 'rejected'
                                     ? null
                                     : () => _feedback('reject'),
-                                icon: const Icon(Icons.close, size: 16),
+                                icon: const Icon(AppIcons.close, size: 16),
                                 label: const Text('Tolak'),
                               ),
                             ],
@@ -352,12 +354,12 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                           if (memory.conflictsWith.isNotEmpty) ...[
                             const SizedBox(height: 16),
                             SoftCard(
-                              color: AppColors.claySoft,
+                              color: AppColors.accentSoft,
                               shadow: false,
                               child: Row(
                                 children: [
                                   const Icon(
-                                    Icons.compare_arrows,
+                                    AppIcons.compare,
                                     color: AppColors.warning,
                                   ),
                                   const SizedBox(width: 10),
@@ -400,8 +402,8 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                                     children: [
                                       Icon(
                                         source.sourceType == 'journal'
-                                            ? Icons.menu_book_outlined
-                                            : Icons.forum_outlined,
+                                            ? AppIcons.journal
+                                            : AppIcons.chat,
                                         size: 17,
                                         color: AppColors.primary,
                                       ),

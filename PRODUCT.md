@@ -30,10 +30,10 @@ replacement for professional care.
 
 ## Visual character
 
-**Dawn Paper.** Warm cream paper, forest ink, peach and lavender dawn gradients,
-soft orbs, generous rounded surfaces, and a floating pill navigation. The feel
-is soft, friendly, and premium like a polished wellness app, without copying a
-purple template or adding streaks, scores, or gamification. See `DESIGN.md`.
+**Cold Current.** Blue-white light, deep navy ink, saturated cobalt, glacier
+cyan, violet, and mint, rounded surfaces, and a floating cobalt pill navigation.
+The feel is clear, confident, and modern like a well-made fintech app, without
+warm cream, yellow, streaks, scores, or gamification. See `DESIGN.md`.
 
 ## Product principles
 

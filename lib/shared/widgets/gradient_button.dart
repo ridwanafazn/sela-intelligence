@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 
@@ -8,8 +8,8 @@ class GradientButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
-    this.gradient = AppColors.mintGradient,
-    this.foregroundColor = AppColors.primaryDeep,
+    this.gradient = AppColors.primaryGradient,
+    this.foregroundColor = Colors.white,
     this.loading = false,
   });
 
@@ -31,17 +31,11 @@ class GradientButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           onTap: enabled ? onPressed : null,
           child: Ink(
-            height: 54,
+            height: 56,
             decoration: BoxDecoration(
               gradient: gradient,
               borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.16),
-                  blurRadius: 22,
-                  offset: const Offset(0, 10),
-                ),
-              ],
+              boxShadow: AppColors.primaryGlow,
             ),
             child: Center(
               child: loading
@@ -63,9 +57,10 @@ class GradientButton extends StatelessWidget {
                         Text(
                           label,
                           style: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
+                            fontFamily: 'Manrope',
                             fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.1,
                             color: foregroundColor,
                           ),
                         ),

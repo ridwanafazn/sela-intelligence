@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +9,8 @@ import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
+
+import 'package:sela/app/theme/app_icons.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -106,7 +108,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       TextSpan(
                         text: 'refleksi',
                         style: theme.textTheme.displaySmall?.copyWith(
-                          color: AppColors.clay,
+                          color: AppColors.accent,
                         ),
                       ),
                       const TextSpan(text: ' Anda.'),
@@ -134,7 +136,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Nama tampilan (opsional)',
-                            prefixIcon: Icon(Icons.person_outline),
+                            prefixIcon: Icon(AppIcons.personSelected),
                           ),
                           validator: (value) {
                             if ((value ?? '').trim().length > 100) {
@@ -151,7 +153,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Email',
-                            prefixIcon: Icon(Icons.mail_outline),
+                            prefixIcon: Icon(AppIcons.mail),
                           ),
                           validator: (value) {
                             final email = value?.trim() ?? '';
@@ -169,7 +171,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
                             labelText: 'Password',
-                            prefixIcon: const Icon(Icons.lock_outline),
+                            prefixIcon: const Icon(AppIcons.lock),
                             suffixIcon: IconButton(
                               tooltip: _obscurePassword
                                   ? 'Tampilkan password'
@@ -179,8 +181,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               icon: Icon(
                                 _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
+                                    ? AppIcons.eye
+                                    : AppIcons.eyeOff,
                               ),
                             ),
                           ),
@@ -199,7 +201,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           onFieldSubmitted: (_) => _submit(),
                           decoration: const InputDecoration(
                             labelText: 'Ulangi password',
-                            prefixIcon: Icon(Icons.lock_reset_outlined),
+                            prefixIcon: Icon(AppIcons.lockReset),
                           ),
                           validator: (value) {
                             if (value != _passwordController.text) {
@@ -220,7 +222,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Icon(
-                                  Icons.error_outline,
+                                  AppIcons.error,
                                   size: 18,
                                   color: AppColors.error,
                                 ),
@@ -287,7 +289,7 @@ class _BackButton extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: AppColors.cardShadow,
           ),
-          child: const Icon(Icons.arrow_back, size: 20),
+          child: const Icon(AppIcons.arrowBack, size: 20),
         ),
       ),
     );
