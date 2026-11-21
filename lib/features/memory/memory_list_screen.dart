@@ -8,6 +8,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
@@ -178,6 +179,12 @@ class _MemoryListScreenState extends ConsumerState<MemoryListScreen> {
                     Text('Memory', style: theme.textTheme.titleLarge),
                     const Spacer(),
                     SoftIconButton(
+                      icon: Icons.hub_outlined,
+                      tooltip: 'Grafik memory',
+                      onPressed: () => context.push('/memories/graph'),
+                    ),
+                    const SizedBox(width: 4),
+                    SoftIconButton(
                       icon: Icons.refresh,
                       tooltip: 'Muat ulang',
                       onPressed: _bootstrap,
@@ -204,7 +211,12 @@ class _MemoryListScreenState extends ConsumerState<MemoryListScreen> {
                           height: 1.5,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
+                      const OfflineNotice(
+                        feature: 'Memory',
+                        message: 'Menampilkan memory tersimpan. Koreksi dan perubahan memerlukan koneksi.',
+                      ),
+                      const SizedBox(height: 4),
                       SoftCard(
                         color: AppColors.surfaceAlt,
                         shadow: false,

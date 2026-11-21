@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_exception.dart';
+import '../notifications/notification_service.dart';
 import '../offline/local_store_provider.dart';
 import '../providers.dart';
 import 'auth_models.dart';
@@ -103,6 +104,7 @@ class AuthController extends Notifier<AuthState> {
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     await ref.read(tokenStoreProvider).clear();
+    await ref.read(notificationServiceProvider).cancelInsightReminder();
     await ref.read(localJournalStoreProvider).clear();
     state = const AuthState.unauthenticated();
   }
@@ -110,6 +112,7 @@ class AuthController extends Notifier<AuthState> {
   Future<void> deleteAccount(String password) async {
     await ref.read(authRepositoryProvider).deleteAccount(password);
     await ref.read(tokenStoreProvider).clear();
+    await ref.read(notificationServiceProvider).cancelInsightReminder();
     await ref.read(localJournalStoreProvider).clear();
     state = const AuthState.unauthenticated();
   }

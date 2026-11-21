@@ -18,6 +18,7 @@ import '../features/journal/journal_editor_screen.dart';
 import '../features/journal/journal_list_screen.dart';
 import '../features/journal/journal_models.dart';
 import '../features/memory/memory_detail_screen.dart';
+import '../features/memory/memory_graph_screen.dart';
 import '../features/memory/memory_list_screen.dart';
 import '../features/onboarding/privacy_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
@@ -92,6 +93,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/memories',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const MemoryListScreen(),
+      ),
+      GoRoute(
+        path: '/memories/graph',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const MemoryGraphScreen(),
       ),
       GoRoute(
         path: '/memories/:id',

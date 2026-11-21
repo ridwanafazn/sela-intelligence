@@ -1,14 +1,15 @@
 ﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-11-21 (Phase 3 code complete)
+Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-mobile`
 - Flutter: 3.47.0
-- Phase: **Phase 3 - Beta Hardening**, code complete
-- Browser build validated; Android device, SQLCipher device validation, Play
-  Console, signing, and crash-provider gates are still external
+- Phase: **Phase 4 - Post-MVP Depth**, on-device scope code complete
+- Signed release APK built for sideloading against local staging
+- Browser build validated; Android on-device validation, remote push provider,
+  English localization, Play Console, and legal review remain external
 - Backend: `C:\Users\Ridwan\Git-v2\sela-server`
   - OpenAPI `1.7.0`
   - database schema `21`
@@ -57,7 +58,18 @@ Last updated: 2026-11-21 (Phase 3 code complete)
 - Legal/privacy and deletion disclosure screens.
 - Release docs: privacy draft, deletion disclosure, Play checklist, signing,
   device matrix.
-- 27 unit and widget tests pass.
+- Phase 4:
+  - encrypted read cache for all successful JSON GET responses,
+  - offline reads for Companion, memories, insights, search, profile, privacy,
+    sessions, and analysis,
+  - memory graph at `/memories/graph`,
+  - local insight reminders with notification permission, reboot receivers,
+    and logout cancellation,
+  - release signing from `android/key.properties`,
+  - Android network-security allowlist for local staging,
+  - version `1.1.0+2`.
+- 31 unit and widget tests pass, including read-cache offline fallback and
+  memory graph rendering.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT
   support for consent and privacy updates.
 - Browser validation at 390x844 with seeded journal, memory, insight, and
@@ -84,14 +96,20 @@ Last updated: 2026-11-21 (Phase 3 code complete)
 ```powershell
 dart format .
 flutter analyze     # clean
-flutter test        # 27 tests pass
+flutter test        # 31 tests pass
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
-flutter build apk --debug `
-  --dart-define=APP_ENV=development `
-  --dart-define=API_BASE_URL=http://10.0.2.2:8081/api/v1
+
+# Signed release APK for sideloading (local staging via LAN)
+flutter build apk --release `
+  --dart-define=APP_ENV=production `
+  --dart-define=API_BASE_URL=http://192.168.0.106:18080/api/v1
 ```
+
+APK: `build/app/outputs/flutter-apk/app-release.apk`.
+Keystore: `C:\Users\Ridwan\sela-release\sela-release.jks` (outside repo).
+`android/key.properties` is gitignored.
 
 Authenticated flow was captured at 390x844 against a local backend with the
 mock LLM provider: welcome, register, journal list, insights, profile, memory,
@@ -110,7 +128,12 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
   journal content is never written to plain browser storage.
 - SQLCipher native path compiles and is covered by sync unit tests, but has not
   been validated on a physical Android device.
-- Release builds still use debug signing. A real keystore is an external gate.
+- The release APK uses a local release keystore and is intended for sideloading,
+  not Play Store distribution. Keep `key.properties` and the keystore safe.
+- The APK points to `http://192.168.0.106:18080/api/v1`, so the phone must be on
+  the same Wi-Fi and the local staging stack must be running.
+- Remote push is not implemented; insight reminders are local notifications
+  scheduled from the server-provided `next_run_at`.
 - Backend snapshots are read-only. Do not edit `docs/backend/*`; edit the
   backend repository and rerun `tool/sync_backend_docs.ps1`.
 - `impeccable` has a Snyk critical finding because its launcher downloads a
@@ -118,13 +141,14 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 
 ## Next steps
 
-1. Run `.\tool\sync_backend_docs.ps1` and read `docs/backend/SYNC.md`.
-2. Validate Phase 2/3 flows on the Galaxy A35 when device testing resumes.
-3. Configure release signing, Play internal/closed testing, and a redacted
-   crash/analytics provider.
-4. Complete final legal/privacy review and store assets.
-5. Phase 4 Flutter-native depth: push notifications, encrypted read cache,
-   full offline-first, multi-device sync, and additional localization.
+1. Install the signed APK on the Galaxy A35 and test login, journal offline
+   create/update/delete, sync, conflict UI, memory graph, and insight reminders.
+2. Configure remote push (backend device tokens + FCM/APNs) if notifications
+   must arrive without opening the app.
+3. Complete English localization, cost/model optimization, and hosted
+   scheduler/alerts.
+4. Configure Play internal/closed testing, a redacted crash/analytics provider,
+   and final legal/privacy review.
 
 ## Useful commands
 

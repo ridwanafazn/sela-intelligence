@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 
 import '../auth/auth_models.dart';
 import '../auth/token_store.dart';
+import '../offline/read_cache.dart';
 import 'api_exception.dart';
 
 class ApiClient {
@@ -13,9 +14,11 @@ class ApiClient {
     required Dio dio,
     required TokenStore tokens,
     required String baseUrl,
+    ReadCache? cache,
   }) : _dio = dio,
        _tokens = tokens,
        _baseUrl = baseUrl,
+       _cache = cache,
        _refreshDio = Dio(
          BaseOptions(
            baseUrl: baseUrl,
@@ -30,6 +33,7 @@ class ApiClient {
   final Dio _refreshDio;
   final TokenStore _tokens;
   final String _baseUrl;
+  final ReadCache? _cache;
   Future<bool>? _refreshInFlight;
 
   Future<Response<dynamic>> get(
@@ -88,13 +92,19 @@ class ApiClient {
     };
 
     try {
-      return await _dio.request<dynamic>(
+      final response = await _dio.request<dynamic>(
         path,
         data: data,
         queryParameters: query,
         options: Options(method: method, headers: mergedHeaders),
       );
+      await _writeCache(method, path, query, response.data);
+      return response;
     } on DioException catch (error) {
+      final cached = await _cachedFallback(method, path, query, error);
+      if (cached != null) {
+        return cached;
+      }
       if (error.response?.statusCode == 401 &&
           allowRefresh &&
           !path.startsWith('/auth/')) {
@@ -107,13 +117,24 @@ class ApiClient {
               'Authorization': 'Bearer ${retryPair.accessToken}',
           };
           try {
-            return await _dio.request<dynamic>(
+            final response = await _dio.request<dynamic>(
               path,
               data: data,
               queryParameters: query,
               options: Options(method: method, headers: retryHeaders),
             );
+            await _writeCache(method, path, query, response.data);
+            return response;
           } on DioException catch (retryError) {
+            final retryCached = await _cachedFallback(
+              method,
+              path,
+              query,
+              retryError,
+            );
+            if (retryCached != null) {
+              return retryCached;
+            }
             if (retryError.response?.statusCode == 401) {
               await _tokens.clear();
             }
@@ -125,6 +146,99 @@ class ApiClient {
       }
       throw ApiException.fromDio(error);
     }
+  }
+
+  Future<Response<dynamic>?> _cachedFallback(
+    String method,
+    String path,
+    Map<String, dynamic>? query,
+    DioException error,
+  ) async {
+    if (method != 'GET' || !_isNetworkFailure(error) || !_isCacheable(path)) {
+      return null;
+    }
+    final cached = await _readCache(path, query);
+    if (cached == null) {
+      return null;
+    }
+    return Response<dynamic>(
+      requestOptions: error.requestOptions,
+      data: cached,
+      statusCode: 200,
+      statusMessage: 'OK (cached)',
+    );
+  }
+
+  bool _isNetworkFailure(DioException error) {
+    return error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.sendTimeout ||
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.connectionError ||
+        (error.type == DioExceptionType.unknown && error.response == null);
+  }
+
+  bool _isCacheable(String path) {
+    return !path.startsWith('/auth/') &&
+        !path.startsWith('/health/') &&
+        path != '/journal-changes' &&
+        path != '/me/export';
+  }
+
+  Future<Object?> _readCache(String path, Map<String, dynamic>? query) async {
+    final cache = _cache;
+    if (cache == null || !cache.available) {
+      return null;
+    }
+    try {
+      await cache.initialize();
+      return await cache.getCachedResponse(_cacheKey(path, query));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeCache(
+    String method,
+    String path,
+    Map<String, dynamic>? query,
+    Object? data,
+  ) async {
+    final cache = _cache;
+    if (cache == null ||
+        !cache.available ||
+        method != 'GET' ||
+        !_isCacheable(path) ||
+        (data is! Map && data is! List)) {
+      return;
+    }
+    try {
+      await cache.initialize();
+      await cache.putCachedResponse(_cacheKey(path, query), data as Object);
+    } catch (_) {
+      // A cache failure must never fail a successful network request.
+    }
+  }
+
+  String _cacheKey(String path, Map<String, dynamic>? query) {
+    if (query == null || query.isEmpty) {
+      return path;
+    }
+    final entries =
+        query.entries
+            .where((entry) => entry.value != null)
+            .toList(growable: false)
+          ..sort((a, b) => a.key.compareTo(b.key));
+    if (entries.isEmpty) {
+      return path;
+    }
+    final encoded = entries
+        .map(
+          (entry) =>
+              '${Uri.encodeQueryComponent(entry.key)}='
+              '${Uri.encodeQueryComponent('${entry.value}')}',
+        )
+        .join('&');
+    return '$path?$encoded';
   }
 
   Future<bool> _refresh() {

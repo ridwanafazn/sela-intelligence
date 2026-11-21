@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app/app.dart';
+import 'core/notifications/notification_service.dart';
 import 'core/observability/telemetry.dart';
 
 Future<void> main() async {
@@ -46,9 +47,14 @@ Future<void> main() async {
   };
 
   await initializeDateFormatting('id_ID');
+  final notifications = createNotificationService();
+  await notifications.initialize();
   runApp(
     ProviderScope(
-      overrides: [telemetryProvider.overrideWithValue(telemetry)],
+      overrides: [
+        telemetryProvider.overrideWithValue(telemetry),
+        notificationServiceProvider.overrideWithValue(notifications),
+      ],
       child: const SelaApp(),
     ),
   );

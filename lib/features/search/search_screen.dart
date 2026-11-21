@@ -8,6 +8,7 @@ import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
@@ -233,6 +234,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
                         children: [
+                          const OfflineNotice(
+                            feature: 'Pencarian',
+                            message: 'Hasil dari pencarian terakhir yang tersimpan mungkin belum terbaru.',
+                          ),
                           Text(
                             '${response.results.length} hasil untuk "${response.query}"',
                             style: theme.textTheme.labelSmall?.copyWith(

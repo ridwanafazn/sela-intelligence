@@ -11,6 +11,7 @@ class MemoryJournalStore implements LocalJournalStore {
 
   final Map<String, LocalJournalRecord> _records = {};
   final Map<String, OutboxRecord> _outbox = {};
+  final Map<String, Object> _readCache = {};
   String? _cursor;
 
   @override
@@ -113,9 +114,25 @@ class MemoryJournalStore implements LocalJournalStore {
   }
 
   @override
+  Future<Object?> getCachedResponse(String key) async {
+    return _readCache[key];
+  }
+
+  @override
+  Future<void> putCachedResponse(String key, Object payload) async {
+    _readCache[key] = payload;
+  }
+
+  @override
+  Future<void> clearReadCache() async {
+    _readCache.clear();
+  }
+
+  @override
   Future<void> clear() async {
     _records.clear();
     _outbox.clear();
+    _readCache.clear();
     _cursor = null;
   }
 

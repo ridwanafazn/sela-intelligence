@@ -231,7 +231,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                     _buildHeader(theme),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20),
-                      child: OfflineNotice(feature: 'Companion'),
+                      child: OfflineNotice(
+                        feature: 'Companion',
+                        message: 'Riwayat percakapan tersimpan tetap bisa dibaca. Mengirim pesan baru memerlukan koneksi.',
+                      ),
                     ),
                     if (_conversations.length > 1)
                       _buildConversationChips(theme),

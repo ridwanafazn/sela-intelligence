@@ -6,6 +6,7 @@ import 'auth/auth_controller.dart';
 import 'auth/auth_repository.dart';
 import 'auth/token_store.dart';
 import 'config/app_config.dart';
+import 'offline/local_store_provider.dart';
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => SecureTokenStore());
 
@@ -28,6 +29,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     dio: ref.watch(dioProvider),
     tokens: ref.watch(tokenStoreProvider),
     baseUrl: AppConfig.apiBaseUrl,
+    cache: ref.watch(localJournalStoreProvider),
   );
 });
 

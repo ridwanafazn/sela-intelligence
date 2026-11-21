@@ -45,7 +45,7 @@ class NativeJournalStore implements LocalJournalStore {
     _database = await openDatabase(
       _databasePath!,
       password: key,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE journal_cache (
@@ -88,7 +88,27 @@ class NativeJournalStore implements LocalJournalStore {
             value TEXT NOT NULL
           )
         ''');
+        await _createReadCache(db);
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createReadCache(db);
+        }
+      },
+    );
+  }
+
+  Future<void> _createReadCache(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS read_cache (
+        cache_key TEXT PRIMARY KEY,
+        payload TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS read_cache_updated_idx '
+      'ON read_cache (updated_at)',
     );
   }
 
@@ -237,6 +257,50 @@ class NativeJournalStore implements LocalJournalStore {
       'key': 'journal_cursor',
       'value': cursor,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  @override
+  Future<Object?> getCachedResponse(String key) async {
+    await initialize();
+    final rows = await _db.query(
+      'read_cache',
+      columns: ['payload'],
+      where: 'cache_key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    final payload = rows.first['payload'];
+    if (payload is! String) {
+      return null;
+    }
+    try {
+      return jsonDecode(payload);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> putCachedResponse(String key, Object payload) async {
+    await initialize();
+    await _db.insert('read_cache', {
+      'cache_key': key,
+      'payload': jsonEncode(payload),
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await _db.rawDelete(
+      'DELETE FROM read_cache WHERE cache_key NOT IN '
+      '(SELECT cache_key FROM read_cache ORDER BY updated_at DESC LIMIT 500)',
+    );
+  }
+
+  @override
+  Future<void> clearReadCache() async {
+    await initialize();
+    await _db.delete('read_cache');
   }
 
   @override

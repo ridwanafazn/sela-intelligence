@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
@@ -49,6 +50,7 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
         _enabled = schedule.enabled;
         _cadence = schedule.cadence ?? 'weekly';
       });
+      await _syncReminder(schedule, requestPermission: false);
     } on ApiException catch (error) {
       if (!mounted) {
         return;
@@ -86,6 +88,10 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
         _enabled = schedule.enabled;
         _cadence = schedule.cadence ?? 'weekly';
       });
+      await _syncReminder(schedule, requestPermission: schedule.enabled);
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -105,6 +111,29 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
         setState(() => _saving = false);
       }
     }
+  }
+
+  Future<void> _syncReminder(
+    InsightSchedule schedule, {
+    required bool requestPermission,
+  }) async {
+    final notifications = ref.read(notificationServiceProvider);
+    if (!schedule.enabled || schedule.nextRunAt == null) {
+      await notifications.cancelInsightReminder();
+      return;
+    }
+    var allowed = true;
+    if (requestPermission) {
+      allowed = await notifications.requestPermission();
+    }
+    if (!allowed) {
+      await notifications.cancelInsightReminder();
+      return;
+    }
+    await notifications.scheduleInsightReminder(
+      at: schedule.nextRunAt!,
+      cadence: schedule.cadence ?? 'weekly',
+    );
   }
 
   @override
@@ -271,6 +300,17 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                                       warning: true,
                                     ),
                                 ],
+                              ),
+                            ),
+                          ],
+                          if (_enabled) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              'SELA mengirim pengingat lokal saat jadwal berikutnya tiba. '
+                              'Izin notifikasi diminta saat kamu menyimpan jadwal.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.muted,
+                                height: 1.45,
                               ),
                             ),
                           ],

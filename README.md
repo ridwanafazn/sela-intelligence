@@ -5,9 +5,10 @@ The backend lives in a separate repository: `sela-server`.
 
 ## Status
 
-**Phase 3 â€” Beta Hardening, code complete and browser-build validated.** The
-staging deployment, Android-device, Play Console, signing, and crash-provider
-gates remain external. The backend is complete through Phase 4B.
+**Phase 4 - Post-MVP Depth, on-device scope code complete.** A signed release
+APK is built for sideloading against the local staging backend. Android
+on-device validation, remote push, English localization, Play Console, and
+legal review remain external. The backend is complete through Phase 4B.
 
 Implemented in this repository:
 
@@ -30,23 +31,32 @@ Implemented in this repository:
 - Offline L1: encrypted SQLCipher cache/outbox, sync on resume/reconnect,
   `journal-changes` cursor merge, conflict detection/resolution UI, offline
   indicators, and local cleanup on logout/deletion.
+- Phase 4 encrypted read cache for successful JSON GET responses, with offline
+  fallback across Companion, memories, insights, search, profile, privacy,
+  sessions, and analysis.
+- Memory graph with category hubs, source counts, sensitive markers, and
+  conflict edges.
+- Local insight reminders with notification permission, reboot persistence,
+  and logout cancellation.
+- Release signing, Android network-security allowlist for local staging, and a
+  sideload-ready APK.
 - Content-safe telemetry hooks and a safe error fallback.
 - Accessibility semantics on primary controls and journal tiles.
 - Legal/privacy and deletion disclosure screens.
 - Welcome and privacy/AI onboarding.
 - Dawn Paper design system: warm gradients, soft orbs, floating pill
   navigation, and bundled Plus Jakarta Sans + Lora fonts.
-- 27 unit and widget tests for auth, models, router boot, autosave, consent,
-  phase-2 screens, and offline sync.
+- 31 unit and widget tests for auth, models, router boot, autosave, consent,
+  phase-2 screens, offline sync, read cache, and memory graph.
 
 Not included yet:
 
-- Android emulator/device validation. A debug APK build completed before the
-  final visual pass; browser build validation is complete.
-- Play Store signing, internal/closed testing, and store assets.
-- External crash/analytics provider and final legal review.
-- Push notifications, encrypted read cache, full offline-first, multi-device
-  sync, and additional localization.
+- Android on-device validation. The signed APK is ready to sideload on a
+  Galaxy A35; see `docs/release/apk-install.md`.
+- Remote push delivery (FCM/APNs) and backend device-token storage.
+- English localization; the beta UI is Indonesian-first.
+- Play Store internal/closed testing, store assets, and final legal review.
+- Cost/model optimization and hosted scheduler/alerts.
 
 ## Authoritative documents
 
@@ -74,9 +84,9 @@ Ollama; GCP is deferred.
 
 Mobile Flutter specifications remain in `docs/flutter/`. Phase 2 implementation
 details are in `docs/flutter/05-phase-2-implementation.md`; Phase 3 hardening is
-in `docs/flutter/06-phase-3-beta-hardening.md`. Release gates are in
-`docs/release/`. Product truth and design decisions are local in `PRODUCT.md`
-and `DESIGN.md`.
+in `docs/flutter/06-phase-3-beta-hardening.md`; Phase 4 depth work is in
+`docs/flutter/07-phase-4-post-mvp.md`. Release gates are in `docs/release/`.
+Product truth and design decisions are local in `PRODUCT.md` and `DESIGN.md`.
 
 See `docs/README.md` for the documentation map.
 

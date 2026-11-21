@@ -6,9 +6,14 @@ import '../../features/journal/sync_controller.dart';
 import 'soft_card.dart';
 
 class OfflineNotice extends ConsumerWidget {
-  const OfflineNotice({super.key, required this.feature});
+  const OfflineNotice({
+    super.key,
+    required this.feature,
+    this.message = 'Menampilkan data tersimpan. Pembaruan memerlukan koneksi.',
+  });
 
   final String feature;
+  final String message;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,7 +34,7 @@ class OfflineNotice extends ConsumerWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                '$feature memerlukan koneksi. Jurnal tetap bisa ditulis dan akan disinkronkan saat online.',
+                '$feature offline. $message',
                 style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
               ),
             ),

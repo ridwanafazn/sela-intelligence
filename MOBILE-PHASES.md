@@ -23,12 +23,15 @@ dependensi eksternal.
 | Phase 1 | Walking skeleton: shell, auth, journal | `[~]` kode selesai; Android/staging belum |
 | Phase 2 | Core MVP: Companion, memory, insight, profile, privacy, search | `[x]` kode selesai; browser validated; Android/staging belum |
 | Phase 3 | Beta hardening: quality, observability, offline L1 | `[~]` kode selesai; device/Play eksternal |
-| Phase 4 | Post-MVP depth | `[~]` backend siap; UI Flutter sebagian |
+| Phase 4 | Post-MVP depth | `[~]` scope on-device selesai; remote push/lokalisasi/ops eksternal |
 
-Posisi sekarang: **Phase 2 dan Phase 3 code-complete**, dengan gate Android,
-Play Console, signing, dan provider crash/analytics eksternal. Backend siap
-sampai Phase 4B. Lihat `docs/flutter/05-phase-2-implementation.md` dan
-`docs/flutter/06-phase-3-beta-hardening.md`.
+Posisi sekarang: **Phase 2, Phase 3, dan scope on-device Phase 4 code-complete**.
+APK release bertanda tangan sudah dibangun untuk sideload ke Galaxy A35. Gate
+yang tersisa: validasi Android fisik, remote push provider, lokalisasi English,
+Play Console, dan review legal. Lihat
+`docs/flutter/05-phase-2-implementation.md`,
+`docs/flutter/06-phase-3-beta-hardening.md`, dan
+`docs/flutter/07-phase-4-post-mvp.md`.
 
 ## Baseline backend
 
@@ -213,20 +216,23 @@ Backend sudah menyediakan:
 - [x] Session inventory dan revoke-all
 - [x] Email verification dan password reset
 
-Flutter masih perlu:
+Flutter:
 
 - [x] Journal analysis UI
 - [x] Scheduled insight controls
 - [x] Privacy center UI
 - [x] Data export UI
 - [x] Advanced search UI
-- [ ] Push notifications
-- [ ] Encrypted read cache
-- [ ] Full offline-first
-- [ ] Multi-device sync dan conflict resolution
-- [ ] Memory graph
-- [ ] Additional localization
+- [~] Push notifications: pengingat lokal insight selesai; remote FCM/APNs pending
+- [x] Encrypted read cache untuk semua GET (SQLCipher, 500 entri)
+- [x] Full offline-first jurnal + offline read untuk fitur lain
+- [x] Multi-device sync dan conflict resolution jurnal
+- [x] Memory graph
+- [ ] Additional localization (English)
 - [ ] Cost/model optimization (ops/product)
+
+Catatan: write offline di luar jurnal belum didukung backend. Endpoint
+`journal-changes` hanya tersedia untuk jurnal.
 
 ## Pre-public gate (di luar Phase 1-4)
 
@@ -271,8 +277,9 @@ Mobile/eksternal:
 5. **Phase 3 mobile** - accessibility, performance, crash reporting, Play
    closed testing.
 6. **Offline L1** - setelah online MVP stabil.
-7. **Phase 4 Flutter-native** - push, cache, full offline, multi-device,
-   localization.
+7. **Phase 4 Flutter-native** - encrypted read cache, full offline jurnal,
+   multi-device sync, memory graph, dan pengingat lokal selesai. Remote push,
+   English localization, dan cost/model optimization tetap external.
 
 ## Verifikasi saat ini
 
@@ -280,10 +287,14 @@ Mobile/eksternal:
 .\tool\sync_backend_docs.ps1
 dart format .
 flutter analyze     # clean
-flutter test        # 27 tests passed
+flutter test        # 31 tests passed
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
+
+flutter build apk --release `
+  --dart-define=APP_ENV=production `
+  --dart-define=API_BASE_URL=http://192.168.0.106:18080/api/v1
 ```
 
 Debug APK pernah berhasil dibangun sebelum final visual pass; rebuild dan uji

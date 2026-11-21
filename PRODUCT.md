@@ -79,9 +79,17 @@ Phase 3 - Beta Hardening is code complete:
 - legal/privacy and deletion disclosure screens,
 - release, signing, and device documentation.
 
-The remaining beta gates are external: Android device validation, Play Console
-testing, release signing, crash/analytics provider, and final legal review.
-Phase 4 remains the next product-depth phase after those gates.
+Phase 4 - Post-MVP Depth on-device scope is code complete:
+
+- encrypted read cache for all GET surfaces,
+- offline reads for Companion, memories, insights, search, and analysis,
+- memory graph,
+- local insight reminders,
+- signed release APK for sideloading.
+
+The remaining gates are external: Android on-device validation, remote FCM/APNs
+push, English localization, Play Console testing, crash/analytics provider,
+cost/model optimization, and final legal review.
 
 ## Constraints
 

@@ -1,4 +1,5 @@
 import '../../features/journal/journal_models.dart';
+import 'read_cache.dart';
 
 enum OutboxOperation { create, update, delete }
 
@@ -156,10 +157,12 @@ class OutboxRecord {
   }
 }
 
-abstract class LocalJournalStore {
+abstract class LocalJournalStore implements ReadCache {
+  @override
   bool get available;
   bool get encrypted;
 
+  @override
   Future<void> initialize();
 
   Future<List<LocalJournalRecord>> list({

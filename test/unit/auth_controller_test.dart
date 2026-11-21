@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/core/auth/auth_controller.dart';
 import 'package:sela/core/auth/auth_models.dart';
 import 'package:sela/core/auth/token_store.dart';
+import 'package:sela/core/notifications/notification_service.dart';
+import 'package:sela/core/notifications/notification_service_stub.dart';
 import 'package:sela/core/offline/local_journal_store_memory.dart';
 import 'package:sela/core/offline/local_store_provider.dart';
 import 'package:sela/core/providers.dart';
@@ -18,6 +20,9 @@ void main() {
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
         localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
+        notificationServiceProvider.overrideWithValue(
+          StubNotificationService(),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -46,6 +51,9 @@ void main() {
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
         localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
+        notificationServiceProvider.overrideWithValue(
+          StubNotificationService(),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -66,6 +74,9 @@ void main() {
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
         localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
+        notificationServiceProvider.overrideWithValue(
+          StubNotificationService(),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -103,6 +114,9 @@ void main() {
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
         localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
+        notificationServiceProvider.overrideWithValue(
+          StubNotificationService(),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -126,6 +140,9 @@ void main() {
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
         localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
+        notificationServiceProvider.overrideWithValue(
+          StubNotificationService(),
+        ),
       ],
     );
     addTearDown(container.dispose);

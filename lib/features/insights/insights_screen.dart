@@ -300,7 +300,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                const OfflineNotice(feature: 'Insight'),
+                const OfflineNotice(
+                  feature: 'Insight',
+                  message: 'Insight tersimpan tetap bisa dibaca. Membuat insight baru memerlukan koneksi.',
+                ),
                 const SizedBox(height: 4),
                 GradientButton(
                   label: _requesting ? 'Memproses...' : 'Buat insight',

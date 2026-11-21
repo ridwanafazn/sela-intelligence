@@ -46,6 +46,7 @@ release references.
 - `04-testing-and-release.md`
 - `05-phase-2-implementation.md`
 - `06-phase-3-beta-hardening.md`
+- `07-phase-4-post-mvp.md`
 
 These remain mobile-owned documents. When they conflict with the backend
 contract, `docs/backend/openapi.yaml` wins for API behavior.
@@ -64,6 +65,7 @@ contract, `docs/backend/openapi.yaml` wins for API behavior.
 - `docs/release/play-store-checklist.md`
 - `docs/release/signing.md`
 - `docs/release/device-matrix.md`
+- `docs/release/apk-install.md`
 
 ## Sync workflow for a backend change
 
