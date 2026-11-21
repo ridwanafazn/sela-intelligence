@@ -1,9 +1,9 @@
 ﻿# SELA APK - Sideload Install
 
-Build: `1.3.0+4` (`versionCode` 4)
-File: `build/dist/SELA-1.3.0-release.apk`
-SHA-256: `F4E9BDEC4A26DD9BD83AE6172FB93A782FDAA52EA88A30D94B29926AA15A7665`
-Size: 76,292,558 bytes (about 72 MB)
+Build: `1.3.1+5` (`versionCode` 5)
+File: `build/dist/SELA-1.3.1-release.apk`
+SHA-256: `2A536CEC9B67F050E6D569D4D1F9F607D8F723B81116FBBA9534F0BABBE5B05A`
+Size: 76,335,410 bytes (about 72 MB)
 
 ## Device compatibility
 
@@ -62,7 +62,7 @@ Open `http://192.168.0.106:8097/` on the phone and tap Download APK.
 
 ### Option A - transfer the file
 
-1. Copy `SELA-1.3.0-release.apk` to the phone with USB, Google Drive, or another
+1. Copy `SELA-1.3.1-release.apk` to the phone with USB, Google Drive, or another
    file-transfer method.
 2. Open the APK from Files.
 3. Allow "Install unknown apps" for the Files app when prompted.
@@ -73,7 +73,7 @@ Open `http://192.168.0.106:8097/` on the phone and tap Download APK.
 Enable Developer options and USB debugging, connect USB, then:
 
 ```powershell
-adb install -r build\dist\SELA-1.3.0-release.apk
+adb install -r build\dist\SELA-1.3.1-release.apk
 ```
 
 ## First-run checks

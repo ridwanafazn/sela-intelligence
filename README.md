@@ -44,6 +44,8 @@ Implemented in this repository:
 - Accessibility semantics on primary controls and journal tiles.
 - Legal/privacy and deletion disclosure screens.
 - Welcome and privacy/AI onboarding.
+- Matte app icon: navy rounded square, open-journal mark in periwinkle and
+  lavender with a mint dot; adaptive Android icon and legacy mipmaps.
 - Night Periwinkle design system: off-white light, deep navy panels,
   periwinkle/lavender tints, floating indigo pill navigation, matte surfaces,
   Material Symbols Rounded, and bundled Poppins + Nunito Sans fonts.

@@ -36,6 +36,8 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
 - Profile overview, environment label, logout, and re-authenticated deletion.
 - Night Periwinkle design system with bundled Poppins + Nunito Sans and
   Material Symbols Rounded icons.
+- Matte SELA launcher icon: navy rounded square, open-journal mark in
+  periwinkle/lavender with a mint dot, adaptive and legacy Android assets.
 - `PRODUCT.md`, `DESIGN.md`, and `MOBILE-PHASES.md`.
 - Backend contract snapshots and sync tooling in `docs/backend/` and
   `tool/sync_backend_docs.ps1`.
@@ -69,7 +71,7 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
     and logout cancellation,
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
-  - version `1.3.0+4`.
+  - version `1.3.1+5`.
 - 32 unit and widget tests pass, including read-cache offline fallback and
   memory graph rendering.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT

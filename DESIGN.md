@@ -22,6 +22,14 @@ Brand lives in type, palette, shape, and three signature moves:
 3. **The floating pill navigation** - a light bar with a saturated indigo
    selected capsule and white icon/label.
 
+## App icon
+
+A deep-navy rounded square, no text. The mark is an open journal seen from
+above: a periwinkle left page, a lavender right page, a navy spine, and one mint
+dot above it. Flat, matte, no gloss or bevel. The same geometry is used for the
+Android adaptive icon (`drawable/ic_launcher_foreground.xml`) and the legacy
+mipmap PNGs. Source master: `assets/branding/sela_app_icon.png`.
+
 ## Color tokens
 
 | Token | Hex | Use |
