@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/gradient_button.dart';
+import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
@@ -298,7 +299,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
+                const OfflineNotice(feature: 'Insight'),
+                const SizedBox(height: 4),
                 GradientButton(
                   label: _requesting ? 'Memproses...' : 'Buat insight',
                   icon: Icons.auto_awesome,

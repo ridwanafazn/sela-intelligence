@@ -22,6 +22,7 @@ import '../features/memory/memory_list_screen.dart';
 import '../features/onboarding/privacy_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/privacy/privacy_screen.dart';
+import '../features/profile/legal_screen.dart';
 import '../features/profile/profile_edit_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/search/search_screen.dart';
@@ -107,6 +108,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sessions',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const SessionsScreen(),
+      ),
+      GoRoute(
+        path: '/legal',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const LegalScreen(),
       ),
       GoRoute(
         path: '/search',

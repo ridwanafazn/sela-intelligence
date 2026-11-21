@@ -62,6 +62,7 @@ class FakeJournalRepository implements JournalRepository {
     String? title,
     required String content,
     String status = 'active',
+    String? entryDate,
     String? idempotencyKey,
   }) async {
     createCalls++;
@@ -105,5 +106,15 @@ class FakeJournalRepository implements JournalRepository {
   Future<void> delete({required String id, required int version}) async {
     deleteCalls++;
     _entry = null;
+  }
+
+  @override
+  Future<JournalChangePage> changes({String? cursor, int limit = 100}) async {
+    return JournalChangePage(
+      items: const [],
+      nextCursor: null,
+      hasMore: false,
+      serverTime: DateTime.utc(2026, 11, 16),
+    );
   }
 }

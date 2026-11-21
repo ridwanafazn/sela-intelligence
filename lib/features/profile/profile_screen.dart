@@ -418,6 +418,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           value: _exporting ? 'Menyiapkan...' : 'Unduh JSON',
                           onTap: _exporting ? null : _export,
                         ),
+                        _InfoRow(
+                          icon: Icons.policy_outlined,
+                          label: 'Privasi & penghapusan',
+                          value: 'Kebijakan beta',
+                          onTap: () => _push('/legal'),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),

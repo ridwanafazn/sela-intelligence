@@ -6,7 +6,7 @@ import 'package:sela/app/theme/app_theme.dart';
 import 'package:sela/core/auth/token_store.dart';
 import 'package:sela/core/providers.dart';
 import 'package:sela/features/journal/journal_editor_screen.dart';
-import 'package:sela/features/journal/journal_repository.dart';
+import 'package:sela/features/journal/offline_journal_repository.dart';
 
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_journal_repository.dart';

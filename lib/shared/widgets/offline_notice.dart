@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../features/journal/sync_controller.dart';
+import 'soft_card.dart';
+
+class OfflineNotice extends ConsumerWidget {
+  const OfflineNotice({super.key, required this.feature});
+
+  final String feature;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sync = ref.watch(syncControllerProvider);
+    if (!sync.offlineEnabled || sync.online) {
+      return const SizedBox.shrink();
+    }
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SoftCard(
+        color: AppColors.surfaceAlt,
+        shadow: false,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const Icon(Icons.wifi_off_outlined, color: AppColors.warning),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '$feature memerlukan koneksi. Jurnal tetap bisa ditulis dan akan disinkronkan saat online.',
+                style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

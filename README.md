@@ -1,13 +1,13 @@
-# SELA Mobile
+﻿# SELA Mobile
 
 Flutter client for SELA, a private AI journaling and reflection companion.
 The backend lives in a separate repository: `sela-server`.
 
 ## Status
 
-**Phase 2 — Core MVP Mobile, code complete and browser-validated.** The staging
-deployment gate and Android-device validation are still pending. The backend is
-complete through Phase 4B.
+**Phase 3 â€” Beta Hardening, code complete and browser-build validated.** The
+staging deployment, Android-device, Play Console, signing, and crash-provider
+gates remain external. The backend is complete through Phase 4B.
 
 Implemented in this repository:
 
@@ -27,19 +27,26 @@ Implemented in this repository:
 - Unified search across journals, memories, insights, and analyses.
 - Journal analysis request, polling, inspection, stale state, and delete.
 - Email verification, password reset, session inventory, and revoke-all.
+- Offline L1: encrypted SQLCipher cache/outbox, sync on resume/reconnect,
+  `journal-changes` cursor merge, conflict detection/resolution UI, offline
+  indicators, and local cleanup on logout/deletion.
+- Content-safe telemetry hooks and a safe error fallback.
+- Accessibility semantics on primary controls and journal tiles.
+- Legal/privacy and deletion disclosure screens.
 - Welcome and privacy/AI onboarding.
 - Dawn Paper design system: warm gradients, soft orbs, floating pill
   navigation, and bundled Plus Jakarta Sans + Lora fonts.
-- 21 unit and widget tests for auth, models, router boot, autosave, consent, and
-  phase-2 screens.
+- 27 unit and widget tests for auth, models, router boot, autosave, consent,
+  phase-2 screens, and offline sync.
 
 Not included yet:
 
 - Android emulator/device validation. A debug APK build completed before the
-  final visual pass; browser validation is complete.
-- Offline journal database and sync (Phase 3).
+  final visual pass; browser build validation is complete.
+- Play Store signing, internal/closed testing, and store assets.
+- External crash/analytics provider and final legal review.
 - Push notifications, encrypted read cache, full offline-first, multi-device
-  sync, analytics, crash reporting, and additional localization.
+  sync, and additional localization.
 
 ## Authoritative documents
 
@@ -66,8 +73,10 @@ complete. The verified staging path is local Docker + Neon + OpenRouter +
 Ollama; GCP is deferred.
 
 Mobile Flutter specifications remain in `docs/flutter/`. Phase 2 implementation
-details are in `docs/flutter/05-phase-2-implementation.md`. Product truth and
-design decisions are local in `PRODUCT.md` and `DESIGN.md`.
+details are in `docs/flutter/05-phase-2-implementation.md`; Phase 3 hardening is
+in `docs/flutter/06-phase-3-beta-hardening.md`. Release gates are in
+`docs/release/`. Product truth and design decisions are local in `PRODUCT.md`
+and `DESIGN.md`.
 
 See `docs/README.md` for the documentation map.
 
@@ -176,11 +185,11 @@ node tool/cdp_screenshot.mjs <url> <output.png> 9223 390 844
 Project skills are installed through `skills.sh` and recorded in
 `skills-lock.json`:
 
-- `pbakaus/impeccable` — used for its craft floor, Operate-mode rules, and
+- `pbakaus/impeccable` â€” used for its craft floor, Operate-mode rules, and
   Android guidance. Its launcher downloads a binary and has a Snyk critical
   finding, so the binary is **not executed**; only the Markdown guidance is
   used.
-- `nextlevelbuilder/ui-ux-pro-max-skill` — Snyk Pass; used for its Flutter
+- `nextlevelbuilder/ui-ux-pro-max-skill` â€” Snyk Pass; used for its Flutter
   stack rules and UX guidance. Its generated landing-page/neumorphism palette
   was rejected as off-topic.
 

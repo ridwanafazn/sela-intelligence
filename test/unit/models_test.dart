@@ -53,7 +53,7 @@ void main() {
     });
 
     expect(entry.displayTitle, startsWith('Baris pertama yang cukup panjang.'));
-    expect(entry.excerpt.endsWith('…'), isTrue);
+    expect(entry.excerpt.endsWith('...'), isTrue);
     expect(entry.version, 2);
   });
 

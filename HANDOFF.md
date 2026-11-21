@@ -1,13 +1,14 @@
-# SELA Mobile - Session Handoff
+﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-11-21 (Phase 2 mobile complete)
+Last updated: 2026-11-21 (Phase 3 code complete)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-mobile`
 - Flutter: 3.47.0
-- Phase: **Phase 2 - Core MVP Mobile**, code complete and browser-validated
-- Staging deployment and Android-device validation are still pending
+- Phase: **Phase 3 - Beta Hardening**, code complete
+- Browser build validated; Android device, SQLCipher device validation, Play
+  Console, signing, and crash-provider gates are still external
 - Backend: `C:\Users\Ridwan\Git-v2\sela-server`
   - OpenAPI `1.7.0`
   - database schema `21`
@@ -42,7 +43,21 @@ Last updated: 2026-11-21 (Phase 2 mobile complete)
 - Unified search across journals, memories, insights, and analyses.
 - Journal analysis request, polling, inspection, stale state, and delete.
 - Email verification, password reset, and session management.
-- 21 unit and widget tests pass.
+- Phase 3 offline L1:
+  - encrypted SQLCipher cache and outbox,
+  - secure-storage database key,
+  - offline create/update/delete,
+  - sync on resume/reconnect,
+  - journal-changes cursor merge,
+  - conflict detection and resolution UI,
+  - offline/sync indicators,
+  - local cleanup on logout and account deletion.
+- Telemetry hooks with content-safe events and a safe error widget.
+- Accessibility semantics on primary controls and journal tiles.
+- Legal/privacy and deletion disclosure screens.
+- Release docs: privacy draft, deletion disclosure, Play checklist, signing,
+  device matrix.
+- 27 unit and widget tests pass.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT
   support for consent and privacy updates.
 - Browser validation at 390x844 with seeded journal, memory, insight, and
@@ -69,7 +84,7 @@ Last updated: 2026-11-21 (Phase 2 mobile complete)
 ```powershell
 dart format .
 flutter analyze     # clean
-flutter test        # 21 tests pass
+flutter test        # 27 tests pass
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
@@ -89,7 +104,13 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
   flow runs on an emulator or the Galaxy A35. Device testing is scheduled for
   the next test cycle.
 - The shell exposes Journal, Insight, Companion, and Profile.
-- Phase 2 was validated in Chrome/web only. Android is intentionally deferred.
+- Phase 2 and Phase 3 were validated in Chrome/web only. Android is
+  intentionally deferred.
+- Browser builds use an in-memory offline store with offline disabled, so
+  journal content is never written to plain browser storage.
+- SQLCipher native path compiles and is covered by sync unit tests, but has not
+  been validated on a physical Android device.
+- Release builds still use debug signing. A real keystore is an external gate.
 - Backend snapshots are read-only. Do not edit `docs/backend/*`; edit the
   backend repository and rerun `tool/sync_backend_docs.ps1`.
 - `impeccable` has a Snyk critical finding because its launcher downloads a
@@ -98,10 +119,11 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 ## Next steps
 
 1. Run `.\tool\sync_backend_docs.ps1` and read `docs/backend/SYNC.md`.
-2. Validate the Phase 2 flow on the Galaxy A35 when device testing resumes.
-3. Phase 3: Drift + SQLCipher outbox, sync, conflict UI, observability,
-   accessibility/localization passes, and Play closed testing.
-4. Phase 4 Flutter-native depth: push notifications, encrypted read cache,
+2. Validate Phase 2/3 flows on the Galaxy A35 when device testing resumes.
+3. Configure release signing, Play internal/closed testing, and a redacted
+   crash/analytics provider.
+4. Complete final legal/privacy review and store assets.
+5. Phase 4 Flutter-native depth: push notifications, encrypted read cache,
    full offline-first, multi-device sync, and additional localization.
 
 ## Useful commands

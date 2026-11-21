@@ -9,7 +9,7 @@ import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
 import 'journal_models.dart';
-import 'journal_repository.dart';
+import 'offline_journal_repository.dart';
 
 class JournalDetailScreen extends ConsumerStatefulWidget {
   const JournalDetailScreen({super.key, required this.entryId});
@@ -238,7 +238,56 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                 ],
                               ],
                             ),
-                            if (!entry.isDraft) ...[
+                            if (entry.conflict) ...[
+                              const SizedBox(height: 12),
+                              SoftCard(
+                                color: AppColors.errorSoft,
+                                shadow: false,
+                                padding: const EdgeInsets.all(14),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.warning_amber_rounded,
+                                      color: AppColors.error,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        'Jurnal ini memiliki konflik sinkronisasi. Buka daftar jurnal untuk memilih versi.',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(height: 1.45),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ] else if (entry.pendingSync) ...[
+                              const SizedBox(height: 12),
+                              SoftCard(
+                                color: AppColors.claySoft,
+                                shadow: false,
+                                padding: const EdgeInsets.all(14),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.sync,
+                                      color: AppColors.warning,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        'Menunggu sinkronisasi. Versi ini tersimpan di perangkat.',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(height: 1.45),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            if (!entry.isDraft &&
+                                !entry.pendingSync &&
+                                !entry.conflict) ...[
                               const SizedBox(height: 14),
                               SoftCard(
                                 onTap: () => context.push(

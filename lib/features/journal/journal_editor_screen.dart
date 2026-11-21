@@ -10,7 +10,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import 'journal_models.dart';
-import 'journal_repository.dart';
+import 'offline_journal_repository.dart';
 
 enum _SaveState { idle, saving, saved, failed }
 
@@ -387,6 +387,12 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     }
     if (_conflict) {
       return 'Perlu dimuat ulang';
+    }
+    if (_entry?.conflict == true) {
+      return 'Konflik sinkronisasi';
+    }
+    if (_entry?.pendingSync == true && _saveState == _SaveState.saved) {
+      return 'Menunggu sinkronisasi';
     }
     final savedAt = _lastSavedAt == null
         ? ''

@@ -7,6 +7,7 @@ import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
+import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/soft_orb.dart';
 import 'companion_models.dart';
 import 'companion_repository.dart';
@@ -228,6 +229,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               : Column(
                   children: [
                     _buildHeader(theme),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20),
+                      child: OfflineNotice(feature: 'Companion'),
+                    ),
                     if (_conversations.length > 1)
                       _buildConversationChips(theme),
                     Expanded(

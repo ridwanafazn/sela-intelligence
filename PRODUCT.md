@@ -70,9 +70,18 @@ Phase 2 - Core MVP is code complete and browser-validated:
 - Unified search and the journal-analysis screen.
 - Data export and entitlement display.
 
-The next mobile focus is Phase 3 - Beta Hardening: accessibility, performance,
-crash reporting, Play closed testing, and offline journaling with Drift +
-SQLCipher. Android validation remains scheduled separately.
+Phase 3 - Beta Hardening is code complete:
+
+- encrypted SQLCipher offline cache and outbox,
+- sync on resume/reconnect and conflict resolution,
+- content-safe telemetry hooks,
+- accessibility semantics and Indonesian-first localization,
+- legal/privacy and deletion disclosure screens,
+- release, signing, and device documentation.
+
+The remaining beta gates are external: Android device validation, Play Console
+testing, release signing, crash/analytics provider, and final legal review.
+Phase 4 remains the next product-depth phase after those gates.
 
 ## Constraints
 

@@ -8,6 +8,9 @@ class JournalEntry {
     required this.version,
     required this.createdAt,
     required this.updatedAt,
+    this.remoteId,
+    this.pendingSync = false,
+    this.conflict = false,
   });
 
   final String id;
@@ -18,6 +21,9 @@ class JournalEntry {
   final int version;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String? remoteId;
+  final bool pendingSync;
+  final bool conflict;
 
   bool get isDraft => status == 'draft';
 
@@ -38,7 +44,35 @@ class JournalEntry {
     if (normalized.length <= 160) {
       return normalized;
     }
-    return '${normalized.substring(0, 160)}…';
+    return '${normalized.substring(0, 160)}...';
+  }
+
+  JournalEntry copyWith({
+    String? id,
+    String? title,
+    String? content,
+    String? entryDate,
+    String? status,
+    int? version,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? remoteId,
+    bool? pendingSync,
+    bool? conflict,
+  }) {
+    return JournalEntry(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      entryDate: entryDate ?? this.entryDate,
+      status: status ?? this.status,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      remoteId: remoteId ?? this.remoteId,
+      pendingSync: pendingSync ?? this.pendingSync,
+      conflict: conflict ?? this.conflict,
+    );
   }
 
   factory JournalEntry.fromJson(Map<String, dynamic> json) {
@@ -55,6 +89,9 @@ class JournalEntry {
       updatedAt:
           DateTime.tryParse(json['updated_at'] as String? ?? '') ??
           DateTime.now(),
+      remoteId: json['remote_id'] as String?,
+      pendingSync: json['pending_sync'] as bool? ?? false,
+      conflict: json['conflict'] as bool? ?? false,
     );
   }
 }
@@ -69,4 +106,49 @@ class JournalPage {
   final List<JournalEntry> items;
   final String? nextCursor;
   final bool hasMore;
+}
+
+class JournalChange {
+  const JournalChange({
+    required this.id,
+    required this.version,
+    required this.updatedAt,
+    required this.deletedAt,
+    required this.journal,
+  });
+
+  final String id;
+  final int version;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final JournalEntry? journal;
+
+  factory JournalChange.fromJson(Map<String, dynamic> json) {
+    final journalJson = json['journal'];
+    return JournalChange(
+      id: json['id'] as String? ?? '',
+      version: (json['version'] as num?)?.toInt() ?? 1,
+      updatedAt:
+          DateTime.tryParse(json['updated_at'] as String? ?? '') ??
+          DateTime.now(),
+      deletedAt: DateTime.tryParse(json['deleted_at'] as String? ?? ''),
+      journal: journalJson is Map<String, dynamic>
+          ? JournalEntry.fromJson(journalJson)
+          : null,
+    );
+  }
+}
+
+class JournalChangePage {
+  const JournalChangePage({
+    required this.items,
+    required this.nextCursor,
+    required this.hasMore,
+    required this.serverTime,
+  });
+
+  final List<JournalChange> items;
+  final String? nextCursor;
+  final bool hasMore;
+  final DateTime serverTime;
 }

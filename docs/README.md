@@ -45,6 +45,7 @@ release references.
 - `03-mobile-implementation.md`
 - `04-testing-and-release.md`
 - `05-phase-2-implementation.md`
+- `06-phase-3-beta-hardening.md`
 
 These remain mobile-owned documents. When they conflict with the backend
 contract, `docs/backend/openapi.yaml` wins for API behavior.
@@ -55,6 +56,14 @@ contract, `docs/backend/openapi.yaml` wins for API behavior.
 - `DESIGN.md` — Dawn Paper design system.
 - `MOBILE-PHASES.md` — mobile checklist, status, and backend dependency map.
 - `HANDOFF.md` — current session state and next actions.
+
+## Release documents
+
+- `docs/release/privacy-policy-draft.md`
+- `docs/release/account-deletion-disclosure.md`
+- `docs/release/play-store-checklist.md`
+- `docs/release/signing.md`
+- `docs/release/device-matrix.md`
 
 ## Sync workflow for a backend change
 

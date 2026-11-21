@@ -31,9 +31,14 @@ class SoftIconButton extends StatelessWidget {
         ),
       ),
     );
+    final semantics = Semantics(button: true, label: tooltip, child: button);
     if (tooltip == null) {
       return button;
     }
-    return Tooltip(message: tooltip!, child: button);
+    return Tooltip(
+      message: tooltip!,
+      excludeFromSemantics: true,
+      child: semantics,
+    );
   }
 }

@@ -1,4 +1,4 @@
-# SELA Mobile - Phase Focus
+﻿# SELA Mobile - Phase Focus
 
 Sources:
 
@@ -22,12 +22,13 @@ dependensi eksternal.
 |---|---|---|
 | Phase 1 | Walking skeleton: shell, auth, journal | `[~]` kode selesai; Android/staging belum |
 | Phase 2 | Core MVP: Companion, memory, insight, profile, privacy, search | `[x]` kode selesai; browser validated; Android/staging belum |
-| Phase 3 | Beta hardening: quality, observability, offline L1 | `[ ]` |
+| Phase 3 | Beta hardening: quality, observability, offline L1 | `[~]` kode selesai; device/Play eksternal |
 | Phase 4 | Post-MVP depth | `[~]` backend siap; UI Flutter sebagian |
 
-Posisi sekarang: **Phase 2 code complete dan tervalidasi di browser**, gate
-Android/staging belum. Backend siap sampai Phase 4B. Lihat
-`docs/flutter/05-phase-2-implementation.md`.
+Posisi sekarang: **Phase 2 dan Phase 3 code-complete**, dengan gate Android,
+Play Console, signing, dan provider crash/analytics eksternal. Backend siap
+sampai Phase 4B. Lihat `docs/flutter/05-phase-2-implementation.md` dan
+`docs/flutter/06-phase-3-beta-hardening.md`.
 
 ## Baseline backend
 
@@ -167,37 +168,38 @@ Tujuan: reflection loop lengkap di mobile.
 
 ### Quality
 
-- [~] Lokalisasi Indonesia (UI + `id_ID`)
-- [ ] Accessibility pass
-- [ ] Performance pass
-- [ ] Crash reporting dengan redaksi
-- [ ] Error analytics tanpa konten sensitif
-- [ ] Manual device matrix
+- [x] Lokalisasi Indonesia (UI + `id_ID`); English tetap Phase 4
+- [~] Accessibility pass: semantics utama selesai; device/text-scale pending
+- [~] Performance pass: web build selesai; device pending
+- [~] Crash reporting dengan redaksi: hooks selesai; provider eksternal
+- [~] Error analytics tanpa konten sensitif: telemetry selesai; provider eksternal
+- [~] Manual device matrix: dokumen selesai; eksekusi Android pending
 
 ### Release
 
-- [ ] Privacy policy
-- [ ] Account deletion disclosure
+- [~] Privacy policy: draft di `docs/release/privacy-policy-draft.md`
+- [~] Account deletion disclosure: layar dan draft selesai; review legal pending
 - [ ] Play Store internal testing
 - [ ] Play Store closed testing
-- [ ] Signing key dan release build
+- [~] Signing key dan release build: panduan selesai; keystore eksternal
 - [ ] Store listing assets
 
 ### Offline L1
 
-- [ ] Drift + SQLCipher
-- [ ] Key di Android Keystore / iOS Keychain
-- [ ] Outbox create/update/delete
-- [ ] Sync on foreground/resume
-- [ ] `GET /journal-changes` + cursor
-- [ ] Conflict detection
-- [ ] Conflict resolution UI
-- [ ] Offline/sync indicators
-- [ ] Cleanup DB/key saat logout dan delete
-- [ ] Companion/Insights online-only copy
+- [x] SQLCipher local database (`sqflite_sqlcipher`)
+- [x] Key di Android Keystore / iOS Keychain
+- [x] Outbox create/update/delete
+- [x] Sync on foreground/resume dan reconnect
+- [x] `GET /journal-changes` + cursor
+- [x] Conflict detection
+- [x] Conflict resolution UI
+- [x] Offline/sync indicators
+- [x] Cleanup DB/key saat logout dan delete
+- [x] Companion/Insights online-only copy
 
 **Exit:** beta closed testing, offline journal sync benar, tidak ada silent
 overwrite, account deletion verified, crash-free target, monitoring aktif.
+Status: implementasi selesai; eksekusi device/Play/provider eksternal belum.
 
 ## Phase 4 - Post-MVP Mobile
 
@@ -278,7 +280,7 @@ Mobile/eksternal:
 .\tool\sync_backend_docs.ps1
 dart format .
 flutter analyze     # clean
-flutter test        # 21 tests passed
+flutter test        # 27 tests passed
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1

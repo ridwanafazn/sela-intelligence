@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/core/auth/auth_controller.dart';
 import 'package:sela/core/auth/auth_models.dart';
 import 'package:sela/core/auth/token_store.dart';
+import 'package:sela/core/offline/local_journal_store_memory.dart';
+import 'package:sela/core/offline/local_store_provider.dart';
 import 'package:sela/core/providers.dart';
 
 import '../helpers/fake_auth_repository.dart';
@@ -15,6 +17,7 @@ void main() {
       overrides: [
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
+        localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
       ],
     );
     addTearDown(container.dispose);
@@ -42,6 +45,7 @@ void main() {
       overrides: [
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
+        localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
       ],
     );
     addTearDown(container.dispose);
@@ -61,6 +65,7 @@ void main() {
       overrides: [
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
+        localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
       ],
     );
     addTearDown(container.dispose);
@@ -97,6 +102,7 @@ void main() {
       overrides: [
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
+        localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
       ],
     );
     addTearDown(container.dispose);
@@ -119,6 +125,7 @@ void main() {
       overrides: [
         tokenStoreProvider.overrideWithValue(store),
         authRepositoryProvider.overrideWithValue(repository),
+        localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
       ],
     );
     addTearDown(container.dispose);

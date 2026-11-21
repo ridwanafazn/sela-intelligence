@@ -22,6 +22,7 @@ abstract class JournalRepository {
     String? title,
     required String content,
     String status = 'active',
+    String? entryDate,
     String? idempotencyKey,
   });
 
@@ -34,6 +35,8 @@ abstract class JournalRepository {
   });
 
   Future<void> delete({required String id, required int version});
+
+  Future<JournalChangePage> changes({String? cursor, int limit = 100});
 }
 
 class HttpJournalRepository implements JournalRepository {
@@ -85,6 +88,7 @@ class HttpJournalRepository implements JournalRepository {
     String? title,
     required String content,
     String status = 'active',
+    String? entryDate,
     String? idempotencyKey,
   }) async {
     final response = await _api.post(
@@ -94,6 +98,7 @@ class HttpJournalRepository implements JournalRepository {
         'content': content,
         'status': status,
         if (title != null && title.trim().isNotEmpty) 'title': title.trim(),
+        if (entryDate != null && entryDate.isNotEmpty) 'entry_date': entryDate,
       },
     );
     return JournalEntry.fromJson(dataMap(response));
@@ -123,8 +128,35 @@ class HttpJournalRepository implements JournalRepository {
   Future<void> delete({required String id, required int version}) async {
     await _api.delete('/journals/$id', headers: {'If-Match': '$version'});
   }
+
+  @override
+  Future<JournalChangePage> changes({String? cursor, int limit = 100}) async {
+    final response = await _api.get(
+      '/journal-changes',
+      query: {
+        'limit': limit,
+        if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      },
+    );
+    final items = dataList(response)
+        .whereType<Map<String, dynamic>>()
+        .map(JournalChange.fromJson)
+        .toList(growable: false);
+    final pagination = paginationMap(response);
+    final body = response.data;
+    final sync = body is Map<String, dynamic> ? body['sync'] : null;
+    final serverTime = sync is Map<String, dynamic>
+        ? DateTime.tryParse(sync['server_time'] as String? ?? '')
+        : null;
+    return JournalChangePage(
+      items: items,
+      nextCursor: pagination['next_cursor'] as String?,
+      hasMore: pagination['has_more'] as bool? ?? false,
+      serverTime: serverTime ?? DateTime.now().toUtc(),
+    );
+  }
 }
 
-final journalRepositoryProvider = Provider<JournalRepository>((ref) {
+final remoteJournalRepositoryProvider = Provider<JournalRepository>((ref) {
   return HttpJournalRepository(ref.watch(apiClientProvider));
 });

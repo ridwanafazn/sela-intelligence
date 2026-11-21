@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
+import '../../core/offline/local_store_provider.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
@@ -14,7 +15,8 @@ import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/soft_orb.dart';
 import 'journal_models.dart';
-import 'journal_repository.dart';
+import 'offline_journal_repository.dart';
+import 'sync_controller.dart';
 
 class JournalListScreen extends ConsumerStatefulWidget {
   const JournalListScreen({super.key});
@@ -175,6 +177,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final sync = ref.watch(syncControllerProvider);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(
@@ -195,6 +198,13 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
                   sliver: SliverToBoxAdapter(child: _buildWriteCard(theme)),
                 ),
+                if (sync.offlineEnabled)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: _buildSyncBanner(theme, sync),
+                    ),
+                  ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                   sliver: SliverToBoxAdapter(child: _buildSearch(theme)),
@@ -211,6 +221,209 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSyncBanner(ThemeData theme, SyncState sync) {
+    if (!sync.initialized) {
+      return const SizedBox.shrink();
+    }
+    if (sync.conflicts > 0) {
+      return SoftCard(
+        color: AppColors.errorSoft,
+        shadow: false,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: AppColors.error),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '${sync.conflicts} jurnal memiliki konflik sinkronisasi.',
+                style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
+              ),
+            ),
+            TextButton(onPressed: _showConflicts, child: const Text('Tinjau')),
+          ],
+        ),
+      );
+    }
+    if (!sync.online) {
+      return SoftCard(
+        color: AppColors.surfaceAlt,
+        shadow: false,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const Icon(Icons.cloud_off_outlined, color: AppColors.warning),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                sync.pending > 0
+                    ? 'Offline. ${sync.pending} perubahan menunggu sinkronisasi.'
+                    : 'Offline. Jurnal yang tersimpan tetap bisa dibaca.',
+                style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (sync.syncing) {
+      return SoftCard(
+        color: AppColors.surfaceAlt,
+        shadow: false,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 10),
+            Text('Menyinkronkan jurnal...', style: theme.textTheme.bodySmall),
+          ],
+        ),
+      );
+    }
+    if (sync.pending > 0) {
+      return SoftCard(
+        color: AppColors.claySoft,
+        shadow: false,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const Icon(Icons.sync, color: AppColors.warning),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '${sync.pending} perubahan menunggu sinkronisasi.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+            TextButton(
+              onPressed: () =>
+                  ref.read(syncControllerProvider.notifier).syncNow(),
+              child: const Text('Sinkronkan'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (sync.error != null) {
+      return SoftCard(
+        color: AppColors.errorSoft,
+        shadow: false,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            const Icon(Icons.cloud_off_outlined, color: AppColors.error),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(sync.error!, style: theme.textTheme.bodySmall),
+            ),
+            TextButton(
+              onPressed: () =>
+                  ref.read(syncControllerProvider.notifier).syncNow(),
+              child: const Text('Coba'),
+            ),
+          ],
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  Future<void> _showConflicts() async {
+    final store = ref.read(localJournalStoreProvider);
+    final records = (await store.list())
+        .where((record) => record.conflict)
+        .toList(growable: false);
+    if (!mounted) {
+      return;
+    }
+    if (records.isEmpty) {
+      await ref.read(syncControllerProvider.notifier).refreshStatus();
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            children: [
+              Text(
+                'Konflik sinkronisasi',
+                style: Theme.of(sheetContext).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Jurnal ini berubah di perangkat lain. Pilih versi yang ingin dipertahankan.',
+                style: Theme.of(sheetContext).textTheme.bodySmall
+                    ?.copyWith(color: AppColors.muted, height: 1.45),
+              ),
+              const SizedBox(height: 14),
+              for (final record in records)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SoftCard(
+                    border: true,
+                    shadow: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          record.title?.trim().isNotEmpty == true
+                              ? record.title!
+                              : record.content,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(sheetContext).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Versi lokal v${record.version}',
+                          style: Theme.of(sheetContext).textTheme.labelSmall
+                              ?.copyWith(color: AppColors.muted),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            OutlinedButton(
+                              onPressed: () async {
+                                Navigator.of(sheetContext).pop();
+                                await ref
+                                    .read(syncControllerProvider.notifier)
+                                    .resolveKeepServer(record.localId);
+                                await _load(reset: true);
+                              },
+                              child: const Text('Gunakan server'),
+                            ),
+                            FilledButton(
+                              onPressed: () async {
+                                Navigator.of(sheetContext).pop();
+                                await ref
+                                    .read(syncControllerProvider.notifier)
+                                    .resolveKeepLocal(record.localId);
+                                await _load(reset: true);
+                              },
+                              child: const Text('Simpan sebagai baru'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -554,95 +767,139 @@ class _JournalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final date = DateTime.tryParse(entry.entryDate) ?? entry.createdAt;
-    return SoftCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 46,
-            height: 52,
-            decoration: BoxDecoration(
-              color: entry.isDraft
-                  ? AppColors.claySoft
-                  : AppColors.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  DateFormat('d').format(date),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  DateFormat('MMM', 'id_ID').format(date),
-                  style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        entry.displayTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium,
-                      ),
+    return Semantics(
+      button: true,
+      label:
+          '${entry.displayTitle}. ${entry.isDraft ? 'Draf. ' : ''}'
+          '${entry.pendingSync ? 'Menunggu sinkronisasi. ' : ''}'
+          '${entry.conflict ? 'Konflik sinkronisasi. ' : ''}'
+          '${entry.excerpt}',
+      child: SoftCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 46,
+              height: 52,
+              decoration: BoxDecoration(
+                color: entry.isDraft
+                    ? AppColors.claySoft
+                    : AppColors.primaryContainer,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    DateFormat('d').format(date),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
-                    if (entry.isDraft)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.claySoft,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                  ),
+                  Text(
+                    DateFormat('MMM', 'id_ID').format(date),
+                    style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
                         child: Text(
-                          'Draf',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: AppColors.clay,
-                            fontSize: 10,
+                          entry.displayTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      if (entry.conflict)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.errorSoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            'Konflik',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: AppColors.error,
+                              fontSize: 10,
+                            ),
+                          ),
+                        )
+                      else if (entry.pendingSync)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.claySoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            'Menunggu',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: AppColors.warning,
+                              fontSize: 10,
+                            ),
+                          ),
+                        )
+                      else if (entry.isDraft)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.claySoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            'Draf',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: AppColors.clay,
+                              fontSize: 10,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  entry.excerpt,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.muted,
-                    height: 1.5,
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 5),
+                  Text(
+                    entry.excerpt,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.muted,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          const Padding(
-            padding: EdgeInsets.only(top: 14),
-            child: Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 14,
-              color: AppColors.outline,
+            const SizedBox(width: 8),
+            const Padding(
+              padding: EdgeInsets.only(top: 14),
+              child: Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: AppColors.outline,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
