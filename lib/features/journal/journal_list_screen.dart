@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -451,7 +451,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
               Text.rich(
                 TextSpan(
                   style: theme.textTheme.displaySmall?.copyWith(
-                    fontSize: 32,
+                    fontSize: 28,
                     height: 1.14,
                   ),
                   children: [
@@ -460,7 +460,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                       text: 'pahami',
                       style: theme.textTheme.displaySmall?.copyWith(
                         color: AppColors.accent,
-                        fontSize: 32,
+                        fontSize: 28,
                         height: 1.14,
                       ),
                     ),
@@ -475,12 +475,16 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
         Column(
           children: [
             SoftIconButton(
+              icon: AppIcons.calendar,
+              tooltip: 'Kalender jurnal',
+              onPressed: () => context.push('/journal/calendar'),
+            ),
+            const SizedBox(height: 10),
+            SoftIconButton(
               icon: AppIcons.search,
               tooltip: 'Cari semua',
               onPressed: () => context.push('/search'),
             ),
-            const SizedBox(height: 10),
-            const SoftOrb(size: 48, colors: [AppColors.violet, AppColors.sky]),
           ],
         ),
       ],
@@ -603,7 +607,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
               label: Text(
                 _dateRange == null
                     ? 'Tanggal'
-                    : '${DateFormat('d MMM', 'id_ID').format(_dateRange!.start)} – '
+                    : '${DateFormat('d MMM', 'id_ID').format(_dateRange!.start)} â€“ '
                           '${DateFormat('d MMM', 'id_ID').format(_dateRange!.end)}',
               ),
               onPressed: _pickDateRange,

@@ -523,7 +523,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                 textInputAction: TextInputAction.next,
                                 onChanged: _onChanged,
                                 style: const TextStyle(
-                                  fontFamily: 'BricolageGrotesque',
+                                  fontFamily: 'Poppins',
                                   fontSize: 28,
                                   height: 1.25,
                                   fontWeight: FontWeight.w700,
@@ -583,7 +583,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                   textAlignVertical: TextAlignVertical.top,
                                   onChanged: _onChanged,
                                   style: const TextStyle(
-                                    fontFamily: 'Manrope',
+                                    fontFamily: 'NunitoSans',
                                     fontSize: 18,
                                     height: 1.8,
                                     color: AppColors.ink,
@@ -682,7 +682,7 @@ class _StatusPill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'NunitoSans',
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: color,
@@ -725,7 +725,7 @@ class _PublishButton extends StatelessWidget {
               child: Text(
                 'Terbitkan',
                 style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'NunitoSans',
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,

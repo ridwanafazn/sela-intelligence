@@ -16,7 +16,7 @@ Implemented in this repository:
   navigation shell.
 - Register, login, refresh, logout, session restore, and account deletion with
   `flutter_secure_storage`.
-- Journal list, search, status and date filters, cursor pagination, detail,
+- Journal list, monthly calendar, search, status and date filters, cursor pagination, detail,
   create, edit, delete, server-side draft autosave after two seconds, save
   status, optimistic concurrency (`If-Match`), and unsaved-changes protection.
 - Companion conversation list, chat, and idempotent message sending.
@@ -44,10 +44,10 @@ Implemented in this repository:
 - Accessibility semantics on primary controls and journal tiles.
 - Legal/privacy and deletion disclosure screens.
 - Welcome and privacy/AI onboarding.
-- Cold Current design system: blue-white light, cobalt and glacier accents,
-  floating cobalt pill navigation, Material Symbols Rounded, and bundled
-  Bricolage Grotesque + Manrope fonts.
-- 31 unit and widget tests for auth, models, router boot, autosave, consent,
+- Night Periwinkle design system: off-white light, deep navy panels,
+  periwinkle/lavender tints, floating indigo pill navigation, matte surfaces,
+  Material Symbols Rounded, and bundled Poppins + Nunito Sans fonts.
+- 32 unit and widget tests for auth, models, router boot, autosave, consent,
   phase-2 screens, offline sync, read cache, and memory graph.
 
 Not included yet:
@@ -100,17 +100,18 @@ See `docs/README.md` for the documentation map.
 - `flutter_secure_storage` for tokens.
 - `shared_preferences` reserved for non-sensitive preferences.
 - `intl` and Flutter localizations for Indonesian.
-- Bricolage Grotesque for display, screen titles, and journal titles; Manrope
-  for UI and long-form journal content.
+- Poppins for display, screen titles, and journal titles; Nunito Sans for UI and
+  long-form journal content.
 - Material Symbols Rounded for the icon family.
 
 ## Design direction
 
-**Cold Current.** Blue-white light, deep navy ink, saturated cobalt, glacier
-cyan, violet, and mint, generous 26 dp surfaces, a floating cobalt pill
-navigation bar, and a cobalt-to-cyan-violet current rule as the recurring
-signature. The character is clear, confident, and modern like a well-made
-fintech app, without warm cream, yellow, or streak/score mechanics.
+**Night Periwinkle.** Off-white light, deep navy ink, periwinkle and lavender
+washes, indigo actions, generous 26 dp surfaces, a floating indigo pill
+navigation bar, and a violet-to-periwinkle current rule as the recurring
+signature. Everything is matte: no glossy highlights, specular orbs, glass, or
+colored glow. The character is calm and premium like Sort AI's color world,
+without warm cream, yellow, or streak/score mechanics.
 
 `DESIGN.md` holds the tokens, type scale, shape, motion, and anti-patterns.
 `PRODUCT.md` holds product truth and phase context.

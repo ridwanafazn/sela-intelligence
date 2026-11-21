@@ -13,6 +13,7 @@ import '../features/insights/insight_detail_screen.dart';
 import '../features/insights/insight_schedule_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/journal/journal_analysis_screen.dart';
+import '../features/journal/journal_calendar_screen.dart';
 import '../features/journal/journal_detail_screen.dart';
 import '../features/journal/journal_editor_screen.dart';
 import '../features/journal/journal_list_screen.dart';
@@ -140,6 +141,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/journal/new',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const JournalEditorScreen(),
+      ),
+      GoRoute(
+        path: '/journal/calendar',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const JournalCalendarScreen(),
       ),
       GoRoute(
         path: '/journal/:id/analysis',

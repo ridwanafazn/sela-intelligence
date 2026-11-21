@@ -30,10 +30,10 @@ replacement for professional care.
 
 ## Visual character
 
-**Cold Current.** Blue-white light, deep navy ink, saturated cobalt, glacier
-cyan, violet, and mint, rounded surfaces, and a floating cobalt pill navigation.
-The feel is clear, confident, and modern like a well-made fintech app, without
-warm cream, yellow, streaks, scores, or gamification. See `DESIGN.md`.
+**Night Periwinkle.** Off-white light, deep navy ink, periwinkle and lavender
+washes, indigo actions, matte surfaces, and a floating indigo pill navigation.
+The feel is calm and premium like Sort AI's color world, without warm cream,
+yellow, gloss, streaks, scores, or gamification. See `DESIGN.md`.
 
 ## Product principles
 

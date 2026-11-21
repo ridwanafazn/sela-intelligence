@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
@@ -38,7 +38,7 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: 'Manrope',
+      fontFamily: 'NunitoSans',
     );
 
     return base.copyWith(
@@ -53,7 +53,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: 'BricolageGrotesque',
+          fontFamily: 'Poppins',
           fontSize: 21,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.4,
@@ -68,16 +68,16 @@ class AppTheme {
           vertical: 17,
         ),
         labelStyle: const TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'NunitoSans',
           color: AppColors.muted,
           fontWeight: FontWeight.w600,
         ),
         hintStyle: const TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'NunitoSans',
           color: AppColors.muted,
         ),
         helperStyle: const TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'NunitoSans',
           color: AppColors.muted,
           fontSize: 12,
         ),
@@ -95,7 +95,7 @@ class AppTheme {
           elevation: 0,
           shadowColor: AppColors.primary,
           textStyle: const TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'NunitoSans',
             fontSize: 15,
             fontWeight: FontWeight.w800,
           ),
@@ -110,7 +110,7 @@ class AppTheme {
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.outline),
           textStyle: const TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'NunitoSans',
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
@@ -123,7 +123,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'NunitoSans',
             fontSize: 14,
             fontWeight: FontWeight.w800,
           ),
@@ -144,7 +144,7 @@ class AppTheme {
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'NunitoSans',
             fontSize: 11,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w800
@@ -166,7 +166,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.ink,
         contentTextStyle: const TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'NunitoSans',
           color: Colors.white,
           fontWeight: FontWeight.w600,
         ),
@@ -193,7 +193,7 @@ class AppTheme {
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         labelStyle: const TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'NunitoSans',
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: AppColors.ink,
@@ -229,8 +229,8 @@ class AppTheme {
   }
 
   static TextTheme _textTheme(TextTheme base) {
-    const display = 'BricolageGrotesque';
-    const sans = 'Manrope';
+    const display = 'Poppins';
+    const sans = 'NunitoSans';
     return base.copyWith(
       displaySmall: const TextStyle(
         fontFamily: display,

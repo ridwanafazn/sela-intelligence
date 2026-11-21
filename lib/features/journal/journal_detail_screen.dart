@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -333,7 +333,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                             Text(
                               entry.displayTitle,
                               style: const TextStyle(
-                                fontFamily: 'BricolageGrotesque',
+                                fontFamily: 'Poppins',
                                 fontSize: 31,
                                 height: 1.24,
                                 fontWeight: FontWeight.w700,
@@ -347,7 +347,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                             SelectableText(
                               entry.content,
                               style: const TextStyle(
-                                fontFamily: 'Manrope',
+                                fontFamily: 'NunitoSans',
                                 fontSize: 18,
                                 height: 1.8,
                                 color: AppColors.ink,

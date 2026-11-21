@@ -35,7 +35,7 @@ class GradientButton extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: gradient,
               borderRadius: BorderRadius.circular(18),
-              boxShadow: AppColors.primaryGlow,
+              boxShadow: AppColors.cardShadow,
             ),
             child: Center(
               child: loading
@@ -57,7 +57,7 @@ class GradientButton extends StatelessWidget {
                         Text(
                           label,
                           style: TextStyle(
-                            fontFamily: 'Manrope',
+                            fontFamily: 'NunitoSans',
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.1,

@@ -22,19 +22,19 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
 
 ## Completed
 
-- **Cold Current** visual direction: blue-white light, cobalt and glacier
-  accents, floating cobalt pill navigation, Bricolage Grotesque + Manrope, and
-  a cobalt-to-cyan-violet current rule.
+- **Night Periwinkle** visual direction: off-white light, deep navy panels,
+  periwinkle/lavender tints, floating indigo pill navigation, Poppins + Nunito
+  Sans, a violet-to-periwinkle current rule, and a fully matte surface system.
 - GoRouter with auth redirects and a stateful bottom navigation shell.
 - Welcome/privacy onboarding.
 - Register, login, refresh, logout, session restore, account deletion.
 - Secure token storage and single-flight refresh handling.
-- Journal list, search, status/date filters, pagination, detail, create, edit,
+- Journal list, monthly calendar, search, status/date filters, pagination, detail, create, edit,
   delete, server-side draft autosave (2 s), save status, unsaved-changes guard,
   `If-Match`, and `Idempotency-Key`.
 - Companion conversation list, chat, and idempotent sends.
 - Profile overview, environment label, logout, and re-authenticated deletion.
-- Cold Current design system with bundled Bricolage Grotesque + Manrope and
+- Night Periwinkle design system with bundled Poppins + Nunito Sans and
   Material Symbols Rounded icons.
 - `PRODUCT.md`, `DESIGN.md`, and `MOBILE-PHASES.md`.
 - Backend contract snapshots and sync tooling in `docs/backend/` and
@@ -69,8 +69,8 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
     and logout cancellation,
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
-  - version `1.2.0+3`.
-- 31 unit and widget tests pass, including read-cache offline fallback and
+  - version `1.3.0+4`.
+- 32 unit and widget tests pass, including read-cache offline fallback and
   memory graph rendering.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT
   support for consent and privacy updates.
@@ -98,7 +98,7 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
 ```powershell
 dart format .
 flutter analyze     # clean
-flutter test        # 31 tests pass
+flutter test        # 32 tests pass
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1

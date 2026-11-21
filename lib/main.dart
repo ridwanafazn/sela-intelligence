@@ -1,4 +1,4 @@
-import 'dart:ui';
+﻿import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +40,7 @@ Future<void> main() async {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Color(0xFF0E1730),
-                fontFamily: 'Manrope',
+                fontFamily: 'NunitoSans',
                 fontSize: 14,
               ),
             ),

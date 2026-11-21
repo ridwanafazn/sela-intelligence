@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
@@ -32,7 +32,7 @@ class WelcomeScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: AppColors.primaryGradient,
                     borderRadius: BorderRadius.circular(30),
-                    boxShadow: AppColors.primaryGlow,
+                    boxShadow: AppColors.cardShadow,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,16 +71,16 @@ class WelcomeScreen extends StatelessWidget {
                         TextSpan(
                           style: theme.textTheme.displaySmall?.copyWith(
                             color: Colors.white,
-                            fontSize: 32,
+                            fontSize: 28,
                             height: 1.16,
                           ),
                           children: [
-                            const TextSpan(text: 'Ruang tenang\n'),
+                            const TextSpan(text: 'Ruang tenang untuk\n'),
                             TextSpan(
-                              text: 'untuk memahami diri.',
+                              text: 'memahami diri.',
                               style: theme.textTheme.displaySmall?.copyWith(
                                 color: AppColors.ice,
-                                fontSize: 32,
+                                fontSize: 28,
                                 height: 1.16,
                               ),
                             ),

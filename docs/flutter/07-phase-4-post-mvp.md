@@ -14,7 +14,9 @@ Phase 4 adds the Flutter-native depth that follows the beta hardening phase:
   privacy, sessions, and analysis,
 - journal offline writes and multi-device conflict resolution (from Phase 3),
 - memory graph,
+- monthly journal calendar with entry dots and selected-day entries,
 - local insight reminders through Android/iOS notifications,
+- Night Periwinkle matte visual system (Poppins + Nunito Sans),
 - release APK configuration and signing.
 
 ## 2. Encrypted Read Cache
@@ -114,7 +116,7 @@ the phone.
 ## 7. Verification
 
 - `flutter analyze` clean.
-- 31 tests pass, including encrypted read-cache offline fallback and memory
+- 32 tests pass, including encrypted read-cache offline fallback and memory
   graph rendering.
 - `flutter build web --release` succeeds.
 - `flutter build apk --release` succeeds with the release keystore.

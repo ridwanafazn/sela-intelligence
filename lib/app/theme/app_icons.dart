@@ -20,6 +20,7 @@ abstract final class AppIcons {
   static const error = Symbols.error_rounded;
   static const journal = Symbols.menu_book_rounded;
   static const journalSelected = Symbols.menu_book_rounded;
+  static const chevronLeft = Symbols.chevron_left_rounded;
   static const chevronRight = Symbols.chevron_right_rounded;
   static const check = Symbols.check_rounded;
   static const sync = Symbols.sync_rounded;

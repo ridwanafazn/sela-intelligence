@@ -59,9 +59,6 @@ class SoftNavigationBar extends StatelessWidget {
                             ? AppColors.primary
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(23),
-                        boxShadow: currentIndex == index
-                            ? AppColors.primaryGlow
-                            : null,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -79,7 +76,7 @@ class SoftNavigationBar extends StatelessWidget {
                           Text(
                             items[index].label,
                             style: TextStyle(
-                              fontFamily: 'Manrope',
+                              fontFamily: 'NunitoSans',
                               fontSize: 10,
                               fontWeight: currentIndex == index
                                   ? FontWeight.w800

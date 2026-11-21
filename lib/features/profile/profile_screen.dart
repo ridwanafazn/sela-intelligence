@@ -259,17 +259,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             width: 64,
                             height: 64,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.18),
+                              color: AppColors.skyTint,
                               borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.22),
-                              ),
                             ),
                             alignment: Alignment.center,
                             child: Text(
                               _initial(me.profile.displayName, me.user.email),
                               style: theme.textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
+                                color: AppColors.primaryDeep,
                               ),
                             ),
                           ),

@@ -55,7 +55,7 @@ Tujuan: membuktikan jalur mobile -> API -> database untuk auth dan journal.
 - [x] Flutter shell, theme, dan GoRouter
 - [x] Stateful bottom navigation
 - [x] Environment config (`APP_ENV`, `API_BASE_URL`)
-- [x] Design system Cold Current + Bricolage Grotesque/Manrope
+- [x] Design system Night Periwinkle + Poppins/Nunito Sans
 - [x] Loading, empty, error states
 
 ### Authentication
@@ -287,7 +287,7 @@ Mobile/eksternal:
 .\tool\sync_backend_docs.ps1
 dart format .
 flutter analyze     # clean
-flutter test        # 31 tests passed
+flutter test        # 32 tests passed
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
