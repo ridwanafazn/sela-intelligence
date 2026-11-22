@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -372,19 +372,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         _InfoRow(
                           icon: AppIcons.search,
                           label: 'Cari',
-                          value: 'Jurnal, memory, insight',
+                          value: 'Semua konten',
                           onTap: () => _push('/search'),
                         ),
                         _InfoRow(
                           icon: AppIcons.brain,
                           label: 'Memory',
-                          value: 'Tinjau dan koreksi',
+                          value: 'Tinjau memory',
                           onTap: () => _push('/memories'),
                         ),
                         _InfoRow(
                           icon: AppIcons.shield,
                           label: 'Privasi',
-                          value: 'Konteks AI dan consent',
+                          value: 'Konteks & izin',
                           onTap: () => _push('/privacy-center'),
                         ),
                         _InfoRow(
@@ -708,8 +708,8 @@ class _InfoRow extends StatelessWidget {
             child: Icon(icon, size: 16, color: AppColors.primary),
           ),
           const SizedBox(width: 12),
-          Text(label, style: theme.textTheme.bodyMedium),
-          const Spacer(),
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          const SizedBox(width: 12),
           Flexible(
             child: Text(
               value,

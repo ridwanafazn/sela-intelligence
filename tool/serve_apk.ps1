@@ -5,7 +5,7 @@
 $root = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $root "build\dist"
 
-if (-not (Test-Path (Join-Path $dist "SELA-1.3.2-release.apk"))) {
+if (-not (Test-Path (Join-Path $dist "SELA-1.3.3-release.apk"))) {
     throw "APK not found in $dist. Run the release build first."
 }
 

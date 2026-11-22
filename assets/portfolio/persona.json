@@ -1,41 +1,46 @@
 {
   "synthetic": true,
-  "name": "Alya Prameswari",
-  "age": 29,
-  "role": "Product Designer",
-  "city": "Jakarta",
+  "name": "Raka Pratama",
+  "age": 26,
+  "role": "Freelance Designer",
+  "city": "Bandung",
   "timezone": "Asia/Jakarta",
-  "communication_style": "gentle",
+  "communication_style": "balanced",
   "timeline": {
     "start": "2026-10-20",
     "end": "2026-11-22",
     "weeks": 5
   },
   "counts": {
-    "journals": 11,
-    "memory_candidates": 38,
-    "companion_turns": 3,
+    "journals": 12,
+    "memory_candidates": 50,
     "insights": 2
   },
+  "coping_patterns": [
+    "doomscrolling",
+    "pod / nicotine use"
+  ],
   "insights": {
     "weekly": {
       "period": "2026-11-16/2026-11-22",
-      "title": "Ritme kerja yang lebih terjaga dan kepercayaan diri yang tumbuh",
+      "title": "Sadar lebih cepat, meski belum berhenti",
       "confidence": "moderate",
       "sources": 3
     },
     "monthly": {
       "period": "2026-11-01/2026-11-22",
-      "title": "Dari mengejar selesai ke menjaga ritme: batas waktu yang menopang kepercayaan diri",
+      "title": "Jeda kecil di tengah pola yang belum berubah",
       "confidence": "moderate",
-      "sources": 7
+      "sources": 8
     }
   },
   "themes": [
-    "work boundaries",
-    "public speaking confidence",
-    "morning running",
-    "family support",
-    "rest without guilt"
+    "irregular sleep",
+    "avoiding client email",
+    "doomscrolling",
+    "pod use",
+    "self-criticism",
+    "ten-minute pause",
+    "three lines before bed"
   ]
 }
