@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Poppins'; src: url('/assets/fonts/Poppins-Bold.ttf'); font-weight: 700; }
+  @font-face { font-family: 'Poppins'; src: url('/assets/fonts/Poppins-SemiBold.ttf'); font-weight: 600; }
+  @font-face { font-family: 'Poppins'; src: url('/assets/fonts/Poppins-Regular.ttf'); font-weight: 400; }
+  @font-face { font-family: 'NunitoSans'; src: url('/assets/fonts/NunitoSans-Variable.ttf'); font-weight: 200 1000; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    background: #F6F7FB;
+    color: #171B2E;
+    font-family: 'NunitoSans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 1600px;
+    height: 1000px;
+    padding: 56px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page::before {
+    content: '';
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: #E3DCFF;
+    right: -180px;
+    top: -190px;
+    opacity: .75;
+  }
+  .page::after {
+    content: '';
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: #DDE6FF;
+    left: -210px;
+    bottom: -190px;
+    opacity: .8;
+  }
+  .inner { position: relative; z-index: 1; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+  h1 {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 54px;
+    line-height: 1.08;
+    letter-spacing: -1.8px;
+    max-width: 920px;
+  }
+  .sub {
+    margin: 14px 0 0;
+    color: #646B80;
+    font-size: 23px;
+    line-height: 1.45;
+    font-weight: 500;
+  }
+  .plain-pill {
+    flex: none;
+    margin-top: 6px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid #E7EAF3;
+    background: #fff;
+    color: #4051E0;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-top: 30px;
+    width: 1456px;
+  }
+  .card {
+    width: 330px;
+    height: 322px;
+    border-radius: 26px;
+    border: 1px solid #E7EAF3;
+    background: #fff;
+    padding: 24px 24px 22px;
+    display: flex;
+    flex-direction: column;
+  }
+  .card.tint-blue { background: #DDE6FF; border-color: #C9D6FF; }
+  .card.tint-violet { background: #E4DFFF; border-color: #D4CDFF; }
+  .card.tint-mint { background: #DDF7EF; border-color: #C9F0E2; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .icon-tile {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    background: #F6F7FB;
+    display: grid;
+    place-items: center;
+    color: #4051E0;
+  }
+  .tint-blue .icon-tile { background: rgba(255,255,255,.72); }
+  .tint-violet .icon-tile { background: rgba(255,255,255,.72); }
+  .tint-mint .icon-tile { background: rgba(255,255,255,.72); }
+  .icon-tile svg { width: 28px; height: 28px; }
+  .num {
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: #646B80;
+  }
+  .card h2 {
+    margin: 22px 0 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 23px;
+    line-height: 1.15;
+    letter-spacing: -.5px;
+    font-weight: 600;
+  }
+  .card p {
+    margin: 0;
+    color: #4F5770;
+    font-size: 18px;
+    line-height: 1.45;
+    font-weight: 500;
+  }
+  .arrow {
+    width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #AFC3FF;
+    flex: none;
+  }
+  .arrow svg { width: 30px; height: 30px; }
+  .loop {
+    margin-top: 22px;
+    width: 1456px;
+    height: 92px;
+    border-radius: 24px;
+    background: #F0EDFF;
+    border: 1px solid #E3DCFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+  }
+  .loop-left { display: flex; align-items: center; gap: 16px; }
+  .loop-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    color: #6A5AE0;
+  }
+  .loop-icon svg { width: 23px; height: 23px; }
+  .loop-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.2px;
+  }
+  .loop-copy { color: #646B80; font-size: 16px; font-weight: 600; margin-top: 2px; }
+  .loop-actions { color: #4051E0; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+  .callout {
+    margin-top: 22px;
+    width: 1456px;
+    height: 144px;
+    border-radius: 26px;
+    background: #171B2E;
+    color: #fff;
+    padding: 24px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+  }
+  .callout-label {
+    color: #AFC3FF;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .callout-text {
+    margin-top: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 29px;
+    line-height: 1.18;
+    letter-spacing: -.7px;
+    font-weight: 600;
+    max-width: 1030px;
+  }
+  .control {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    color: #C9C2FF;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    text-align: right;
+  }
+  .control .tag {
+    padding: 8px 12px;
+    border: 1px solid rgba(175,195,255,.35);
+    border-radius: 999px;
+    color: #DDE6FF;
+    font-size: 12px;
+  }
+  .footer {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    color: #646B80;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="inner">
+    <header class="header">
+      <div>
+        <h1>How SELA turns writing into a grounded insight</h1>
+        <p class="sub">A plain-language view of retrieval-augmented generation — no jargon, no magic.</p>
+      </div>
+      <div class="plain-pill">RAG · explained simply</div>
+    </header>
+
+    <div class="flow">
+      <section class="card">
+        <div class="card-top">
+          <div class="icon-tile">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 26l1.5-6L22 5.5a3.5 3.5 0 0 1 5 5L12.5 25 6 26z"/>
+              <path d="M19.5 8l4.5 4.5"/>
+            </svg>
+          </div>
+          <div class="num">01</div>
+        </div>
+        <h2>You write</h2>
+        <p>A journal entry, a messy note, a small win. No perfect wording required.</p>
+      </section>
+
+      <div class="arrow">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h24"/><path d="M19 8l8 8-8 8"/></svg>
+      </div>
+
+      <section class="card tint-blue">
+        <div class="card-top">
+          <div class="icon-tile">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="14" cy="14" r="8"/>
+              <path d="M20 20l7 7"/>
+            </svg>
+          </div>
+          <div class="num">02</div>
+        </div>
+        <h2>SELA retrieves</h2>
+        <p>When you ask for an insight, SELA searches your own entries and memories for the passages that matter.</p>
+      </section>
+
+      <div class="arrow">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h24"/><path d="M19 8l8 8-8 8"/></svg>
+      </div>
+
+      <section class="card tint-violet">
+        <div class="card-top">
+          <div class="icon-tile">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4l2.7 8.3L27 15l-8.3 2.7L16 26l-2.7-8.3L5 15l8.3-2.7L16 4z"/>
+              <path d="M25 24l.9 2.1L28 27l-2.1.9L25 30l-.9-2.1L22 27l2.1-.9L25 24z"/>
+            </svg>
+          </div>
+          <div class="num">03</div>
+        </div>
+        <h2>AI reads the evidence</h2>
+        <p>The model works from those retrieved passages — not from thin air, and not from someone else’s journal.</p>
+      </section>
+
+      <div class="arrow">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h24"/><path d="M19 8l8 8-8 8"/></svg>
+      </div>
+
+      <section class="card tint-mint">
+        <div class="card-top">
+          <div class="icon-tile">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 17c0-5 3-8.5 8-9.5v4.2c-2.2.7-3.3 2.1-3.4 3.8H16V26H8v-9z"/>
+              <path d="M18 17c0-5 3-8.5 8-9.5v4.2c-2.2.7-3.3 2.1-3.4 3.8H26V26h-8v-9z"/>
+            </svg>
+          </div>
+          <div class="num">04</div>
+        </div>
+        <h2>You get a reflection</h2>
+        <p>An insight with sources, a confidence level, and a question to sit with — not a verdict about you.</p>
+      </section>
+    </div>
+
+    <div class="loop">
+      <div class="loop-left">
+        <div class="loop-icon">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16a9 9 0 0 1 15.5-6.2L25 7v8h-8l3.1-3.1A6 6 0 0 0 10 16"/>
+            <path d="M25 16a9 9 0 0 1-15.5 6.2L7 25v-8h8l-3.1 3.1A6 6 0 0 0 22 16"/>
+          </svg>
+        </div>
+        <div>
+          <div class="loop-title">Memory you can review</div>
+          <div class="loop-copy">SELA remembers patterns, not a permanent judgment. You stay in control.</div>
+        </div>
+      </div>
+      <div class="loop-actions">confirm · correct · reject · delete</div>
+    </div>
+
+    <div class="callout">
+      <div>
+        <div class="callout-label">RAG in one sentence</div>
+        <div class="callout-text">Search your own notes first, then let AI answer from what it found.</div>
+      </div>
+      <div class="control">
+        <span class="tag">private by design</span>
+        <span>evidence over guesswork</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>SELA · AI journaling &amp; reflection companion</span>
+      <span>Flutter · Go · PostgreSQL + pgvector · RAG</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

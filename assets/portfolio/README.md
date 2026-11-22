@@ -59,6 +59,15 @@ Each asset is provided at:
 
 `contact-sheet.png` is a quick preview grid of six key screens.
 
+## Banner and RAG diagram
+
+- `sela-banner.png` - 16:9 project banner (3200x1800) with the journal screen
+  and a weekly insight card.
+- `sela-rag-architecture.png` - plain-language RAG explainer (3200x2000):
+  write -> retrieve -> AI reads evidence -> grounded reflection.
+- `html/banner.html` and `html/rag.html` - editable HTML sources for both
+  graphics. They use the bundled Poppins and Nunito Sans fonts.
+
 ## Suggested website usage
 
 - Hero or project cover: `01-welcome.png` and `02-journal-list.png`.
@@ -67,6 +76,8 @@ Each asset is provided at:
 - Case-study evidence: `06-insight-weekly-evidence.png` and
   `07-insight-monthly.png`.
 - Persona or profile section: `11-profile.png`.
+- Project cover / OG image: `sela-banner.png`.
+- Architecture or "how it works" section: `sela-rag-architecture.png`.
 
 Suggested captions:
 
