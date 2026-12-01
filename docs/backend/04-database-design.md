@@ -1,9 +1,10 @@
 # SELA Database Design
 
-Version: 1.7
+Version: 1.9
 
 Status: P0 schema decisions locked, with 2026-11-21 product vision, pre-public,
-Phase 4A, and Phase 4B decisions
+Phase 4A, Phase 4B, Companion feedback, and 2026-12-01 conversation-memory
+decisions
 
 ## 1. Database Strategy
 
@@ -21,6 +22,8 @@ PostgreSQL is the source of truth for:
 - Messages.
 - Memories.
 - Insights.
+- Message feedback.
+- Conversation summaries.
 - Insight feedback.
 - Background jobs.
 - Idempotency records.
@@ -241,15 +244,20 @@ Fields:
 - content_hash.
 - embedding: `vector(768)`.
 - embedding_model.
+- journal_version: the `journals.version` at embedding time.
+- chunking_version: the effective chunking configuration identifier.
 - created_at.
 
 Rules:
 
 - Embeddings are derived data and may be regenerated.
 - Do not duplicate `chunk_text` in this table. Store offsets and a content hash instead.
-- A change to source content or embedding model requires regeneration.
+- A change to source content, embedding model, or chunking configuration requires regeneration.
+- Retrieval MUST require `journal_version = journals.version` and the current `chunking_version`. A stale vector must never be paired with newer source text.
 - The vector dimension is fixed at 768 for the MVP embedding model. Changing it requires a migration and re-embedding.
-- HNSW or IVFFlat is chosen after measuring the dataset. The index must match the selected distance metric.
+- `start_offset` and `end_offset` are UTF-8 byte offsets into `journals.content`. Context assembly slices in Go and validates UTF-8; it does not use PostgreSQL character-based `substring`.
+- No global HNSW or IVFFlat index is added at the current scale. The P2.1 benchmark found no latency win after the per-user filter. Revisit when a user exceeds 50,000 chunks, total chunks exceed 1,000,000, or p95 exceeds the target. See `docs/backend/23-vector-index-decision.md`.
+- Migration `22` adds the version columns; existing rows are version `0` and become ineligible until re-embedded.
 
 ### conversations
 
@@ -285,6 +293,75 @@ Rules:
 - `idempotency_key` is unique per conversation to prevent duplicate user messages.
 - `metadata` MAY contain approved provider usage metadata, never raw prompts or full private content.
 - Messages are ordered by `created_at` and `id`.
+
+### message_feedback
+
+Stores append-only feedback on Companion assistant messages.
+
+Fields:
+
+- id.
+- message_id.
+- user_id.
+- helpful: boolean.
+- source_correct, nullable boolean.
+- created_at.
+
+Rules:
+
+- Only assistant messages in an owned, non-deleted conversation can receive
+  feedback.
+- `source_correct` is only accepted when the message has journal sources.
+- Feedback is append-only; the latest record is used for reporting.
+- Feedback MUST NOT store prompt or journal content.
+- Deleting a message or user cascades the feedback.
+
+### conversation_summaries
+
+Stores append-only rolling summaries of long conversations.
+
+Fields:
+
+- id.
+- conversation_id.
+- user_id.
+- summary.
+- through_message_id.
+- through_created_at.
+- message_count.
+- prompt_version.
+- model.
+- created_at.
+
+Rules:
+
+- The newest row is active.
+- A summary covers only messages older than the recent 20-message window.
+- Summaries are derived conversation content and cascade with the conversation
+  or user.
+- Summaries are included in account export.
+
+### message_embeddings
+
+Stores derived vectors for conversation messages.
+
+Fields:
+
+- id.
+- user_id.
+- conversation_id.
+- message_id.
+- embedding_model.
+- content_hash.
+- embedding `vector(768)`.
+- created_at.
+
+Rules:
+
+- Unique `(message_id, embedding_model)`.
+- A content hash prevents stale vectors from being used.
+- Embeddings are derived data and are not exported.
+- Deleting a message, conversation, or user cascades the vectors.
 
 ### personal_memories
 
@@ -324,6 +401,31 @@ Rules:
   record.
 - Sensitive memories are excluded from Companion and Insight retrieval unless
   active consent exists.
+
+### memory_embeddings
+
+Stores derived vectors for personal memories (migration `23`).
+
+Fields:
+
+- id.
+- user_id.
+- memory_id.
+- embedding_model.
+- content_hash: `md5(personal_memories.content)` at embedding time.
+- embedding: `vector(768)`.
+- created_at.
+
+Rules:
+
+- One vector per memory and embedding model.
+- A stale vector is never used: retrieval joins on
+  `content_hash = md5(personal_memories.content)`.
+- Vectors are rebuilt by the `memory.embedding` job when content changes or via
+  `sela-worker -backfill-memory`.
+- Memory ranking happens in SQL with full-text rank, vector similarity,
+  recency, confidence, and status.
+- Deleting a memory cascades its embeddings.
 
 ### memory_consents
 
@@ -682,6 +784,8 @@ Recommended indexes:
 - `messages(conversation_id, idempotency_key)` unique.
 - `personal_memories(user_id, status, updated_at DESC)`.
 - `personal_memories(user_id, category)`.
+- `memory_embeddings(user_id, embedding_model)`.
+- `memory_embeddings(memory_id, embedding_model)` unique.
 - `insights(user_id, created_at DESC, id DESC)`.
 - `insights(user_id, period_start)`.
 - `insights(job_id)` unique when `job_id` is present.
@@ -689,6 +793,12 @@ Recommended indexes:
 - `memory_conflicts(memory_id, conflicting_memory_id)` unique.
 - `memory_conflicts(conflicting_memory_id)`.
 - `insight_evidence(insight_id)`.
+- `message_feedback(message_id, created_at DESC)`.
+- `message_feedback(user_id, created_at DESC)`.
+- `conversation_summaries(conversation_id, created_at DESC)`.
+- `conversation_summaries(user_id, created_at DESC)`.
+- `message_embeddings(user_id, conversation_id, embedding_model)`.
+- `message_embeddings(message_id, embedding_model)` unique.
 - `insight_feedback(insight_id, created_at)`.
 - `scheduled_jobs(status, run_at)` partial index for claimable jobs.
 - `ai_usage_events(user_id, created_at DESC)`.
@@ -753,17 +863,20 @@ Store:
 
 - Model identifier.
 - Source ID.
+- Source journal version.
+- Chunking version.
 - Chunk index.
 - Start and end offsets.
 - Source content hash.
 - Creation timestamp.
 
-When source content changes:
+When source content or chunking changes:
 
-1. Mark the previous embedding stale.
+1. Mark the previous embedding ineligible by advancing the source version or
+   chunking identifier.
 2. Queue regeneration.
 3. Generate a new embedding.
-4. Update the active version.
+4. Replace the active embeddings atomically.
 
 When a source is deleted:
 
@@ -785,6 +898,8 @@ Account deletion must cover:
 - Messages.
 - Memories.
 - Insights.
+- Message feedback.
+- Conversation summaries.
 - Insight feedback.
 - Embeddings.
 - Sessions.

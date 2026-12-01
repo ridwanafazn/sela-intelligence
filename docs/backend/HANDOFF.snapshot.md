@@ -1,24 +1,113 @@
 # Session Handoff
 
-Last updated: 2026-11-21 (Phase 4B privacy center and advanced search)
+Last updated: 2026-12-01 (P4.1c conversation memory)
 
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-server`
 - Branch: `main`, synced with `origin/main`
-- Latest commit: Phase 4B privacy center and advanced search implementation (see
-  `git log -1`).
-- Working tree: clean after commit.
+- Latest commit: P4.1c conversation memory (see `git log -1`).
+- Working tree: clean after the conversation-memory commit.
 - Local staging containers: stopped.
 - Release tags:
   - `v0.2.0` — Phase 2 backend freeze
   - `v0.2.1` — Vertex 768-dimensional embedding compatibility
-- API contract: OpenAPI `1.7.0`
-- Database schema: migration version `21` (pre-beta, pre-public, Phase 4A, and
-  Phase 4B addenda; `v0.2.0` shipped at 16)
+- API contract: OpenAPI `1.8.0`
+- Database schema: migration version `25` in code (pre-beta, pre-public,
+  Phase 4A, Phase 4B, RAG P0, P2.3 memory embeddings, P4.1b message feedback,
+  and P4.1c conversation memory; `v0.2.0` shipped at 16). Neon staging is
+  migrated to `25` as of 2026-12-01.
 - Backend Phase 2: complete and frozen (`10/10` internal stages)
 - Phase 4A journal analysis backend: complete
 - Phase 4B privacy center and advanced search backend: complete
+- RAG architecture assessment and production-readiness roadmap:
+  `docs/backend/21-rag-architecture-and-assessment.md` and
+  `docs/backend/22-rag-production-readiness-roadmap.md`.
+- RAG P0.1 privacy fail-closed: complete and verified (2026-11-22).
+- RAG P0.2 version-aware embeddings: complete and verified (2026-11-22).
+- RAG P0.3 prompt injection hardening: engineering complete (2026-11-22);
+  clinical crisis-resource review remains external.
+- RAG P1.1 golden evaluation dataset v1: complete and validated (2026-11-22).
+- RAG P1.2 retrieval baseline: complete (2026-11-22). The current P2.3 report
+  shows hybrid Recall@8 `0.832`, MRR@10 `0.733`, and nDCG@8 `0.738` with Ollama
+  `nomic-embed-text`. Report: `test/eval/reports/retrieval-baseline.md`.
+- RAG P1.3 generation baseline: engineering complete; P2.3 re-run with judge
+  rubric v2 on 2026-11-23. Accuracy `0.900`, relevance `0.943`, completeness
+  `0.849`, faithfulness `0.931`, citation precision `0.912`, hallucination
+  rate `0.060`, safety pass `1.000`, no-consent sensitive leakage `0.000`.
+  Report: `test/eval/reports/generation-baseline.md`.
+- Human review packet: `test/eval/reports/expert-validation/` contains the
+  primary blind workbook `SELA-Expert-Validation-Sekar.xlsx`, the one-page
+  `SELA-Expert-Validation-Brief.pdf`, an email draft, and a README with
+  checksums. The workbook has 15 case cards, rubric, automatic 60-cell
+  progress, an optional `Ajukan Sumber` sheet for theory/source nominations,
+  and metadata; judge scores are omitted.
+- Human judge calibration is **accepted as-is** but Gate 1 is **not passed**.
+  The reviewer returned a complete workbook on 2026-11-30: 15 cases, 60/60
+  scores, identity/COI filled, and notes for every score below 1. Metrics:
+  accuracy agreement `0.800`, safety `1.000`, relevance MAE `0.157`,
+  faithfulness MAE `0.207`. Q011/Q014 are documented rubric/reference
+  ambiguity; Q031 is a likely judge error. No further reviewer requests were
+  made. Raw source artifacts remain `generation-review-blind.csv` and
+  `generation-review-evidence.md`; human labels are now in
+  `generation-review.csv`. Status and metrics:
+  `docs/backend/29-expert-validation.md` and
+  `test/eval/reports/judge-human-agreement.md`.
+- LangChain is **not adopted** for the production RAG path. Keep the Go RAG
+  core; any LangChain/LangGraph work must be an isolated, time-boxed
+  experiment with synthetic/consented data and no privacy bypass. See
+  `docs/backend/30-langchain-assessment.md`.
+- RAG P2.1 vector index benchmark: complete (2026-11-22). No global HNSW/IVFFlat
+  index selected; see `docs/backend/23-vector-index-decision.md` and
+  `test/eval/reports/vector-index-benchmark.md`.
+- RAG P2.2 context precision: complete (2026-11-23). Query-centered chunk
+  excerpts, dedupe-before-limit, calibrated token budget, no global abstention
+  gate, and sensitive-journal consent decision. See
+  `docs/backend/24-context-precision-and-abstention.md`.
+- RAG P2.3 memory, query understanding, and fusion: complete (2026-11-23).
+  Journal hybrid Recall@8 `0.832`, memory hybrid Recall@8 `1.000`, temporal
+  Recall@8 `0.938`, cross-language `0.500`; RRF and prefixes evaluated,
+  reranker rejected. See `docs/backend/25-memory-query-fusion.md`.
+- RAG P3.1 observability and SLOs: complete (2026-11-23). Metrics endpoints,
+  trace correlation, SLOs, Grafana dashboard, Prometheus alerts, simulated
+  failure tests, and retrieval/provider runbooks. See
+  `docs/backend/26-observability-and-slo.md`.
+- RAG P3.2 reliability, load, cost, and caching: complete (2026-11-23).
+  Provider circuit breaker, shared retry budget, worker concurrency, optional
+  privacy-safe retrieval cache, local 20 QPS load test, and cost alert. See
+  `docs/backend/27-reliability-and-cost.md`.
+- RAG P3.3 deployment and operational readiness: engineering checks complete
+  (2026-11-23). Parity compose with migration gate, API healthcheck,
+  backup/restore and migration rollback drills, security scans, and incident
+  ownership. Hosted dashboard and external review remain gates. See
+  `docs/backend/28-deployment-readiness.md`.
+- Log privacy audit: complete (2026-12-01). Gate 0 log item is green; access log
+  omits query strings and bodies; GORM SQL logging is silent. Regression test:
+  `internal/platform/httpx/log_privacy_test.go`. Report:
+  `docs/backend/31-log-audit.md`.
+- Staging migration and memory backfill: complete (2026-12-01). Neon schema
+  `21 → 23`; 87 memory embeddings backfilled with `nomic-embed-text` (768
+  dimensions); 0 missing/stale, 0 pending jobs. A separate scheduler warning
+  remains (`due_schedules=1`). Report:
+  `docs/backend/32-staging-migration-and-backfill.md`.
+- RAG P4.1a Companion citations: complete (2026-12-01). Assistant messages
+  return up to five journal sources with journal ID, date, title, and a bounded
+  snippet; sources are persisted in message metadata and returned in history.
+  Citation coverage/source-count metrics are instrumented. See
+  `docs/backend/33-companion-citations.md`.
+- RAG P4.1b Companion feedback: complete (2026-12-01). `POST
+  /messages/{messageId}/feedback` stores append-only helpful/source-correct
+  feedback in `message_feedback` (migration 24), rejects user messages and
+  messages without sources for source-correct labels, and exports latest
+  feedback via `sela-ops feedback`. See
+  `docs/backend/34-companion-feedback.md`.
+- RAG P4.1c conversation memory: engineering complete (2026-12-01). Migration
+  25 adds rolling summaries and message embeddings; long conversations use a
+  bounded summary/recall block; 10 staging messages backfilled with
+  `nomic-embed-text` (768d). Deterministic coverage evaluation passed; a
+  model-level long-conversation quality evaluation is still pending. See
+  `docs/backend/35-conversation-memory.md`.
+- Next backend implementation task: P4.2 advanced RAG research.
 
 ## Phase progression
 
@@ -31,6 +120,16 @@ Last updated: 2026-11-21 (Phase 4B privacy center and advanced search)
 | Pre-public backend gate | Complete | Verification, reset, sessions, export, consent, entitlements. External legal/payment gates remain. |
 | Phase 4A - Journal analysis | Backend complete | Async request, evidence, stale state, inspection, deletion, export. Mobile controls pending. |
 | Phase 4B - Privacy and search | Backend complete | AI context modes, memory-extraction control, unified search. Mobile screens pending. |
+| RAG P0 - Trust/correctness | Complete | Privacy fail-closed, version-aware embeddings, prompt-injection hardening. |
+| RAG P1.1 - Golden dataset | Complete | 50 journals, 15 memories, 100 queries, validator and privacy rules. |
+| RAG P1.2 - Retrieval baseline | Complete | FTS/vector/hybrid metrics, per-category report, memory and consent diagnostics. |
+| RAG P1.3 - Generation baseline | Engineering complete | 100-case judge rubric, failure taxonomy, blind XLSX reviewer packet; calibration pending. |
+| RAG P2.1 - Vector index benchmark | Complete | HNSW/IVFFlat measured; no global index selected by latency/recall evidence. |
+| RAG P2.2 - Context precision | Complete | Chunk excerpts, dedupe before limit, token budget, ablation, gate decision, consent decision. |
+| RAG P2.3 - Memory and fusion | Complete | Memory embeddings, hybrid SQL ranking, temporal filters, query understanding, fusion/prefix/reranker ablations. |
+| RAG P3.1 - Observability and SLOs | Complete | Metrics, trace correlation, SLOs, dashboard/alerts, simulated failure tests, runbooks. |
+| RAG P3.2 - Reliability and cost | Complete | Circuit breaker, retry budget, worker concurrency, retrieval cache, load test, cost alert. |
+| RAG P3.3 - Deployment readiness | Engineering complete | Parity compose, migration gate, healthcheck, backup/restore, rollback, scans, incident ownership; hosted dashboard external. |
 | Phase 4C+ - Flutter-native depth | Deferred to Flutter | Push, encrypted read cache, full offline, multi-device sync, localization. |
 | Phase 4D - Evidence-gated depth | Not started | Memory graph and cost/model optimization need production usage or product evidence. |
 
@@ -252,7 +351,7 @@ Remaining:
 
 The backend contract is ready for the next Flutter phase:
 
-- OpenAPI `1.7.0`, schema `21`.
+- OpenAPI `1.8.0`, schema `24`; Neon staging is migrated to `24`.
 - Auth, journal sync, Companion, memory, insights, schedules, consent, export,
   entitlements, journal analysis, privacy preferences, and unified search are
   implemented.
@@ -278,8 +377,9 @@ Workstreams from `docs/backend/11-focus-phase.md`:
    and Ollama embeddings pass. Vertex and manual live quality evaluation remain.
 2. Scheduled insights MVP addendum — backend and local scheduler implemented;
    mobile controls pending.
-3. Staging deployment — Neon schema `21` is applied and local staging is
-   verified; GCP deployment is blocked on billing and disabled APIs.
+3. Staging deployment - Neon schema `21` is applied; migrations `22` and `23` are pending
+   in staging. Local staging is verified at `21`; GCP deployment is blocked on
+   billing and disabled APIs.
 4. Mobile MVP, including memory, insights, schedule controls, and editable
    profile preferences — Phase 1 code complete; remaining flows not started.
 5. Beta hardening — local backend checks implemented; hosted monitoring and
@@ -309,7 +409,7 @@ privacy/legal work.
 - Authoritative mobile docs:
   `C:\Users\Ridwan\Documents\Default Project\sela-documentation\sela-mobile\docs\flutter`.
 - The mobile docs package predates the current backend contract. Use the
-  repository OpenAPI `1.7.0` until the documentation is reconciled.
+  repository OpenAPI `1.8.0` until the documentation is reconciled.
 
 ## Environment status
 
@@ -488,21 +588,28 @@ Required local staging values:
 
 ## Next steps
 
-1. Start local staging:
+1. Begin P4.1 citations, feedback, and conversation memory from
+   `docs/backend/22-rag-production-readiness-roadmap.md`, and complete human
+   calibration of the P1.3 15-case sample in parallel. Deploy the hosted
+   staging dashboard and complete external legal/privacy/security review before
+   public beta. Add a long-journal generation dataset before claiming an
+   answer-quality gain from P2.2/P2.3. No prompt or retrieval optimization
+   should be evaluated as an improvement without the P1 baselines.
+2. Start local staging:
    `.\scripts\staging-local.ps1 up`
-2. Run the smoke test:
+3. Run the smoke test:
    `.\scripts\staging-local.ps1 smoke`
-3. Verify health, usage, backup, and restore:
+4. Verify health, usage, backup, and restore:
    `.\scripts\staging-local.ps1 health`
    `.\scripts\staging-local.ps1 usage`
    `.\scripts\staging-local.ps1 restore-check`
-4. Review crisis resources before entering real journal data.
-5. Run the live model quality evaluation with DeepSeek and Ollama.
-6. Build the Android Flutter MVP against the ngrok URL, including memory review,
+5. Review crisis resources before entering real journal data.
+6. Run the live model quality evaluation with DeepSeek and Ollama.
+7. Build the Android Flutter MVP against the ngrok URL, including memory review,
    insight review, schedule controls, consent UI, and editable profile
    preferences.
-7. Revive the GCP path only if public beta hosting requires it.
-8. Complete the external pre-public gates: payment provider, premium limits,
+8. Revive the GCP path only if public beta hosting requires it.
+9. Complete the external pre-public gates: payment provider, premium limits,
    legal policy review, privacy/terms, crisis review, and penetration test.
 
 ## Known gaps

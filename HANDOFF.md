@@ -11,10 +11,11 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
 - Browser build validated; Android on-device validation, remote push provider,
   English localization, Play Console, and legal review remain external
 - Backend: `C:\Users\Ridwan\Git-v2\sela-server`
-  - OpenAPI `1.7.0`
-  - database schema `21`
+  - OpenAPI `1.8.0`
+  - database schema `25`
   - Phase 4A journal analysis complete
   - Phase 4B privacy center and unified search complete
+  - RAG P0–P3 engineering and P4.1 complete
   - verified local staging: Docker + Neon + OpenRouter + Ollama
   - GCP deferred
 - Backend documentation snapshots: `docs/backend/`

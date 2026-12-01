@@ -18,9 +18,10 @@ contract snapshots.
 `docs/backend/` contains read-only snapshots copied from the backend repository.
 Current baseline:
 
-- OpenAPI `1.7.0`,
-- database schema `21`,
+- OpenAPI `1.8.0`,
+- database schema `25`,
 - backend Phase 4A and 4B complete,
+- RAG P0–P3 engineering and P4.1 complete,
 - verified local staging path,
 - GCP deferred.
 
