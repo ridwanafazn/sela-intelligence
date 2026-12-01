@@ -33,7 +33,8 @@ $backendFiles = @(
     "36-long-conversation-quality-evaluation.md",
     "37-graph-go-no-go.md",
     "38-cross-entry-retrieval-expansion.md",
-    "39-launch-readiness.md"
+    "39-launch-readiness.md",
+    "40-vps-hosting-decision.md"
 )
 
 $copied = New-Object System.Collections.Generic.List[string]
