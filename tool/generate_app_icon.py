@@ -24,14 +24,15 @@ CANVAS = MASTER * SCALE
 
 
 def _leaf_points(mirror: bool) -> list[tuple[int, int]]:
-    # Wider central gap than the previous prototype so the mark survives at
-    # 48 px. The angled top/bottom edges keep it from reading as a pause icon.
+    # Keep a deliberate but tighter central interval so the two forms read as
+    # one mark without a wide gap. The angled top/bottom edges keep it from
+    # reading as a pause icon.
     points = [
         (300, 356),
-        (462, 292),
-        (476, 340),
-        (476, 684),
-        (462, 732),
+        (476, 292),
+        (490, 340),
+        (490, 684),
+        (476, 732),
         (300, 668),
     ]
     if mirror:
