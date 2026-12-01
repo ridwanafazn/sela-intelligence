@@ -1,0 +1,123 @@
+# Android Device Validation
+
+Date: 2026-12-01
+Status: Pending physical device. Emulator smoke available.
+Target device: Samsung Galaxy A35 (Android).
+APK: `build/app/outputs/flutter-apk/app-release.apk`.
+
+## 1. Purpose
+
+Validate the signed Android build against staging before closed beta. Browser
+validation is not a substitute for SQLCipher, notifications, offline sync,
+conflict handling, and Android lifecycle behavior.
+
+## 2. Environments
+
+| Target | API base URL |
+|---|---|
+| Physical device on same Wi-Fi | `http://<host-lan-ip>:18080/api/v1` |
+| Android emulator | `http://10.0.2.2:18080/api/v1` |
+| Browser harness | `http://127.0.0.1:8081/api/v1` via `tool/dev_proxy.py` |
+
+Prerequisites:
+
+- backend local staging or hosted staging is running,
+- a test account exists (do not use real journal content for the first pass),
+- the APK was built with the matching `API_BASE_URL`,
+- `adb` is on `PATH` or at `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+
+## 3. Install and capture
+
+```powershell
+flutter devices
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+adb shell am start -n com.ridwanafazn.sela/.MainActivity
+adb logcat -c
+adb logcat | Select-String "flutter|AndroidRuntime|SQLite|SELA"
+```
+
+Capture screenshots for each gate. Do not paste journal content into logs or
+screenshots used for review; use synthetic test entries.
+
+## 4. Test gates
+
+### A. Install and onboarding
+
+- [ ] Fresh install opens the welcome screen without a crash.
+- [ ] Privacy/AI explanation is readable at default and large text scale.
+- [ ] Adult/legal consent can be accepted and persists after restart.
+- [ ] No journal or token material appears in logcat.
+
+### B. Auth and session
+
+- [ ] Register or login with the staging test account.
+- [ ] Access token refresh works after the access token expires.
+- [ ] App restart restores the session.
+- [ ] Logout clears tokens, cache, and local journal database.
+- [ ] Re-authenticated account deletion completes and blocks login.
+
+### C. Journal online
+
+- [ ] Create, edit, publish, and delete a journal.
+- [ ] Draft autosave survives app restart.
+- [ ] `If-Match` conflict is surfaced, not silently overwritten.
+- [ ] Calendar, filters, search, and pagination work.
+- [ ] `GET /journal-changes` merge does not duplicate entries.
+
+### D. Offline L1 and sync
+
+- [ ] Airplane mode: create, update, and delete entries.
+- [ ] Offline indicator appears and writes queue in the outbox.
+- [ ] Reconnect: queued writes sync in order.
+- [ ] Conflict UI offers keep-local and keep-server; no silent overwrite.
+- [ ] Local database is encrypted; pulling the file without the key fails.
+- [ ] Logout/deletion removes the local database and key.
+
+### E. Companion citations and feedback
+
+- [ ] Send a message that retrieves journal evidence.
+- [ ] Assistant bubble shows up to five journal sources with title/date/snippet.
+- [ ] Source text is escaped and bounded; no raw journal dump.
+- [ ] Helpful/not-helpful feedback submits successfully.
+- [ ] Source-correct/incorrect appears only when sources exist.
+- [ ] Feedback failure shows an error and does not crash.
+- [ ] History reload still shows sources.
+
+### F. Memory, insight, privacy, search, analysis
+
+- [ ] Memory review, source detail, delete, and sensitive consent.
+- [ ] Insight request/poll/detail/evidence/feedback/delete.
+- [ ] Insight schedule opt-in, edit, and disable.
+- [ ] Privacy center changes persist and affect Companion context.
+- [ ] Unified search works across journals, memories, insights, analyses.
+- [ ] Journal analysis request, stale state, and delete.
+
+### G. Notifications
+
+- [ ] Notification permission prompt appears.
+- [ ] Local insight reminder fires at the scheduled time.
+- [ ] Reminder survives reboot.
+- [ ] Logout cancels reminders.
+- [ ] Remote push is explicitly out of scope until FCM/APNs is configured.
+
+### H. Accessibility and performance
+
+- [ ] Primary controls have semantics labels.
+- [ ] Text scale 1.3 and 2.0 do not clip critical actions.
+- [ ] Journal list and Companion remain usable on a mid-range device.
+- [ ] No ANR or crash during the full flow.
+
+## 5. Exit criteria
+
+- All gates pass on the Galaxy A35 or an equivalent Android device.
+- Evidence is attached: screenshots, logcat excerpt, and pass/fail notes.
+- Any failure has an owner and a follow-up issue.
+- Do not mark Phase 3/4 device validation complete from emulator-only evidence.
+
+## 6. Current status
+
+- Emulator available: `Medium_Phone_API_36.1` (Android 16, x86_64).
+- Physical Galaxy A35: not connected.
+- Emulator smoke is allowed for build/runtime sanity, not for final sign-off.
+- Latest release APK must be rebuilt after the citations/feedback change before
+  installation.

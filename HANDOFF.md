@@ -127,6 +127,15 @@ Authenticated flow was captured at 390x844 against a local backend with the
 mock LLM provider: welcome, register, journal list, insights, profile, memory,
 privacy, search, journal analysis, schedule, sessions, and profile editing.
 
+## Device validation
+
+- No physical Android device is connected in this environment.
+- Emulator `Medium_Phone_API_36.1` (Android 16, x86_64) is available for
+  build/runtime smoke only.
+- Full Galaxy A35 validation uses
+  `docs/testing/android-device-validation.md`; do not mark device validation
+  complete from emulator-only evidence.
+
 ## Known deviations
 
 - The browser harness is a development convenience. The production target is
@@ -153,8 +162,10 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 
 ## Next steps
 
-1. Install the signed APK on the Galaxy A35 and test login, journal offline
-   create/update/delete, sync, conflict UI, memory graph, and insight reminders.
+1. Install the rebuilt signed APK on the Galaxy A35 and run
+   `docs/testing/android-device-validation.md`: login, journal offline
+   create/update/delete, sync, conflict UI, Companion citations/feedback,
+   memory graph, and insight reminders. Emulator smoke is not final sign-off.
 2. Configure remote push (backend device tokens + FCM/APNs) if notifications
    must arrive without opening the app.
 3. Complete English localization, cost/model optimization, and hosted
