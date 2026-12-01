@@ -116,8 +116,8 @@ the phone.
 ## 7. Verification
 
 - `flutter analyze` clean.
-- 32 tests pass, including encrypted read-cache offline fallback and memory
-  graph rendering.
+- 34 tests pass, including encrypted read-cache offline fallback, memory graph
+  rendering, and Companion citation parsing.
 - `flutter build web --release` succeeds.
 - `flutter build apk --release` succeeds with the release keystore.
 - Android on-device notification, SQLCipher, and offline write tests remain

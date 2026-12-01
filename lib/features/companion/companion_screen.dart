@@ -247,8 +247,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                               controller: _scrollController,
                               padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                               itemCount: _messages.length,
-                              itemBuilder: (context, index) =>
-                                  _Bubble(message: _messages[index]),
+                              itemBuilder: (context, index) => _Bubble(
+                                key: ValueKey(_messages[index].id),
+                                message: _messages[index],
+                              ),
                             ),
                     ),
                     if (_error != null)
@@ -431,7 +433,7 @@ class _SendButton extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
+  const _Bubble({super.key, required this.message});
 
   final CompanionMessage message;
 
@@ -489,6 +491,265 @@ class _Bubble extends StatelessWidget {
             ),
           ),
           bubble,
+          if (!isUser && message.sources.isNotEmpty)
+            _SourcesCard(sources: message.sources),
+          if (!isUser)
+            _MessageFeedback(key: ValueKey(message.id), message: message),
+        ],
+      ),
+    );
+  }
+}
+
+class _SourcesCard extends StatelessWidget {
+  const _SourcesCard({required this.sources});
+
+  final List<CompanionSource> sources;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 300),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.outlineSoft),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Sumber jurnal',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: AppColors.muted,
+              letterSpacing: 0.4,
+            ),
+          ),
+          for (final source in sources)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    source.displayTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppColors.primaryDeep,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (source.date != null)
+                    Text(
+                      DateFormat('d MMM yyyy', 'id_ID').format(source.date!),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  if (source.snippet.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        source.snippet,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.muted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MessageFeedback extends ConsumerStatefulWidget {
+  const _MessageFeedback({super.key, required this.message});
+
+  final CompanionMessage message;
+
+  @override
+  ConsumerState<_MessageFeedback> createState() => _MessageFeedbackState();
+}
+
+class _MessageFeedbackState extends ConsumerState<_MessageFeedback> {
+  bool? _helpful;
+  bool? _sourceCorrect;
+  bool _sending = false;
+  bool _submitted = false;
+  String? _error;
+
+  Future<void> _submit() async {
+    final helpful = _helpful;
+    if (helpful == null || _sending) {
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(companionRepositoryProvider)
+          .submitFeedback(
+            messageId: widget.message.id,
+            helpful: helpful,
+            sourceCorrect: widget.message.hasSources ? _sourceCorrect : null,
+          );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _sending = false;
+        _submitted = true;
+      });
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _error = error.userMessage;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _error = 'Masukan belum terkirim.';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (_submitted) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8, left: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(AppIcons.check, size: 15, color: AppColors.success),
+            const SizedBox(width: 5),
+            Text(
+              'Terima kasih atas masukannya.',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: AppColors.muted,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 300),
+      margin: const EdgeInsets.only(top: 7),
+      padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.outlineSoft),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Membantu?',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.muted,
+                ),
+              ),
+              ChoiceChip(
+                label: const Text('Ya'),
+                selected: _helpful == true,
+                onSelected: _sending
+                    ? null
+                    : (_) => setState(() => _helpful = true),
+                visualDensity: VisualDensity.compact,
+              ),
+              ChoiceChip(
+                label: const Text('Tidak'),
+                selected: _helpful == false,
+                onSelected: _sending
+                    ? null
+                    : (_) => setState(() => _helpful = false),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+          if (widget.message.hasSources)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'Sumber tepat?',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: AppColors.muted,
+                    ),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Ya'),
+                    selected: _sourceCorrect == true,
+                    onSelected: _sending
+                        ? null
+                        : (_) => setState(() => _sourceCorrect = true),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  ChoiceChip(
+                    label: const Text('Tidak'),
+                    selected: _sourceCorrect == false,
+                    onSelected: _sending
+                        ? null
+                        : (_) => setState(() => _sourceCorrect = false),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                _error!,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.error,
+                ),
+              ),
+            ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _helpful == null || _sending ? null : _submit,
+              child: _sending
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Kirim'),
+            ),
+          ),
         ],
       ),
     );

@@ -51,8 +51,9 @@ Implemented in this repository:
 - Night Periwinkle design system: off-white light, deep navy panels,
   periwinkle/lavender tints, floating indigo pill navigation, matte surfaces,
   Material Symbols Rounded, and bundled Poppins + Nunito Sans fonts.
-- 32 unit and widget tests for auth, models, router boot, autosave, consent,
-  phase-2 screens, offline sync, read cache, and memory graph.
+- 34 unit and widget tests for auth, models, router boot, autosave, consent,
+  phase-2 screens, offline sync, read cache, memory graph, and Companion
+  citations.
 
 Not included yet:
 

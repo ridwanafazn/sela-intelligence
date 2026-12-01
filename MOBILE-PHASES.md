@@ -37,8 +37,8 @@ Play Console, dan review legal. Lihat
 
 | Item | Nilai |
 |---|---|
-| OpenAPI | `1.7.0` |
-| Schema | `21` |
+| OpenAPI | `1.8.0` |
+| Schema | `25` |
 | Phase 4A | Journal analysis backend complete |
 | Phase 4B | Privacy center dan unified search backend complete |
 | Staging | Local Docker + Neon + OpenRouter + Ollama |
@@ -228,6 +228,8 @@ Flutter:
 - [x] Full offline-first jurnal + offline read untuk fitur lain
 - [x] Multi-device sync dan conflict resolution jurnal
 - [x] Memory graph
+- [x] Companion journal citations
+- [x] Companion helpful/source feedback
 - [ ] Additional localization (English)
 - [ ] Cost/model optimization (ops/product)
 
@@ -287,7 +289,7 @@ Mobile/eksternal:
 .\tool\sync_backend_docs.ps1
 dart format .
 flutter analyze     # clean
-flutter test        # 32 tests passed
+flutter test        # 34 tests passed
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1

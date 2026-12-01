@@ -1,6 +1,6 @@
 ﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
+Last updated: 2026-12-01 (Companion citations/feedback; backend launch freeze)
 
 ## Current state
 
@@ -15,7 +15,7 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
   - database schema `25`
   - Phase 4A journal analysis complete
   - Phase 4B privacy center and unified search complete
-  - RAG P0–P3 engineering and P4.1 complete
+  - RAG P0–P3 engineering and P4.1 complete; P4.2 paused for launch freeze
   - verified local staging: Docker + Neon + OpenRouter + Ollama
   - GCP deferred
 - Backend documentation snapshots: `docs/backend/`
@@ -68,6 +68,9 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
 - Release docs: privacy draft, deletion disclosure, Play checklist, signing,
   device matrix.
 - Phase 4:
+  - Companion journal citations (bounded source cards in chat),
+  - Companion helpful/source-correct feedback against
+    `POST /messages/{messageId}/feedback`,
   - encrypted read cache for all successful JSON GET responses,
   - offline reads for Companion, memories, insights, search, profile, privacy,
     sessions, and analysis,
@@ -77,8 +80,8 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
   - version `1.3.3+7`.
-- 32 unit and widget tests pass, including read-cache offline fallback and
-  memory graph rendering.
+- 34 unit and widget tests pass, including Companion source parsing,
+  read-cache offline fallback, and memory graph rendering.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT
   support for consent and privacy updates.
 - Browser validation at 390x844 with seeded journal, memory, insight, and
@@ -105,7 +108,7 @@ Last updated: 2026-11-22 (Phase 4 on-device scope and signed APK)
 ```powershell
 dart format .
 flutter analyze     # clean
-flutter test        # 32 tests pass
+flutter test        # 34 tests pass
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1

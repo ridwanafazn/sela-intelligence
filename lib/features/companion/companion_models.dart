@@ -30,22 +30,54 @@ class Conversation {
   }
 }
 
+class CompanionSource {
+  const CompanionSource({
+    required this.journalId,
+    required this.date,
+    required this.title,
+    required this.snippet,
+  });
+
+  final String journalId;
+  final DateTime? date;
+  final String? title;
+  final String snippet;
+
+  String get displayTitle {
+    final value = title?.trim();
+    return value == null || value.isEmpty ? 'Catatan jurnal' : value;
+  }
+
+  factory CompanionSource.fromJson(Map<String, dynamic> json) {
+    return CompanionSource(
+      journalId: json['journal_id'] as String? ?? '',
+      date: DateTime.tryParse(json['date'] as String? ?? ''),
+      title: json['title'] as String?,
+      snippet: json['snippet'] as String? ?? '',
+    );
+  }
+}
+
 class CompanionMessage {
   const CompanionMessage({
     required this.id,
     required this.role,
     required this.content,
     required this.createdAt,
+    this.sources = const [],
   });
 
   final String id;
   final String role;
   final String content;
   final DateTime createdAt;
+  final List<CompanionSource> sources;
 
   bool get isUser => role == 'user';
+  bool get hasSources => sources.isNotEmpty;
 
   factory CompanionMessage.fromJson(Map<String, dynamic> json) {
+    final rawSources = json['sources'];
     return CompanionMessage(
       id: json['id'] as String? ?? '',
       role: json['role'] as String? ?? 'assistant',
@@ -53,6 +85,12 @@ class CompanionMessage {
       createdAt:
           DateTime.tryParse(json['created_at'] as String? ?? '') ??
           DateTime.now(),
+      sources: rawSources is List
+          ? rawSources
+                .whereType<Map<String, dynamic>>()
+                .map(CompanionSource.fromJson)
+                .toList(growable: false)
+          : const [],
     );
   }
 }

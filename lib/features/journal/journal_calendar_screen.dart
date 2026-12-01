@@ -15,7 +15,10 @@ import 'journal_models.dart';
 import 'offline_journal_repository.dart';
 
 class JournalCalendarScreen extends ConsumerStatefulWidget {
-  const JournalCalendarScreen({super.key});
+  const JournalCalendarScreen({super.key, this.initialMonth});
+
+  /// Optional anchor for tests and deep links. Defaults to the current month.
+  final DateTime? initialMonth;
 
   @override
   ConsumerState<JournalCalendarScreen> createState() =>
@@ -32,9 +35,9 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _month = DateTime(now.year, now.month);
-    _selectedDay = DateTime(now.year, now.month, now.day);
+    final anchor = widget.initialMonth ?? DateTime.now();
+    _month = DateTime(anchor.year, anchor.month);
+    _selectedDay = DateTime(anchor.year, anchor.month, anchor.day);
     Future.microtask(_load);
   }
 

@@ -19,7 +19,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [journalRepositoryProvider.overrideWithValue(repository)],
-        child: const MaterialApp(home: JournalCalendarScreen()),
+        child: MaterialApp(
+          home: JournalCalendarScreen(initialMonth: DateTime(2026, 11)),
+        ),
       ),
     );
     await tester.pumpAndSettle();

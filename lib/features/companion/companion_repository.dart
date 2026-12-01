@@ -21,6 +21,12 @@ abstract class CompanionRepository {
     required String content,
     String? idempotencyKey,
   });
+
+  Future<void> submitFeedback({
+    required String messageId,
+    required bool helpful,
+    bool? sourceCorrect,
+  });
 }
 
 class HttpCompanionRepository implements CompanionRepository {
@@ -76,6 +82,19 @@ class HttpCompanionRepository implements CompanionRepository {
       data: {'content': content},
     );
     return SendResult.fromJson(dataMap(response));
+  }
+
+  @override
+  Future<void> submitFeedback({
+    required String messageId,
+    required bool helpful,
+    bool? sourceCorrect,
+  }) async {
+    final payload = <String, dynamic>{'helpful': helpful};
+    if (sourceCorrect != null) {
+      payload['source_correct'] = sourceCorrect;
+    }
+    await _api.post('/messages/$messageId/feedback', data: payload);
   }
 }
 

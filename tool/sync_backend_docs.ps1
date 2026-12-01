@@ -29,7 +29,11 @@ $backendFiles = @(
     "11-focus-phase.md",
     "18-prepublic.md",
     "19-journal-analysis.md",
-    "20-phase-4b.md"
+    "20-phase-4b.md",
+    "36-long-conversation-quality-evaluation.md",
+    "37-graph-go-no-go.md",
+    "38-cross-entry-retrieval-expansion.md",
+    "39-launch-readiness.md"
 )
 
 $copied = New-Object System.Collections.Generic.List[string]

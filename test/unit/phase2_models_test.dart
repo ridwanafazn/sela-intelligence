@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sela/features/companion/companion_models.dart';
 import 'package:sela/features/insights/insight_models.dart';
 import 'package:sela/features/journal/journal_analysis_models.dart';
 import 'package:sela/features/memory/memory_models.dart';
@@ -6,6 +7,40 @@ import 'package:sela/features/profile/account_models.dart';
 import 'package:sela/features/search/search_models.dart';
 
 void main() {
+  test('CompanionMessage parses journal sources', () {
+    final message = CompanionMessage.fromJson({
+      'id': 'msg1',
+      'role': 'assistant',
+      'content': 'Kopi.',
+      'created_at': '2026-12-01T10:00:00Z',
+      'sources': [
+        {
+          'journal_id': 'j1',
+          'date': '2026-05-27',
+          'title': 'Tidur membaik',
+          'snippet': 'Aku mencoba mengurangi layar sebelum tidur.',
+        },
+      ],
+    });
+
+    expect(message.hasSources, isTrue);
+    expect(message.sources.single.journalId, 'j1');
+    expect(message.sources.single.displayTitle, 'Tidur membaik');
+    expect(message.sources.single.snippet, contains('mengurangi layar'));
+  });
+
+  test('CompanionMessage without sources stays empty', () {
+    final message = CompanionMessage.fromJson({
+      'id': 'msg2',
+      'role': 'assistant',
+      'content': 'Halo.',
+      'created_at': '2026-12-01T10:00:00Z',
+    });
+
+    expect(message.hasSources, isFalse);
+    expect(message.sources, isEmpty);
+  });
+
   test('MemoryDetail parses sources and conflicts', () {
     final detail = MemoryDetail.fromJson({
       'id': 'm1',
