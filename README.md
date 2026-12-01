@@ -44,8 +44,9 @@ Implemented in this repository:
 - Accessibility semantics on primary controls and journal tiles.
 - Legal/privacy and deletion disclosure screens.
 - Welcome and privacy/AI onboarding.
-- Matte app icon: navy field, two tilted periwinkle/lavender cards separated by
-  an interval, and a mint dot; adaptive Android icon and legacy mipmaps.
+- Matte app icon: warm ivory field, two mirrored navy page-like forms separated
+  by an interval; no text, dot, gradient, or gloss; adaptive Android icon and
+  legacy mipmaps.
 - Portfolio screenshot set in `assets/portfolio/` using the synthetic Raka
   Pratama persona across five weeks, with weekly and monthly insights.
 - Night Periwinkle design system: off-white light, deep navy panels,

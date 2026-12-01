@@ -24,10 +24,10 @@ Brand lives in type, palette, shape, and three signature moves:
 
 ## App icon
 
-A deep-navy matte field, no text. The mark is an interval (`sela`) between two
-tilted matte cards: periwinkle on the left, lavender on the right, with a single
-mint dot above the gap. The cards are asymmetric and separated; depth comes only
-from a soft dark shadow. No gradient, gloss, bevel, or letterform.
+A warm ivory matte field, no text and no dot. The mark is an interval (`sela`)
+between two mirrored navy page-like forms. The angled top and bottom edges keep
+the silhouette architectural rather than reading as a pause icon. One color,
+flat matte, no gradient, gloss, bevel, or letterform.
 
 The same geometry is used for the Android adaptive foreground
 (`drawable-nodpi/ic_launcher_foreground.png`) and the legacy mipmap PNGs.
