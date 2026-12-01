@@ -5,8 +5,10 @@ Last updated: 2026-12-02 (A35 login; Inter Tight/Inter; final icon; backend stag
 ## Current state
 
 - Repository: `C:\Users\Ridwan\Git-v2\sela-mobile`
-- Git: branch `main`; **no Git remote is configured**, so local commits are not
-  pushed. Backend docs are synced from `C:\Users\Ridwan\Git-v2\sela-server`.
+- Git: branch `main`; `origin` is
+  `https://github.com/ridwanafazn/sela-intelligence.git` (repo name retained for
+  the mobile app). `main` is pushed and tracks `origin/main`. Backend docs are
+  synced from `C:\Users\Ridwan\Git-v2\sela-server`.
 - Flutter: 3.47.0
 - Phase: **Phase 4 - Post-MVP Depth**, on-device scope code complete
 - Signed release APK built for sideloading against local staging
@@ -196,8 +198,8 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
    update/delete and conflict UI, memory graph, insight reminders/reboot,
    account-deletion cleanup, privacy/search/analysis, text scale, performance,
    and the long offline queue. Emulator smoke is not final sign-off.
-2. Create/configure the `sela-mobile` Git remote and push `main`; the repository
-   currently has no remote configured.
+2. Keep `origin` (`ridwanafazn/sela-intelligence`) and push `main` after each
+   docs sync; verify the backend snapshot commit matches the pushed backend.
 3. Configure remote push (backend device tokens + FCM/APNs) if notifications
    must arrive without opening the app.
 4. Complete English localization, cost/model optimization, and hosted
