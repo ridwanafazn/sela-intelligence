@@ -116,8 +116,29 @@ screenshots used for review; use synthetic test entries.
 
 ## 6. Current status
 
-- Emulator available: `Medium_Phone_API_36.1` (Android 16, x86_64).
-- Physical Galaxy A35: not connected.
-- Emulator smoke is allowed for build/runtime sanity, not for final sign-off.
-- Latest release APK must be rebuilt after the citations/feedback change before
-  installation.
+Validated on 2026-12-01 with a physical Samsung Galaxy A35 (`SM-A356E`,
+Android 16), release APK built with
+`API_BASE_URL=http://127.0.0.1:18080/api/v1` and `adb reverse tcp:18080`.
+
+Passed:
+
+- install, launch, and session restore;
+- journal list and online journal create;
+- offline journal create, offline notice, reconnect, and entry persistence;
+- Companion citations: three journal sources with title/date/snippet;
+- helpful and source-correct feedback recorded in `message_feedback`
+  (`helpful=true`, `source_correct=true`, 3 sources);
+- no FATAL logcat entry; app remained running.
+
+Still pending for full sign-off:
+
+- conflict detection/resolution with a concurrent server edit;
+- SQLCipher file extraction test;
+- local notification/reboot behavior;
+- account deletion local cleanup;
+- memory, insight, privacy, search, analysis, and schedule flows;
+- text scale/accessibility and performance;
+- long offline queue and multi-device sync.
+
+Emulator `Medium_Phone_API_36.1` is available for additional runtime smoke. Do
+not mark the full device gate complete until the pending items pass.

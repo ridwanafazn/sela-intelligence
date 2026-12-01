@@ -96,7 +96,9 @@ Tujuan: membuktikan jalur mobile -> API -> database untuk auth dan journal.
 - [x] Local API + container smoke
 - [x] Browser flow 390x844
 - [blocked] Staging API validation - GCP/billing
-- [ ] Android emulator/device validation
+- [~] Android emulator/device validation: Galaxy A35 partial (install,
+  online/offline journal, sync, citations, feedback); conflict/notifications/
+  deletion/accessibility pending
 - [~] Offline/network state: baru error state; offline storage Phase 3
 
 **Exit criteria:** register, login, draft, publish, edit, list, delete di
@@ -176,7 +178,8 @@ Tujuan: reflection loop lengkap di mobile.
 - [~] Performance pass: web build selesai; device pending
 - [~] Crash reporting dengan redaksi: hooks selesai; provider eksternal
 - [~] Error analytics tanpa konten sensitif: telemetry selesai; provider eksternal
-- [~] Manual device matrix: dokumen selesai; eksekusi Android pending
+- [~] Manual device matrix: Galaxy A35 partial pass (install, journal
+  online/offline, sync, citations, feedback); remaining flows pending
 
 ### Release
 

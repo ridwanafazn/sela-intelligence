@@ -129,12 +129,15 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 
 ## Device validation
 
-- No physical Android device is connected in this environment.
-- Emulator `Medium_Phone_API_36.1` (Android 16, x86_64) is available for
-  build/runtime smoke only.
-- Full Galaxy A35 validation uses
-  `docs/testing/android-device-validation.md`; do not mark device validation
-  complete from emulator-only evidence.
+- Galaxy A35 physical (`SM-A356E`, Android 16) partial validation passed on
+  2026-12-01: install/launch, session restore, online/offline journal create,
+  reconnect, Companion citations, and helpful/source-correct feedback.
+- Remaining: conflict UI, notifications/reboot, deletion cleanup, memory/
+  insight/privacy/search/analysis, text scale, performance, long offline queue.
+- Runbook and evidence checklist:
+  `docs/testing/android-device-validation.md`.
+- Emulator `Medium_Phone_API_36.1` remains available for runtime smoke, not
+  final sign-off.
 
 ## Known deviations
 
