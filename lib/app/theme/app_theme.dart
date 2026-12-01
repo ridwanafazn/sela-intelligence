@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
@@ -38,7 +38,7 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: 'NunitoSans',
+      fontFamily: 'Inter',
     );
 
     return base.copyWith(
@@ -53,7 +53,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'InterTight',
           fontSize: 21,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.4,
@@ -68,16 +68,13 @@ class AppTheme {
           vertical: 17,
         ),
         labelStyle: const TextStyle(
-          fontFamily: 'NunitoSans',
+          fontFamily: 'Inter',
           color: AppColors.muted,
           fontWeight: FontWeight.w600,
         ),
-        hintStyle: const TextStyle(
-          fontFamily: 'NunitoSans',
-          color: AppColors.muted,
-        ),
+        hintStyle: const TextStyle(fontFamily: 'Inter', color: AppColors.muted),
         helperStyle: const TextStyle(
-          fontFamily: 'NunitoSans',
+          fontFamily: 'Inter',
           color: AppColors.muted,
           fontSize: 12,
         ),
@@ -95,7 +92,7 @@ class AppTheme {
           elevation: 0,
           shadowColor: AppColors.primary,
           textStyle: const TextStyle(
-            fontFamily: 'NunitoSans',
+            fontFamily: 'Inter',
             fontSize: 15,
             fontWeight: FontWeight.w800,
           ),
@@ -110,7 +107,7 @@ class AppTheme {
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.outline),
           textStyle: const TextStyle(
-            fontFamily: 'NunitoSans',
+            fontFamily: 'Inter',
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
@@ -123,7 +120,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
-            fontFamily: 'NunitoSans',
+            fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w800,
           ),
@@ -144,7 +141,7 @@ class AppTheme {
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
-            fontFamily: 'NunitoSans',
+            fontFamily: 'Inter',
             fontSize: 11,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w800
@@ -166,7 +163,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.ink,
         contentTextStyle: const TextStyle(
-          fontFamily: 'NunitoSans',
+          fontFamily: 'Inter',
           color: Colors.white,
           fontWeight: FontWeight.w600,
         ),
@@ -193,7 +190,7 @@ class AppTheme {
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         labelStyle: const TextStyle(
-          fontFamily: 'NunitoSans',
+          fontFamily: 'Inter',
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: AppColors.ink,
@@ -229,31 +226,31 @@ class AppTheme {
   }
 
   static TextTheme _textTheme(TextTheme base) {
-    const display = 'Poppins';
-    const sans = 'NunitoSans';
+    const display = 'InterTight';
+    const sans = 'Inter';
     return base.copyWith(
       displaySmall: const TextStyle(
         fontFamily: display,
         fontSize: 36,
-        height: 1.12,
+        height: 1.1,
         fontWeight: FontWeight.w700,
-        letterSpacing: -1.1,
+        letterSpacing: -0.8,
         color: AppColors.ink,
       ),
       headlineMedium: const TextStyle(
         fontFamily: display,
         fontSize: 30,
-        height: 1.18,
+        height: 1.16,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.8,
+        letterSpacing: -0.6,
         color: AppColors.ink,
       ),
       headlineSmall: const TextStyle(
         fontFamily: display,
         fontSize: 25,
-        height: 1.24,
+        height: 1.22,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
+        letterSpacing: -0.4,
         color: AppColors.ink,
       ),
       titleLarge: const TextStyle(
@@ -267,36 +264,40 @@ class AppTheme {
       titleMedium: const TextStyle(
         fontFamily: sans,
         fontSize: 16,
-        height: 1.45,
-        fontWeight: FontWeight.w700,
+        height: 1.4,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
         color: AppColors.ink,
       ),
       titleSmall: const TextStyle(
         fontFamily: sans,
         fontSize: 14,
-        height: 1.4,
-        fontWeight: FontWeight.w700,
+        height: 1.35,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
         color: AppColors.ink,
       ),
       bodyLarge: const TextStyle(
         fontFamily: sans,
         fontSize: 16,
-        height: 1.62,
-        fontWeight: FontWeight.w500,
+        height: 1.55,
+        fontWeight: FontWeight.w400,
+        letterSpacing: -0.1,
         color: AppColors.ink,
       ),
       bodyMedium: const TextStyle(
         fontFamily: sans,
         fontSize: 15,
-        height: 1.6,
-        fontWeight: FontWeight.w500,
+        height: 1.55,
+        fontWeight: FontWeight.w400,
+        letterSpacing: -0.1,
         color: AppColors.ink,
       ),
       bodySmall: const TextStyle(
         fontFamily: sans,
         fontSize: 13,
-        height: 1.55,
-        fontWeight: FontWeight.w500,
+        height: 1.5,
+        fontWeight: FontWeight.w400,
         color: AppColors.muted,
       ),
       labelLarge: const TextStyle(

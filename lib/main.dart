@@ -40,7 +40,7 @@ Future<void> main() async {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Color(0xFF0E1730),
-                fontFamily: 'NunitoSans',
+                fontFamily: 'Inter',
                 fontSize: 14,
               ),
             ),

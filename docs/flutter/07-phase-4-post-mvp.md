@@ -16,7 +16,7 @@ Phase 4 adds the Flutter-native depth that follows the beta hardening phase:
 - memory graph,
 - monthly journal calendar with entry dots and selected-day entries,
 - local insight reminders through Android/iOS notifications,
-- Night Periwinkle matte visual system (Poppins + Nunito Sans),
+- Night Periwinkle matte visual system (Inter Tight + Inter),
 - release APK configuration and signing.
 
 ## 2. Encrypted Read Cache

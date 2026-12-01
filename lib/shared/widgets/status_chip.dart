@@ -34,7 +34,7 @@ class StatusChip extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'NunitoSans',
+              fontFamily: 'Inter',
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: color,

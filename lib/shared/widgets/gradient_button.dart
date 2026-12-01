@@ -57,7 +57,7 @@ class GradientButton extends StatelessWidget {
                         Text(
                           label,
                           style: TextStyle(
-                            fontFamily: 'NunitoSans',
+                            fontFamily: 'Inter',
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.1,

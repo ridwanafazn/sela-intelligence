@@ -71,23 +71,24 @@ blue-lavender wash behind onboarding and key screens. No gradient text.
 
 ## Typography
 
-- **Poppins** - display headlines, screen titles, journal titles, and the
-  wordmark. Geometric, round, and light-feeling at large sizes.
-- **Nunito Sans** - UI, labels, buttons, body copy, and long-form journal
-  content. Open, soft, and comfortable on a phone.
+- **Inter Tight** - display headlines, screen titles, journal titles, and the
+  wordmark. It mirrors the tighter display cut used by iOS while remaining
+  open-source (OFL).
+- **Inter** - UI, labels, buttons, body copy, and long-form journal content.
+  Neutral, high x-height, and close to SF Pro Text without Apple licensing.
 - **Material Symbols Rounded** - the icon family. One rounded stroke language
   across navigation, controls, and empty states.
 
 | Role | Size / line | Face |
 |---|---|---|
-| Display | 36 / 40 | Poppins 700, -1.0 tracking |
-| Headline | 30 / 35 | Poppins 700, -0.7 |
-| Screen title | 21 / 26 | Poppins 700, -0.3 |
-| Card title | 16 / 23 | Nunito Sans 700 |
-| Body | 15 / 24 | Nunito Sans 500 |
-| Journal body | 18 / 32 | Nunito Sans 500 |
-| Journal title | 28-31 / 38 | Poppins 700, -0.5 |
-| Label | 12 / 16 | Nunito Sans 700 |
+| Display | 36 / 40 | Inter Tight 700, -0.8 tracking |
+| Headline | 30 / 35 | Inter Tight 700, -0.6 |
+| Screen title | 21 / 26 | Inter Tight 700, -0.3 |
+| Card title | 16 / 22 | Inter 600, -0.2 |
+| Body | 15 / 23 | Inter 400, -0.1 |
+| Journal body | 18 / 30 | Inter 400 |
+| Journal title | 28-31 / 38 | Inter Tight 700, -0.5 |
+| Label | 12 / 16 | Inter 600 |
 
 Use two-tone headlines sparingly: one key word in `accent`, the rest in `ink`.
 No gradient text. Respect system font scaling and keep journal measure at
@@ -135,9 +136,9 @@ No gradient text. Respect system font scaling and keep journal measure at
 - **Journal tile:** solid indigo or violet date badge, title, two-line excerpt,
   draft chip, chevron.
 - **Editor:** custom top bar with back, save-status pill, and "Terbitkan";
-  borderless Poppins title and Nunito Sans body on a cool white surface; current
+  borderless Inter Tight title and Inter body on a cool white surface; current
   rule under the title.
-- **Journal detail:** date pill, Poppins title, current rule, Nunito Sans body,
+- **Journal detail:** date pill, Inter Tight title, current rule, Inter body,
   version.
 - **Companion:** header, conversation chips, time-labelled bubbles, rounded
   composer with an indigo circular send button.

@@ -76,7 +76,7 @@ class SoftNavigationBar extends StatelessWidget {
                           Text(
                             items[index].label,
                             style: TextStyle(
-                              fontFamily: 'NunitoSans',
+                              fontFamily: 'Inter',
                               fontSize: 10,
                               fontWeight: currentIndex == index
                                   ? FontWeight.w800

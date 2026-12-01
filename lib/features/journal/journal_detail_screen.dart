@@ -333,7 +333,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                             Text(
                               entry.displayTitle,
                               style: const TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'InterTight',
                                 fontSize: 31,
                                 height: 1.24,
                                 fontWeight: FontWeight.w700,
@@ -347,7 +347,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                             SelectableText(
                               entry.content,
                               style: const TextStyle(
-                                fontFamily: 'NunitoSans',
+                                fontFamily: 'Inter',
                                 fontSize: 18,
                                 height: 1.8,
                                 color: AppColors.ink,

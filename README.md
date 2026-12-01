@@ -51,7 +51,7 @@ Implemented in this repository:
   Pratama persona across five weeks, with weekly and monthly insights.
 - Night Periwinkle design system: off-white light, deep navy panels,
   periwinkle/lavender tints, floating indigo pill navigation, matte surfaces,
-  Material Symbols Rounded, and bundled Poppins + Nunito Sans fonts.
+  Material Symbols Rounded, and bundled Inter Tight + Inter fonts.
 - 36 unit and widget tests for auth, models, router boot, autosave, consent,
   phase-2 screens, offline sync, read cache, memory graph, and Companion
   citations.
@@ -106,7 +106,7 @@ See `docs/README.md` for the documentation map.
 - `flutter_secure_storage` for tokens.
 - `shared_preferences` reserved for non-sensitive preferences.
 - `intl` and Flutter localizations for Indonesian.
-- Poppins for display, screen titles, and journal titles; Nunito Sans for UI and
+- Inter Tight for display, screen titles, and journal titles; Inter for UI and
   long-form journal content.
 - Material Symbols Rounded for the icon family.
 

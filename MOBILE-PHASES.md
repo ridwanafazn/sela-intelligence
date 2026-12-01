@@ -55,7 +55,7 @@ Tujuan: membuktikan jalur mobile -> API -> database untuk auth dan journal.
 - [x] Flutter shell, theme, dan GoRouter
 - [x] Stateful bottom navigation
 - [x] Environment config (`APP_ENV`, `API_BASE_URL`)
-- [x] Design system Night Periwinkle + Poppins/Nunito Sans
+- [x] Design system Night Periwinkle + Inter Tight/Inter
 - [x] Loading, empty, error states
 
 ### Authentication
