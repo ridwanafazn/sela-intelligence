@@ -99,23 +99,33 @@ Network security config:
   `127.0.0.1`, the Android emulator host `10.0.2.2`, and loopback,
 - all other hosts require HTTPS.
 
-APK build (adb reverse variant, used for A35 validation):
+APK build (hosted VPS, current artifact):
 
 ```powershell
 flutter build apk --release `
   --dart-define=APP_ENV=production `
-  --dart-define=API_BASE_URL=http://127.0.0.1:18080/api/v1
-adb reverse tcp:18080 tcp:18080
+  --dart-define=API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1
 ```
 
-A LAN variant can use `http://192.168.0.106:18080/api/v1` when the phone is on
-the same Wi-Fi.
+Local fallback variants:
+
+```powershell
+# adb reverse
+flutter build apk --release `
+  --dart-define=APP_ENV=production `
+  --dart-define=API_BASE_URL=http://127.0.0.1:18080/api/v1
+adb reverse tcp:18080 tcp:18080
+
+# same Wi-Fi
+flutter build apk --release `
+  --dart-define=APP_ENV=production `
+  --dart-define=API_BASE_URL=http://192.168.0.106:18080/api/v1
+```
 
 Output: `build/app/outputs/flutter-apk/app-release.apk`.
 
-The APK is intended for sideloading against the local staging stack. The
-current artifact requires `adb reverse`; a LAN build requires port `18080` to be
-reachable from the phone.
+The current artifact is for sideloading against hosted VPS staging over HTTPS.
+Local fallback builds require `adb reverse` or LAN reachability on port `18080`.
 
 ## 7. Verification
 

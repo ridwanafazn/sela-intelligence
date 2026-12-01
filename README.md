@@ -6,11 +6,13 @@ The backend lives in a separate repository: `sela-server`.
 ## Status
 
 **Phase 4 - Post-MVP Depth, on-device scope code complete.** A signed release
-APK is built for sideloading against the local staging backend. Android
-on-device validation is **partial**: a Galaxy A35 passed install, auth,
-online/offline journal create, and Companion citations/feedback. Full sign-off,
-remote push, English localization, Play Console, and legal review remain
-external. The backend is complete through Phase 4B.
+APK is built for sideloading against the hosted VPS backend at
+`https://api.191.222.34.92.sslip.io/api/v1`. Android on-device validation is
+**partial**: a Galaxy A35 passed install, auth, online/offline journal create,
+and Companion citations/feedback against local staging; the hosted-URL APK is
+installed and awaiting login. Full sign-off, remote push, English localization,
+Play Console, and legal review remain external. The backend is complete through
+Phase 4B.
 
 Implemented in this repository:
 

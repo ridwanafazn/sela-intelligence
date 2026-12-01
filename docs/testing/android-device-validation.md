@@ -15,9 +15,10 @@ conflict handling, and Android lifecycle behavior.
 
 | Target | API base URL |
 |---|---|
-| Physical device on same Wi-Fi | `http://<host-lan-ip>:18080/api/v1` |
-| Physical device via adb reverse | `http://127.0.0.1:18080/api/v1` |
-| Android emulator | `http://10.0.2.2:18080/api/v1` |
+| Hosted VPS staging | `https://api.191.222.34.92.sslip.io/api/v1` |
+| Physical device on same Wi-Fi (fallback) | `http://<host-lan-ip>:18080/api/v1` |
+| Physical device via adb reverse (fallback) | `http://127.0.0.1:18080/api/v1` |
+| Android emulator (fallback) | `http://10.0.2.2:18080/api/v1` |
 | Browser harness | `http://127.0.0.1:8081/api/v1` via `tool/dev_proxy.py` |
 
 Prerequisites:
@@ -32,7 +33,7 @@ Prerequisites:
 ```powershell
 flutter devices
 adb install -r build/app/outputs/flutter-apk/app-release.apk
-adb reverse tcp:18080 tcp:18080   # when API_BASE_URL is 127.0.0.1
+# No adb reverse for the hosted HTTPS build.
 adb shell am start -n com.ridwanafazn.sela/.MainActivity
 adb logcat -c
 adb logcat | Select-String "flutter|AndroidRuntime|SQLite|SELA"
@@ -121,6 +122,9 @@ screenshots used for review; use synthetic test entries.
 Validated on 2026-12-01/02 with a physical Samsung Galaxy A35 (`SM-A356E`,
 Android 16), release APK built with
 `API_BASE_URL=http://127.0.0.1:18080/api/v1` and `adb reverse tcp:18080`.
+A hosted-URL APK was installed on 2026-12-02 with
+`API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1`; login against the
+hosted VPS is pending device unlock.
 
 Passed:
 

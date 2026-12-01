@@ -1,7 +1,8 @@
 # Manual Device Matrix
 
 Android validation is **partial**: a Galaxy A35 has passed the gates recorded in
-`docs/testing/android-device-validation.md`; the remaining rows are pending.
+`docs/testing/android-device-validation.md`; the remaining rows are pending. A
+hosted-VPS APK was installed on 2026-12-02 and is awaiting login.
 
 | Area | Target | Status |
 |---|---|---|

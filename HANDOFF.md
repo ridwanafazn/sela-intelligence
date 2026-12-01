@@ -1,6 +1,6 @@
 ﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-12-02 (A35 login; Inter Tight/Inter; final icon; backend staging running)
+Last updated: 2026-12-02 (hosted VPS staging; APK rebuilt; Brevo SMTP)
 
 ## Current state
 
@@ -11,9 +11,10 @@ Last updated: 2026-12-02 (A35 login; Inter Tight/Inter; final icon; backend stag
   synced from `C:\Users\Ridwan\Git-v2\sela-server`.
 - Flutter: 3.47.0
 - Phase: **Phase 4 - Post-MVP Depth**, on-device scope code complete
-- Signed release APK built for sideloading against local staging
-- Backend staging is running now: API/worker/scheduler healthy at
-  `http://127.0.0.1:18080/api/v1`; the A35 uses `adb reverse tcp:18080`.
+- Signed release APK built for sideloading against hosted VPS staging
+- Backend staging is live at
+  `https://api.191.222.34.92.sslip.io/api/v1` (VPSMurah, Jakarta); local
+  staging is stopped.
 - Browser build validated; full Android on-device validation, remote push
   provider, English localization, Play Console, and legal review remain external
 - Backend: `C:\Users\Ridwan\Git-v2\sela-server`
@@ -22,8 +23,8 @@ Last updated: 2026-12-02 (A35 login; Inter Tight/Inter; final icon; backend stag
   - Phase 4A journal analysis complete
   - Phase 4B privacy center and unified search complete
   - RAG P0–P3 engineering and P4.1 complete; P4.2 paused for launch freeze
-  - verified local staging: Docker + Neon + OpenRouter + Ollama
-  - GCP deferred
+  - hosted VPS staging: Docker + Neon + OpenRouter + Ollama + Brevo SMTP
+  - local staging stopped; GCP deferred
 - Backend documentation snapshots: `docs/backend/`
 - Contract sync: `.\tool\sync_backend_docs.ps1`
 
@@ -102,9 +103,11 @@ Last updated: 2026-12-02 (A35 login; Inter Tight/Inter; final icon; backend stag
   rendering.
 - Release APK with the final ivory/navy interval icon and Inter Tight/Inter
   fonts installed on the Galaxy A35; launcher icon and welcome screen verified.
-- Fresh verified account logged in on the Galaxy A35 on 2026-12-02; profile
-  shows `ridwanafazn`, the empty journal state renders, and a Companion reply
-  succeeds.
+- Fresh verified account logged in on the Galaxy A35 on 2026-12-02 against local
+  staging; profile shows `ridwanafazn`, the empty journal state renders, and a
+  Companion reply succeeds.
+- Release APK rebuilt against the hosted HTTPS VPS and installed on the A35;
+  login against the hosted URL is pending device unlock.
 - Local SQLCipher `file is not a database` failure was resolved with
   `adb shell pm clear com.ridwanafazn.sela`; app data was reset and re-login
   completed without code changes.
@@ -139,15 +142,15 @@ flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
 
-# Signed release APK for sideloading (local staging via adb reverse)
+# Signed release APK for sideloading (hosted VPS staging)
 flutter build apk --release `
   --dart-define=APP_ENV=production `
-  --dart-define=API_BASE_URL=http://127.0.0.1:18080/api/v1
-adb reverse tcp:18080 tcp:18080
+  --dart-define=API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1
 ```
 
-A LAN build is also possible: use `http://192.168.0.106:18080/api/v1`; both
-hosts are allowlisted in `android/app/src/main/res/xml/network_security_config.xml`.
+Local fallback only: use `http://127.0.0.1:18080/api/v1` with
+`adb reverse tcp:18080`, or the LAN host `192.168.0.106:18080`; both are
+allowlisted in `android/app/src/main/res/xml/network_security_config.xml`.
 
 APK: `build/app/outputs/flutter-apk/app-release.apk`.
 Keystore: `C:\Users\Ridwan\sela-release\sela-release.jks` (outside repo).
@@ -160,11 +163,15 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 ## Device validation
 
 - Galaxy A35 physical (`SM-A356E`, Android 16) partial validation passed on
-  2026-12-01/02: install/launch, session restore, online/offline journal create,
-  reconnect, Companion citations, helpful/source-correct feedback, and a fresh
-  verified-account login with profile, empty journal, and Companion reply.
-- Remaining: conflict UI, notifications/reboot, deletion cleanup, memory/
-  insight/privacy/search/analysis, text scale, performance, long offline queue.
+  2026-12-01/02 against local staging: install/launch, session restore,
+  online/offline journal create, reconnect, Companion citations,
+  helpful/source-correct feedback, and a fresh verified-account login with
+  profile, empty journal, and Companion reply.
+- The APK was rebuilt against hosted VPS staging and installed on 2026-12-02;
+  hosted login is pending device unlock.
+- Remaining: hosted login, conflict UI, notifications/reboot, deletion cleanup,
+  memory/insight/privacy/search/analysis, text scale, performance, long offline
+  queue.
 - Runbook and evidence checklist:
   `docs/testing/android-device-validation.md`.
 - Emulator `Medium_Phone_API_36.1` remains available for runtime smoke, not
@@ -183,8 +190,8 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
   file extraction test and deletion-cleanup check are still pending.
 - The release APK uses a local release keystore and is intended for sideloading,
   not Play Store distribution. Keep `key.properties` and the keystore safe.
-- The installed APK points to `http://127.0.0.1:18080/api/v1` and requires
-  `adb reverse tcp:18080`; a LAN build can use `192.168.0.106:18080` instead.
+- The installed APK points to
+  `https://api.191.222.34.92.sslip.io/api/v1`; no `adb reverse` is needed.
 - Remote push is not implemented; insight reminders are local notifications
   scheduled from the server-provided `next_run_at`.
 - Backend snapshots are read-only. Do not edit `docs/backend/*`; edit the
@@ -194,10 +201,11 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 
 ## Next steps
 
-1. Continue A35 validation for the remaining gates: journal offline
-   update/delete and conflict UI, memory graph, insight reminders/reboot,
-   account-deletion cleanup, privacy/search/analysis, text scale, performance,
-   and the long offline queue. Emulator smoke is not final sign-off.
+1. Unlock the A35 and log in against the hosted VPS, then continue validation for
+   the remaining gates: journal offline update/delete and conflict UI, memory
+   graph, insight reminders/reboot, account-deletion cleanup,
+   privacy/search/analysis, text scale, performance, and the long offline queue.
+   Emulator smoke is not final sign-off.
 2. Keep `origin` (`ridwanafazn/sela-intelligence`) and push `main` after each
    docs sync; verify the backend snapshot commit matches the pushed backend.
 3. Configure remote push (backend device tokens + FCM/APNs) if notifications
@@ -213,7 +221,15 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 # Backend contract sync
 .\tool\sync_backend_docs.ps1
 
-# Backend local staging
+# Hosted VPS health
+curl.exe -fsS https://api.191.222.34.92.sslip.io/api/v1/health/ready
+
+# Hosted VPS access
+ssh -i "$env:USERPROFILE\.ssh\sela_vps_ed25519" root@191.222.34.92
+cd /opt/sela-server/deploy/vps
+docker compose -f compose.vps.yml ps
+
+# Backend local staging (fallback)
 cd C:\Users\Ridwan\Git-v2\sela-server
 .\scripts\staging-local.ps1 up
 

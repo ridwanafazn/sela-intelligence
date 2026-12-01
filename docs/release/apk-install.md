@@ -2,7 +2,7 @@
 
 Build: `1.3.3+7` (`versionCode` 7)
 File: `build/app/outputs/flutter-apk/app-release.apk`
-SHA-256: `AE894D41E023F822D3F7E10C283E109D170AA8CD1A0733D3B15040D6C6E1BBE`
+SHA-256: `82B584EA59AA1A4C36207B2650ED23FC82988B72C830F2D8A64368478967873A`
 Size: 76,626,871 bytes (about 73.1 MiB)
 
 The older `build/dist/SELA-1.3.3-release.apk` predates the final icon and font
@@ -22,48 +22,22 @@ The APK is signed with the local SELA release key:
 
 ## Before installing
 
-The current artifact points to the local staging API at:
+The current artifact points to hosted VPS staging:
 
 ```text
-http://127.0.0.1:18080/api/v1
+https://api.191.222.34.92.sslip.io/api/v1
 ```
 
-It requires `adb reverse tcp:18080 tcp:18080` while the phone is connected over
-USB. For a phone-only install over Wi-Fi, rebuild with the host LAN IP:
+It uses a valid Let's Encrypt certificate and does not need `adb reverse`.
+Check health from any browser or terminal:
 
 ```powershell
-flutter build apk --release `
-  --dart-define=APP_ENV=production `
-  --dart-define=API_BASE_URL=http://192.168.0.106:18080/api/v1
+curl.exe -fsS https://api.191.222.34.92.sslip.io/api/v1/health/ready
 ```
 
-1. Start the backend on the PC:
-
-   ```powershell
-   cd C:\Users\Ridwan\Git-v2\sela-server
-   .\scripts\staging-local.ps1 up
-   ```
-
-2. For the current artifact, connect USB and run `adb reverse tcp:18080
-   tcp:18080`. For a LAN build, put the phone and PC on the same Wi-Fi and allow
-   inbound TCP `18080` on Windows if the phone cannot connect:
-
-   ```powershell
-   New-NetFirewallRule -DisplayName "SELA staging API" `
-     -Direction Inbound -Protocol TCP -LocalPort 18080 -Action Allow
-   ```
-
-3. Check health before opening the app. On the PC:
-
-   ```powershell
-   curl http://127.0.0.1:18080/health/live
-   ```
-
-   For a LAN build, open `http://192.168.0.106:18080/health/live` in the phone
-   browser instead.
-
-If the PC's LAN IP changes, rebuild the APK with the new `API_BASE_URL`, and
-update the cleartext allowlist in
+Local staging remains a fallback only. To build against it, use
+`http://127.0.0.1:18080/api/v1` with `adb reverse tcp:18080`, or the LAN host
+`192.168.0.106:18080`; both are allowlisted in
 `android/app/src/main/res/xml/network_security_config.xml`.
 
 ## Download from the phone browser
@@ -76,16 +50,15 @@ python -m http.server 8097 --bind 0.0.0.0 --directory build\app\outputs\flutter-
 ```
 
 Open `http://192.168.0.106:8097/` on the phone and tap `app-release.apk`.
-Downloading over LAN is fine; the installed app still needs `adb reverse`
-(current artifact) or a LAN-built APK to reach the API.
+Downloading over the local network only transfers the APK; the app connects to
+the hosted HTTPS backend.
 
 ## Install on the Galaxy A35
 
 ### Option A - transfer the file
 
 1. Copy `app-release.apk` to the phone with USB, Google Drive, or another
-   file-transfer method. The current artifact still needs `adb reverse`; use a
-   LAN-built APK for a phone-only setup.
+   file-transfer method.
 2. Open the APK from Files.
 3. Allow "Install unknown apps" for the Files app when prompted.
 4. Tap Install, then Open.
@@ -96,12 +69,11 @@ Enable Developer options and USB debugging, connect USB, then:
 
 ```powershell
 adb install -r build\app\outputs\flutter-apk\app-release.apk
-adb reverse tcp:18080 tcp:18080   # current 127.0.0.1 artifact
 ```
 
 ## First-run checks
 
-- Register or log in against the local staging backend.
+- Register or log in against the hosted VPS backend.
 - Create a journal, then enable airplane mode and edit it.
 - Re-enable connectivity and confirm the pending badge disappears.
 - Open Memory, then tap the graph icon.
