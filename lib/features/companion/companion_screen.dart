@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/soft_orb.dart';
+import 'companion_markdown.dart';
 import 'companion_models.dart';
 import 'companion_repository.dart';
 
@@ -466,10 +467,15 @@ class _Bubble extends StatelessWidget {
         ),
         boxShadow: isUser ? null : AppColors.cardShadow,
       ),
-      child: SelectableText(
-        message.content,
-        style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
-      ),
+      child: isUser
+          ? SelectableText(
+              message.content,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
+            )
+          : CompanionMarkdownText(
+              text: message.content,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
+            ),
     );
 
     return Padding(

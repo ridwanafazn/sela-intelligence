@@ -24,11 +24,15 @@ Brand lives in type, palette, shape, and three signature moves:
 
 ## App icon
 
-A deep-navy rounded square, no text. The mark is an open journal seen from
-above: a periwinkle left page, a lavender right page, a navy spine, and one mint
-dot above it. Flat, matte, no gloss or bevel. The same geometry is used for the
-Android adaptive icon (`drawable/ic_launcher_foreground.xml`) and the legacy
-mipmap PNGs. Source master: `assets/branding/sela_app_icon.png`.
+A deep-navy matte field, no text. The mark is an interval (`sela`) between two
+tilted matte cards: periwinkle on the left, lavender on the right, with a single
+mint dot above the gap. The cards are asymmetric and separated; depth comes only
+from a soft dark shadow. No gradient, gloss, bevel, or letterform.
+
+The same geometry is used for the Android adaptive foreground
+(`drawable-nodpi/ic_launcher_foreground.png`) and the legacy mipmap PNGs.
+Source master: `assets/branding/sela_app_icon.png`. Reproduce with
+`tool/generate_app_icon.py`.
 
 ## Color tokens
 

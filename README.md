@@ -44,14 +44,14 @@ Implemented in this repository:
 - Accessibility semantics on primary controls and journal tiles.
 - Legal/privacy and deletion disclosure screens.
 - Welcome and privacy/AI onboarding.
-- Matte app icon: navy rounded square, open-journal mark in periwinkle and
-  lavender with a mint dot; adaptive Android icon and legacy mipmaps.
+- Matte app icon: navy field, two tilted periwinkle/lavender cards separated by
+  an interval, and a mint dot; adaptive Android icon and legacy mipmaps.
 - Portfolio screenshot set in `assets/portfolio/` using the synthetic Raka
   Pratama persona across five weeks, with weekly and monthly insights.
 - Night Periwinkle design system: off-white light, deep navy panels,
   periwinkle/lavender tints, floating indigo pill navigation, matte surfaces,
   Material Symbols Rounded, and bundled Poppins + Nunito Sans fonts.
-- 34 unit and widget tests for auth, models, router boot, autosave, consent,
+- 36 unit and widget tests for auth, models, router boot, autosave, consent,
   phase-2 screens, offline sync, read cache, memory graph, and Companion
   citations.
 
