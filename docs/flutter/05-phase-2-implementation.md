@@ -1,7 +1,9 @@
 # Phase 2 Mobile Implementation
 
 Date: 2026-11-21
-Status: code complete and browser-validated; Android/device validation deferred.
+Status: code complete and browser-validated; Android/device validation deferred
+at that time. Historical note (2026-12-02): partial Galaxy A35 validation later
+passed; see `docs/testing/android-device-validation.md`.
 
 ## 1. Scope
 

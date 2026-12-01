@@ -7,8 +7,10 @@ The backend lives in a separate repository: `sela-server`.
 
 **Phase 4 - Post-MVP Depth, on-device scope code complete.** A signed release
 APK is built for sideloading against the local staging backend. Android
-on-device validation, remote push, English localization, Play Console, and
-legal review remain external. The backend is complete through Phase 4B.
+on-device validation is **partial**: a Galaxy A35 passed install, auth,
+online/offline journal create, and Companion citations/feedback. Full sign-off,
+remote push, English localization, Play Console, and legal review remain
+external. The backend is complete through Phase 4B.
 
 Implemented in this repository:
 
@@ -58,8 +60,9 @@ Implemented in this repository:
 
 Not included yet:
 
-- Android on-device validation. The signed APK is ready to sideload on a
-  Galaxy A35; see `docs/release/apk-install.md`.
+- Full Android device sign-off. Partial Galaxy A35 validation has passed; see
+  `docs/testing/android-device-validation.md` for the remaining gates. The
+  release APK is at `docs/release/apk-install.md`.
 - Remote push delivery (FCM/APNs) and backend device-token storage.
 - English localization; the beta UI is Indonesian-first.
 - Play Store internal/closed testing, store assets, and final legal review.

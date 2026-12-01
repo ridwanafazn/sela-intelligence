@@ -66,7 +66,8 @@ Each asset is provided at:
 - `sela-rag-architecture.png` - plain-language RAG explainer (3200x2000):
   write -> retrieve -> AI reads evidence -> grounded reflection.
 - `html/banner.html` and `html/rag.html` - editable HTML sources for both
-  graphics. They use the bundled Poppins and Nunito Sans fonts.
+  graphics. They use the bundled Poppins and Nunito Sans fonts from the earlier
+  visual direction; the app itself now uses Inter Tight and Inter.
 
 ## Suggested website usage
 

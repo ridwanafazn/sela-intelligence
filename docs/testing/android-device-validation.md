@@ -1,8 +1,8 @@
 # Android Device Validation
 
-Date: 2026-12-01
-Status: Pending physical device. Emulator smoke available.
-Target device: Samsung Galaxy A35 (Android).
+Date: 2026-12-01 (partial validation; updated 2026-12-02)
+Status: Partial physical-device validation passed; remaining gates open.
+Target device: Samsung Galaxy A35 (`SM-A356E`, Android 16).
 APK: `build/app/outputs/flutter-apk/app-release.apk`.
 
 ## 1. Purpose
@@ -16,6 +16,7 @@ conflict handling, and Android lifecycle behavior.
 | Target | API base URL |
 |---|---|
 | Physical device on same Wi-Fi | `http://<host-lan-ip>:18080/api/v1` |
+| Physical device via adb reverse | `http://127.0.0.1:18080/api/v1` |
 | Android emulator | `http://10.0.2.2:18080/api/v1` |
 | Browser harness | `http://127.0.0.1:8081/api/v1` via `tool/dev_proxy.py` |
 
@@ -31,6 +32,7 @@ Prerequisites:
 ```powershell
 flutter devices
 adb install -r build/app/outputs/flutter-apk/app-release.apk
+adb reverse tcp:18080 tcp:18080   # when API_BASE_URL is 127.0.0.1
 adb shell am start -n com.ridwanafazn.sela/.MainActivity
 adb logcat -c
 adb logcat | Select-String "flutter|AndroidRuntime|SQLite|SELA"
@@ -116,18 +118,21 @@ screenshots used for review; use synthetic test entries.
 
 ## 6. Current status
 
-Validated on 2026-12-01 with a physical Samsung Galaxy A35 (`SM-A356E`,
+Validated on 2026-12-01/02 with a physical Samsung Galaxy A35 (`SM-A356E`,
 Android 16), release APK built with
 `API_BASE_URL=http://127.0.0.1:18080/api/v1` and `adb reverse tcp:18080`.
 
 Passed:
 
 - install, launch, and session restore;
+- fresh verified-account login (2026-12-02): profile shows `ridwanafazn`, the
+  empty journal state renders, and a Companion reply succeeds;
 - journal list and online journal create;
 - offline journal create, offline notice, reconnect, and entry persistence;
 - Companion citations: three journal sources with title/date/snippet;
 - helpful and source-correct feedback recorded in `message_feedback`
   (`helpful=true`, `source_correct=true`, 3 sources);
+- final ivory/navy interval icon and Inter Tight/Inter fonts visible on device;
 - no FATAL logcat entry; app remained running.
 
 Still pending for full sign-off:

@@ -111,6 +111,8 @@ External gates:
 - 27 tests pass, including offline create/update/cache/conflict sync tests.
 - `flutter build web --release` succeeds with the offline native package
   present but inactive on web.
-- Android build/device validation intentionally deferred.
+- Android build/device validation was intentionally deferred at that time.
+  Historical note (2026-12-02): partial Galaxy A35 validation later passed; see
+  `docs/testing/android-device-validation.md`.
 - Background API, proxy, static server, and test database were stopped after
   validation.

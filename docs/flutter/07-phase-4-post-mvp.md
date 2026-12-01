@@ -95,23 +95,27 @@ are not committed.
 
 Network security config:
 
-- cleartext HTTP is limited to the local staging host `192.168.0.106`, the
-  Android emulator host `10.0.2.2`, and loopback,
+- cleartext HTTP is limited to the local staging hosts `192.168.0.106` and
+  `127.0.0.1`, the Android emulator host `10.0.2.2`, and loopback,
 - all other hosts require HTTPS.
 
-APK build:
+APK build (adb reverse variant, used for A35 validation):
 
 ```powershell
 flutter build apk --release `
   --dart-define=APP_ENV=production `
-  --dart-define=API_BASE_URL=http://192.168.0.106:18080/api/v1
+  --dart-define=API_BASE_URL=http://127.0.0.1:18080/api/v1
+adb reverse tcp:18080 tcp:18080
 ```
+
+A LAN variant can use `http://192.168.0.106:18080/api/v1` when the phone is on
+the same Wi-Fi.
 
 Output: `build/app/outputs/flutter-apk/app-release.apk`.
 
-The APK is intended for sideloading against the local staging stack. It works
-only while the backend runs on the same LAN and port `18080` is reachable from
-the phone.
+The APK is intended for sideloading against the local staging stack. The
+current artifact requires `adb reverse`; a LAN build requires port `18080` to be
+reachable from the phone.
 
 ## 7. Verification
 
