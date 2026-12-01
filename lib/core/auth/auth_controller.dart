@@ -97,6 +97,13 @@ class AuthController extends Notifier<AuthState> {
     await refreshMe();
   }
 
+  Future<void> confirmEmailToken(String token) async {
+    await ref.read(authRepositoryProvider).confirmEmailVerification(token);
+    if (state.status == AuthStatus.authenticated) {
+      await refreshMe();
+    }
+  }
+
   Future<void> resendVerification() {
     return ref.read(authRepositoryProvider).requestEmailVerification();
   }

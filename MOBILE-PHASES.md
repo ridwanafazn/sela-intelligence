@@ -69,6 +69,7 @@ Tujuan: membuktikan jalur mobile -> API -> database untuk auth dan journal.
 - [x] Re-authenticated account deletion
 - [x] Auth state transitions tested
 - [x] Email verification screen
+- [x] Unverified-session gate and verification redirect
 - [x] Password reset request/confirm
 - [x] Session inventory dan revoke-all
 

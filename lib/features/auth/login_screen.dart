@@ -203,6 +203,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               : () => context.go('/register'),
                           child: const Text('Belum punya akun? Daftar'),
                         ),
+                        TextButton(
+                          onPressed: _loading
+                              ? null
+                              : () => context.go('/verify-email'),
+                          child: const Text('Punya token verifikasi email?'),
+                        ),
                       ],
                     ),
                   ),

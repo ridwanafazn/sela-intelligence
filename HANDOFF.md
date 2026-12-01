@@ -29,6 +29,8 @@ Last updated: 2026-12-01 (Companion citations/feedback; backend launch freeze)
 - GoRouter with auth redirects and a stateful bottom navigation shell.
 - Welcome/privacy onboarding.
 - Register, login, refresh, logout, session restore, account deletion.
+- Email verification gate: unverified sessions are routed to a token-entry
+  screen and cannot reach journal/AI routes until confirmed.
 - Secure token storage and single-flight refresh handling.
 - Journal list, monthly calendar, search, status/date filters, pagination, detail, create, edit,
   delete, server-side draft autosave (2 s), save status, unsaved-changes guard,

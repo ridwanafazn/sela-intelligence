@@ -8,6 +8,7 @@ import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/auth/sessions_screen.dart';
+import '../features/auth/verify_email_screen.dart';
 import '../features/companion/companion_screen.dart';
 import '../features/insights/insight_detail_screen.dart';
 import '../features/insights/insight_schedule_screen.dart';
@@ -56,6 +57,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/login',
         '/register',
         '/forgot-password',
+        '/verify-email',
       };
 
       if (auth.status == AuthStatus.loading) {
@@ -67,6 +69,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           return null;
         }
         return '/welcome';
+      }
+
+      final emailVerified = auth.me?.user.emailVerified ?? false;
+      if (!emailVerified) {
+        return location == '/verify-email' ? null : '/verify-email';
       }
 
       if (location == '/splash' || authLocations.contains(location)) {
@@ -81,6 +88,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/privacy', builder: (_, _) => const PrivacyScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: '/verify-email',
+        builder: (_, _) => const VerifyEmailScreen(),
+      ),
       GoRoute(
         path: '/forgot-password',
         builder: (_, _) => const ForgotPasswordScreen(),
