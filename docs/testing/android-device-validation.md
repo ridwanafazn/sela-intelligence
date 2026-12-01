@@ -123,8 +123,9 @@ Validated on 2026-12-01/02 with a physical Samsung Galaxy A35 (`SM-A356E`,
 Android 16), release APK built with
 `API_BASE_URL=http://127.0.0.1:18080/api/v1` and `adb reverse tcp:18080`.
 A hosted-URL APK was installed on 2026-12-02 with
-`API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1`; login against the
-hosted VPS is pending device unlock.
+`API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1`; session restore
+succeeded and `/journal-changes` returned `200` from the VPS. The tightened
+icon is visible in the app drawer. Explicit fresh login remains pending.
 
 Passed:
 

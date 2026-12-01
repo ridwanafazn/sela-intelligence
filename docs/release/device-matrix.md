@@ -2,7 +2,9 @@
 
 Android validation is **partial**: a Galaxy A35 has passed the gates recorded in
 `docs/testing/android-device-validation.md`; the remaining rows are pending. A
-hosted-VPS APK was installed on 2026-12-02 and is awaiting login.
+hosted-VPS APK was installed on 2026-12-02; session restore succeeded,
+`/journal-changes` returned `200`, and the tightened icon is visible in the app
+drawer. Explicit fresh login is still pending.
 
 | Area | Target | Status |
 |---|---|---|

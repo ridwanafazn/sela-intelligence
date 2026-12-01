@@ -107,7 +107,8 @@ Last updated: 2026-12-02 (hosted VPS staging; APK rebuilt; Brevo SMTP)
   staging; profile shows `ridwanafazn`, the empty journal state renders, and a
   Companion reply succeeds.
 - Release APK rebuilt against the hosted HTTPS VPS and installed on the A35;
-  login against the hosted URL is pending device unlock.
+  session restore succeeded, `/journal-changes` returned `200` from the VPS, and
+  the tightened icon is visible in the app drawer.
 - Local SQLCipher `file is not a database` failure was resolved with
   `adb shell pm clear com.ridwanafazn.sela`; app data was reset and re-login
   completed without code changes.
@@ -168,10 +169,11 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
   helpful/source-correct feedback, and a fresh verified-account login with
   profile, empty journal, and Companion reply.
 - The APK was rebuilt against hosted VPS staging and installed on 2026-12-02;
-  hosted login is pending device unlock.
-- Remaining: hosted login, conflict UI, notifications/reboot, deletion cleanup,
-  memory/insight/privacy/search/analysis, text scale, performance, long offline
-  queue.
+  session restore succeeded and `/journal-changes` returned `200` from the VPS.
+  The tightened icon is visible in the app drawer.
+- Remaining: explicit fresh login, conflict UI, notifications/reboot, deletion
+  cleanup, memory/insight/privacy/search/analysis, text scale, performance, long
+  offline queue.
 - Runbook and evidence checklist:
   `docs/testing/android-device-validation.md`.
 - Emulator `Medium_Phone_API_36.1` remains available for runtime smoke, not
