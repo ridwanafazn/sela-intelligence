@@ -115,4 +115,30 @@ void main() {
     expect(exception.retryAfter, const Duration(seconds: 3));
     expect(exception.details.single.field, 'If-Match');
   });
+
+  test('ApiException maps login and re-auth errors before generic 401', () {
+    const invalidCredentials = ApiException(
+      code: 'INVALID_CREDENTIALS',
+      message: 'Email or password is incorrect.',
+      statusCode: 401,
+    );
+    expect(invalidCredentials.userMessage, 'Email atau password salah.');
+
+    const invalidPassword = ApiException(
+      code: 'INVALID_PASSWORD',
+      message: 'The password is incorrect.',
+      statusCode: 403,
+    );
+    expect(invalidPassword.userMessage, 'Password salah.');
+
+    const expiredSession = ApiException(
+      code: 'UNAUTHENTICATED',
+      message: 'Authentication is required.',
+      statusCode: 401,
+    );
+    expect(
+      expiredSession.userMessage,
+      'Sesi Anda berakhir. Silakan masuk lagi.',
+    );
+  });
 }

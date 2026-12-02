@@ -45,6 +45,12 @@ class ApiException implements Exception {
   bool get isRateLimited => statusCode == 429;
 
   String get userMessage {
+    if (code == 'INVALID_CREDENTIALS') {
+      return 'Email atau password salah.';
+    }
+    if (code == 'INVALID_PASSWORD') {
+      return 'Password salah.';
+    }
     if (isUnauthenticated) {
       return 'Sesi Anda berakhir. Silakan masuk lagi.';
     }
