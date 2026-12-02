@@ -220,11 +220,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             await context.push('/insights/${job.insightId}');
           } else {
             setState(() {
-              _statusMessage =
-                  job.message ??
-                  (job.outcome == 'budget_exhausted'
-                      ? 'Budget AI sedang habis.'
-                      : 'Belum ada cukup konteks untuk insight.');
+              _statusMessage = switch (job.outcome) {
+                'budget_exhausted' => 'Kuota AI untuk periode ini sudah habis. Coba lagi setelah kuota direset.',
+                'insufficient_evidence' => 'Belum ada cukup konteks untuk insight pada periode ini. Pastikan akses konteks pribadi aktif, tambahkan beberapa jurnal, atau pilih periode Semua.',
+                _ => 'Belum ada cukup konteks untuk insight.',
+              };
             });
           }
           return;

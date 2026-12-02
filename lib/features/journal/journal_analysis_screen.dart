@@ -123,11 +123,12 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
             await _load();
           } else {
             setState(() {
-              _statusMessage =
-                  job.message ??
-                  (job.outcome == 'budget_exhausted'
-                      ? 'Budget AI sedang habis.'
-                      : 'Belum ada cukup konteks untuk analisis.');
+              _statusMessage = switch (job.outcome) {
+                'budget_exhausted' => 'Kuota AI untuk periode ini sudah habis. Coba lagi setelah kuota direset.',
+                'journal_changed' => 'Jurnal sudah berubah atau dihapus. Minta analisis baru dari jurnal yang tersimpan.',
+                'insufficient_evidence' => 'Jurnal ini belum punya cukup isi untuk dianalisis. Tambahkan lebih banyak detail, lalu coba lagi.',
+                _ => 'Belum ada cukup konteks untuk analisis.',
+              };
             });
           }
           return;

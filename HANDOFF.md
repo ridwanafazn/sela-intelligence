@@ -1,6 +1,6 @@
 ﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
+Last updated: 2026-12-02 (browser validation; insight copy fix; 1.4.1)
 
 ## Current state
 
@@ -43,12 +43,19 @@ Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
   delete, server-side draft autosave (2 s), save status, unsaved-changes guard,
   `If-Match`, and `Idempotency-Key`.
 - Companion conversation actions: rename and delete the selected conversation
-  from the header menu, with confirmation and list refresh.
-- Companion rename/delete were exercised on the A35 against the hosted API:
-  rename persisted after reload and delete removed the conversation. The
-  immediate chip-label refresh after rename was fixed after that pass; the latest
-  APK with that fix is built but still needs to be installed when the device
-  reconnects.
+  from the header menu, with confirmation and list refresh. Browser validation
+  against the hosted API confirmed the chip label updates immediately after a
+  rename and delete selects the next conversation; the deleted row is
+  soft-deleted server-side.
+- Insight and journal-analysis job outcomes now map to Indonesian copy in the
+  app instead of showing the backend's English `job.message`. An empty insight
+  request now explains that there is not enough context for the period, asks the
+  user to check personal-context access or add journals, and suggests the
+  `Semua` period.
+- Browser validation on 2026-12-02 used a Flutter web build at 1500x1050 with a
+  local same-origin proxy to the hosted API. It covered login, the empty-insight
+  message, Companion rename with immediate chip refresh, and Companion delete
+  with the next conversation selected.
 - Profile overview, environment label, logout, and re-authenticated deletion.
 - Night Periwinkle design system with bundled Inter Tight + Inter and
   Material Symbols Rounded icons.
@@ -123,7 +130,7 @@ Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
     and logout cancellation,
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
-  - version `1.4.0+8`.
+  - version `1.4.1+9`.
 - 36 unit and widget tests pass, including Companion source parsing,
   markdown span rendering, read-cache offline fallback, and memory graph
   rendering.
@@ -171,7 +178,7 @@ Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
 ```powershell
 dart format .
 flutter analyze     # clean
-flutter test        # 36 tests pass
+flutter test        # 38 tests pass
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
