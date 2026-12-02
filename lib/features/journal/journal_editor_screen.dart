@@ -524,14 +524,14 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                 onChanged: _onChanged,
                                 style: const TextStyle(
                                   fontFamily: 'InterTight',
-                                  fontSize: 28,
+                                  fontSize: 24,
                                   height: 1.25,
                                   fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.5,
+                                  letterSpacing: -0.4,
                                   color: AppColors.ink,
                                 ),
                                 decoration: const InputDecoration(
-                                  hintText: 'Judul (opsional)',
+                                  hintText: 'Judul opsional',
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none,

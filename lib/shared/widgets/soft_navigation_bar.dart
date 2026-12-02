@@ -31,11 +31,11 @@ class SoftNavigationBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        padding: const EdgeInsets.all(7),
+        margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(26),
           border: Border.all(color: AppColors.outlineSoft),
           boxShadow: AppColors.cardShadow,
         ),
@@ -53,12 +53,12 @@ class SoftNavigationBar extends StatelessWidget {
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeOut,
-                      height: 56,
+                      height: 50,
                       decoration: BoxDecoration(
                         color: currentIndex == index
                             ? AppColors.primary
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(23),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -67,7 +67,7 @@ class SoftNavigationBar extends StatelessWidget {
                             currentIndex == index
                                 ? items[index].selectedIcon
                                 : items[index].icon,
-                            size: 20,
+                            size: 19,
                             color: currentIndex == index
                                 ? Colors.white
                                 : AppColors.muted,
@@ -77,7 +77,7 @@ class SoftNavigationBar extends StatelessWidget {
                             items[index].label,
                             style: TextStyle(
                               fontFamily: 'Inter',
-                              fontSize: 10,
+                              fontSize: 9.5,
                               fontWeight: currentIndex == index
                                   ? FontWeight.w800
                                   : FontWeight.w600,

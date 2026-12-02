@@ -58,7 +58,7 @@ class ApiException implements Exception {
       return 'Server sedang bermasalah. Coba lagi.';
     }
     if (code == 'CONNECTION_ERROR' || code == 'TIMEOUT') {
-      return 'Tidak bisa terhubung ke server. Periksa koneksi dan backend lokal.';
+      return 'Tidak bisa terhubung ke server. Periksa koneksi internet.';
     }
     return message.isEmpty ? 'Terjadi kesalahan.' : message;
   }

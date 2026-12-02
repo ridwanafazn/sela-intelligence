@@ -135,7 +135,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           controller: _nameController,
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
-                            labelText: 'Nama tampilan (opsional)',
+                            labelText: 'Nama tampilan opsional',
                             prefixIcon: Icon(AppIcons.personSelected),
                           ),
                           validator: (value) {

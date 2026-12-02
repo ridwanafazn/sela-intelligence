@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
-import '../../core/config/app_config.dart';
 import '../../core/export/export_download.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
@@ -172,7 +171,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Masukkan token dari email verifikasi. Di staging lokal, token tersedia di outbox email backend.',
+                    'Masukkan token dari email verifikasi yang kami kirim ke emailmu.',
                   ),
                   const SizedBox(height: 14),
                   TextField(
@@ -249,18 +248,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 14),
                     SoftCard(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(16),
                       gradient: AppColors.primaryGradient,
                       child: Row(
                         children: [
                           Container(
-                            width: 64,
-                            height: 64,
+                            width: 52,
+                            height: 52,
                             decoration: BoxDecoration(
                               color: AppColors.skyTint,
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                             alignment: Alignment.center,
                             child: Text(
@@ -270,7 +269,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,7 +285,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     color: Colors.white,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 3),
                                 Text(
                                   me.user.email,
                                   maxLines: 1,
@@ -295,7 +294,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     color: Colors.white.withValues(alpha: 0.88),
                                   ),
                                 ),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: 7),
                                 StatusChip(
                                   label: me.user.emailVerified
                                       ? 'Email terverifikasi'
@@ -341,7 +340,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 14),
                     _Section(
                       title: 'Preferensi',
                       children: [
@@ -365,7 +364,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     _Section(
                       title: 'Ruang refleksimu',
                       children: [
@@ -384,20 +383,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         _InfoRow(
                           icon: AppIcons.shield,
                           label: 'Privasi',
-                          value: 'Konteks & izin',
+                          value: 'Konteks dan izin',
                           onTap: () => _push('/privacy-center'),
                         ),
                         _InfoRow(
                           icon: AppIcons.devices,
-                          label: 'Sesi & perangkat',
+                          label: 'Sesi dan perangkat',
                           value: 'Kelola akses',
                           onTap: () => _push('/sessions'),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     _Section(
-                      title: 'Data & paket',
+                      title: 'Data dan paket',
                       children: [
                         _InfoRow(
                           icon: AppIcons.medal,
@@ -412,57 +411,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         _InfoRow(
                           icon: AppIcons.policy,
-                          label: 'Privasi & penghapusan',
+                          label: 'Privasi dan penghapusan',
                           value: 'Kebijakan beta',
                           onTap: () => _push('/legal'),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    _Section(
-                      title: 'Pengembangan',
-                      children: [
-                        _InfoRow(
-                          icon: AppIcons.database,
-                          label: 'API',
-                          value: AppConfig.isDevelopment
-                              ? 'localhost'
-                              : 'Cloud Run',
-                        ),
-                        _InfoRow(
-                          icon: AppIcons.tune,
-                          label: 'Environment',
-                          value: _environmentLabel(),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                          child: Text(
-                            AppConfig.apiBaseUrl,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
-                          child: Text(
-                            'Fase 2 - core MVP mobile. Gunakan data sintetis di lingkungan ini.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 12),
                     SoftCard(
                       onTap: () =>
                           ref.read(authControllerProvider.notifier).logout(),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 16,
+                        horizontal: 14,
+                        vertical: 13,
                       ),
                       child: Row(
                         children: [
@@ -521,14 +482,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return 'Premium';
     }
     return 'Gratis';
-  }
-
-  String _environmentLabel() {
-    return switch (AppConfig.environment) {
-      AppEnvironment.development => 'Lokal',
-      AppEnvironment.staging => 'Staging',
-      AppEnvironment.production => 'Produksi',
-    };
   }
 
   String _languageLabel(String value) {
@@ -663,14 +616,14 @@ class _Section extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
             title,
             style: theme.textTheme.labelLarge?.copyWith(color: AppColors.muted),
           ),
         ),
         SoftCard(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Column(children: children),
         ),
       ],
@@ -695,19 +648,19 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
               color: AppColors.surfaceVariant,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, size: 16, color: AppColors.primary),
+            child: Icon(icon, size: 15, color: AppColors.primary),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
           const SizedBox(width: 12),
           Flexible(

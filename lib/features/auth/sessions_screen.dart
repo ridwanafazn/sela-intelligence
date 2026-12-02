@@ -137,7 +137,10 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                       onPressed: () => context.pop(),
                     ),
                     const SizedBox(width: 12),
-                    Text('Sesi & perangkat', style: theme.textTheme.titleLarge),
+                    Text(
+                      'Sesi dan perangkat',
+                      style: theme.textTheme.titleLarge,
+                    ),
                   ],
                 ),
               ),

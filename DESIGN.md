@@ -81,22 +81,23 @@ blue-lavender wash behind onboarding and key screens. No gradient text.
 
 | Role | Size / line | Face |
 |---|---|---|
-| Display | 36 / 40 | Inter Tight 700, -0.8 tracking |
-| Headline | 30 / 35 | Inter Tight 700, -0.6 |
-| Screen title | 21 / 26 | Inter Tight 700, -0.3 |
-| Card title | 16 / 22 | Inter 600, -0.2 |
-| Body | 15 / 23 | Inter 400, -0.1 |
-| Journal body | 18 / 30 | Inter 400 |
-| Journal title | 28-31 / 38 | Inter Tight 700, -0.5 |
-| Label | 12 / 16 | Inter 600 |
+| Display | 31 / 34 | Inter Tight 700, -0.7 tracking |
+| Headline | 26 / 30 | Inter Tight 700, -0.5 |
+| Screen title | 18.5 / 22 | Inter Tight 700, -0.25 |
+| Card title | 14.5 / 19 | Inter 600, -0.15 |
+| Body | 13.5 / 20 | Inter 400, -0.1 |
+| Journal body | 16.5 / 28 | Inter 400 |
+| Journal title | 24 / 30 | Inter Tight 700, -0.4 |
+| Label | 11 / 14 | Inter 600 |
 
-Use two-tone headlines sparingly: one key word in `accent`, the rest in `ink`.
-No gradient text. Respect system font scaling and keep journal measure at
-60-72 characters.
+Compact density: page padding 20 dp, card padding 14 dp, primary button height
+50 dp, and a 50 dp floating navigation item. This keeps the A35 from feeling
+zoomed at 360-384 dp width. Respect system font scaling and keep the journal
+measure at 60-72 characters.
 
 ## Shape and depth
 
-- Cards: 26 dp radius, white surface, one neutral shadow
+- Cards: 22 dp radius, white surface, one neutral shadow
   (`0 10 24`, navy at 7% alpha) or one 1 dp outline. Never both.
 - Night-ink panels: 30 dp radius, flat navy gradient (two close tones), no
   specular highlight, no colored glow.

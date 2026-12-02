@@ -334,10 +334,10 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                               entry.displayTitle,
                               style: const TextStyle(
                                 fontFamily: 'InterTight',
-                                fontSize: 31,
+                                fontSize: 26,
                                 height: 1.24,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: -0.6,
+                                letterSpacing: -0.5,
                                 color: AppColors.ink,
                               ),
                             ),
@@ -348,8 +348,8 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                               entry.content,
                               style: const TextStyle(
                                 fontFamily: 'Inter',
-                                fontSize: 18,
-                                height: 1.8,
+                                fontSize: 16.5,
+                                height: 1.7,
                                 color: AppColors.ink,
                               ),
                             ),

@@ -6,12 +6,12 @@ class SoftCard extends StatelessWidget {
   const SoftCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(18),
+    this.padding = const EdgeInsets.all(14),
     this.onTap,
     this.gradient,
     this.color = AppColors.surface,
     this.border = false,
-    this.radius = 26,
+    this.radius = 22,
     this.shadow = true,
   });
 

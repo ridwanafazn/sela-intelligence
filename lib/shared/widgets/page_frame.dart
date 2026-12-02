@@ -5,7 +5,7 @@ class PageFrame extends StatelessWidget {
     super.key,
     required this.child,
     this.maxWidth = 520,
-    this.padding = const EdgeInsets.fromLTRB(24, 32, 24, 24),
+    this.padding = const EdgeInsets.fromLTRB(20, 24, 20, 18),
   });
 
   final Widget child;

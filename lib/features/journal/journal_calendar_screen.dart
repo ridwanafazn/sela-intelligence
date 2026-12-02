@@ -82,7 +82,7 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
           _selectedDay =
               _firstDayWithEntries() ??
               (todayInMonth ? now : DateTime(_month.year, _month.month, 1));
-        } else if (!selectedHasEntries && selected.day == now.day) {
+        } else if (!selectedHasEntries) {
           _selectedDay = _firstDayWithEntries() ?? selected;
         }
       });

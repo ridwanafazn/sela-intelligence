@@ -451,7 +451,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
               Text.rich(
                 TextSpan(
                   style: theme.textTheme.displaySmall?.copyWith(
-                    fontSize: 28,
+                    fontSize: 24,
                     height: 1.14,
                   ),
                   children: [
@@ -460,7 +460,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                       text: 'pahami',
                       style: theme.textTheme.displaySmall?.copyWith(
                         color: AppColors.accent,
-                        fontSize: 28,
+                        fontSize: 24,
                         height: 1.14,
                       ),
                     ),

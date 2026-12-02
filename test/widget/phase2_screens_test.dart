@@ -149,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Konfirmasi legal'), findsOneWidget);
-    await tester.tap(find.text('Tinjau & setujui'));
+    await tester.tap(find.text('Tinjau dan setujui'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Saya berusia 18 tahun atau lebih'));
     await tester.pumpAndSettle();

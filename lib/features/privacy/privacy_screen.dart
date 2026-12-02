@@ -108,7 +108,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Konfirmasi dewasa & legal'),
+          title: const Text('Konfirmasi dewasa dan legal'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,7 +274,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Konfirmasi usia dewasa dan persetujuan versi syarat & privasi diperlukan.',
+                                    'Konfirmasi usia dewasa dan persetujuan versi syarat dan privasi diperlukan.',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       height: 1.45,
                                     ),
@@ -282,7 +282,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                   const SizedBox(height: 10),
                                   OutlinedButton(
                                     onPressed: _saving ? null : _acceptConsents,
-                                    child: const Text('Tinjau & setujui'),
+                                    child: const Text('Tinjau dan setujui'),
                                   ),
                                 ],
                               ),

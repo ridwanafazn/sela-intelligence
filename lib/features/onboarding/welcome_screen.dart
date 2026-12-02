@@ -71,7 +71,7 @@ class WelcomeScreen extends StatelessWidget {
                         TextSpan(
                           style: theme.textTheme.displaySmall?.copyWith(
                             color: Colors.white,
-                            fontSize: 28,
+                            fontSize: 25,
                             height: 1.16,
                           ),
                           children: [
@@ -80,7 +80,7 @@ class WelcomeScreen extends StatelessWidget {
                               text: 'memahami diri.',
                               style: theme.textTheme.displaySmall?.copyWith(
                                 color: AppColors.ice,
-                                fontSize: 28,
+                                fontSize: 25,
                                 height: 1.16,
                               ),
                             ),

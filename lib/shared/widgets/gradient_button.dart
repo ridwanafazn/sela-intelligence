@@ -28,13 +28,13 @@ class GradientButton extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           onTap: enabled ? onPressed : null,
           child: Ink(
-            height: 56,
+            height: 50,
             decoration: BoxDecoration(
               gradient: gradient,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(16),
               boxShadow: AppColors.cardShadow,
             ),
             child: Center(
@@ -58,7 +58,7 @@ class GradientButton extends StatelessWidget {
                           label,
                           style: TextStyle(
                             fontFamily: 'Inter',
-                            fontSize: 15,
+                            fontSize: 14,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.1,
                             color: foregroundColor,

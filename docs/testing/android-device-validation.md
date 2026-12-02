@@ -125,7 +125,9 @@ Android 16), release APK built with
 A hosted-URL APK was installed on 2026-12-02 with
 `API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1`; session restore
 succeeded and `/journal-changes` returned `200` from the VPS. The tightened
-icon is visible in the app drawer. Explicit fresh login remains pending.
+icon is visible in the app drawer. The compact-density build was installed on
+2026-12-02 after resetting the A35 display density from 480 to the physical 450;
+explicit fresh login remains pending.
 
 Passed:
 

@@ -206,7 +206,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Di lingkungan pengembangan, token dapat dilihat dari outbox email backend.',
+                        'Cek email untuk kode reset. Jika tidak menemukan, periksa folder spam.',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: AppColors.muted,
                           height: 1.5,

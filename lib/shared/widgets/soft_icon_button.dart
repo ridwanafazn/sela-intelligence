@@ -34,8 +34,8 @@ class SoftIconButton extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onPressed,
           child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Icon(icon, size: 20, color: color),
+            padding: const EdgeInsets.all(8),
+            child: Icon(icon, size: 18, color: color),
           ),
         ),
       ),

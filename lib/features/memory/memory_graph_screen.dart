@@ -252,15 +252,15 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
             children: [
               _LegendDot(
                 color: AppColors.primary,
-                label: 'Memory (${graph.nodes.length})',
+                label: 'Memory ${graph.nodes.length}',
               ),
               _LegendDot(
                 color: AppColors.error,
-                label: 'Konflik (${graph.conflictCount})',
+                label: 'Konflik ${graph.conflictCount}',
               ),
               _LegendDot(
                 color: AppColors.outline,
-                label: 'Kategori (${graph.hubs.length})',
+                label: 'Kategori ${graph.hubs.length}',
               ),
             ],
           ),

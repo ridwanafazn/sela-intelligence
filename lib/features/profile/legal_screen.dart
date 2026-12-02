@@ -31,7 +31,7 @@ class LegalScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'Privasi & penghapusan',
+                      'Privasi dan penghapusan',
                       style: theme.textTheme.titleLarge,
                     ),
                   ],

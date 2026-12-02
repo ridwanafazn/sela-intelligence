@@ -143,6 +143,6 @@ void main() {
     expect(find.text('Grafik memory'), findsOneWidget);
     expect(find.text('Kesehatan'), findsOneWidget);
     expect(find.text('Pekerjaan'), findsOneWidget);
-    expect(find.text('Konflik (1)'), findsOneWidget);
+    expect(find.text('Konflik 1'), findsOneWidget);
   });
 }
