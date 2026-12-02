@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/observability/telemetry.dart';
 import '../../core/offline/local_store_provider.dart';
+import '../../core/providers.dart';
 import 'journal_repository.dart';
 import 'sync_service.dart';
 
@@ -126,6 +127,10 @@ class SyncController extends Notifier<SyncState> {
     state = state.copyWith(syncing: true, clearError: true);
     try {
       final report = await ref.read(syncServiceProvider).sync();
+      if (report.unauthorized) {
+        await ref.read(authControllerProvider.notifier).logout();
+        return;
+      }
       ref
           .read(telemetryProvider)
           .recordEvent(

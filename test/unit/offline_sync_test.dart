@@ -9,9 +9,17 @@ import 'package:sela/features/journal/sync_service.dart';
 class FakeRemoteJournalRepository implements JournalRepository {
   final Map<String, JournalEntry> entries = {};
   bool online = true;
+  bool unauthorized = false;
   int _nextId = 1;
 
   void _requireOnline() {
+    if (unauthorized) {
+      throw const ApiException(
+        code: 'UNAUTHENTICATED',
+        message: 'Session expired.',
+        statusCode: 401,
+      );
+    }
     if (!online) {
       throw const ApiException(code: 'CONNECTION_ERROR', message: 'offline');
     }
@@ -314,4 +322,14 @@ void main() {
       expect(resolved?.content, 'Server edit');
     },
   );
+
+  test('sync reports an unauthenticated session', () async {
+    final store = MemoryJournalStore();
+    final remote = FakeRemoteJournalRepository()..unauthorized = true;
+
+    final report = await SyncService(remote, store).sync();
+
+    expect(report.unauthorized, isTrue);
+    expect(report.error, isNotNull);
+  });
 }

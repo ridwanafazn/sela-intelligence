@@ -11,6 +11,7 @@ class SyncReport {
     this.conflicts = 0,
     required this.pending,
     this.error,
+    this.unauthorized = false,
   });
 
   final int pushed;
@@ -18,6 +19,7 @@ class SyncReport {
   final int conflicts;
   final int pending;
   final String? error;
+  final bool unauthorized;
 }
 
 class SyncService {
@@ -39,6 +41,7 @@ class SyncService {
     var conflicts = 0;
     var pending = await _store.outbox();
     String? error;
+    var unauthorized = false;
 
     for (final item in pending) {
       final record = await _store.find(item.localId);
@@ -133,6 +136,7 @@ class SyncService {
           continue;
         }
         if (syncError.isUnauthenticated) {
+          unauthorized = true;
           error = syncError.userMessage;
           break;
         }
@@ -153,7 +157,10 @@ class SyncService {
       try {
         pulled = await _pullChanges();
       } on ApiException catch (pullError) {
-        if (!_isNetworkError(pullError) && !pullError.isUnauthenticated) {
+        if (pullError.isUnauthenticated) {
+          unauthorized = true;
+          error = pullError.userMessage;
+        } else if (!_isNetworkError(pullError)) {
           error = pullError.userMessage;
         } else if (_isNetworkError(pullError)) {
           error = pullError.userMessage;
@@ -170,6 +177,7 @@ class SyncService {
       conflicts: conflicts,
       pending: pending.length,
       error: error,
+      unauthorized: unauthorized,
     );
   }
 
