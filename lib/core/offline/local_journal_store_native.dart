@@ -42,7 +42,22 @@ class NativeJournalStore implements LocalJournalStore {
     }
     final key = await _loadOrCreateKey();
     _databasePath = path.join(await getDatabasesPath(), _databaseName);
-    _database = await openDatabase(
+    try {
+      _database = await _openEncryptedDatabase(key);
+    } on DatabaseException catch (error) {
+      if (!_isNotADatabaseError(error)) {
+        rethrow;
+      }
+      // The database file can outlive its encryption key after an OS restore
+      // or a failed key migration. Recreate only the local cache so the app
+      // can recover without clearing the session or the whole app.
+      await deleteDatabase(_databasePath!);
+      _database = await _openEncryptedDatabase(key);
+    }
+  }
+
+  Future<Database> _openEncryptedDatabase(String key) {
+    return openDatabase(
       _databasePath!,
       password: key,
       version: 2,
@@ -96,6 +111,13 @@ class NativeJournalStore implements LocalJournalStore {
         }
       },
     );
+  }
+
+  bool _isNotADatabaseError(DatabaseException error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('not a database') ||
+        message.contains('code 26') ||
+        message.contains('sqlitenotadatabase');
   }
 
   Future<void> _createReadCache(Database db) async {

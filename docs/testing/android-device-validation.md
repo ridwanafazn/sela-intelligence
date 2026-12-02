@@ -128,7 +128,10 @@ succeeded and `/journal-changes` returned `200` from the VPS. The tightened
 icon is visible in the app drawer. A later update surfaced the local SQLCipher
 `file is not a database` error again; `adb shell pm clear
 com.ridwanafazn.sela` restored the welcome screen while server data remained
-intact. Explicit fresh login remains pending.
+intact. On the current build the journal screen loaded its empty state, an online
+journal create appeared in the list with count `1`, and deleting it returned the
+list to `0`. The SQLCipher auto-recovery path is implemented but has not yet been
+fault-injected on the physical device. Explicit fresh login remains pending.
 
 Passed:
 
