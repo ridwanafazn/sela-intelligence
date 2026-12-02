@@ -149,6 +149,143 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     }
   }
 
+  Future<void> _renameSelected() async {
+    final conversation = _selected;
+    if (conversation == null) {
+      return;
+    }
+    final controller = TextEditingController(text: conversation.title ?? '');
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Ubah nama percakapan'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 200,
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(labelText: 'Nama percakapan'),
+            onSubmitted: (value) =>
+                Navigator.of(dialogContext).pop(value.trim()),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: const Text('Simpan'),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (title == null || title.isEmpty || !mounted) {
+      return;
+    }
+
+    try {
+      final updated = await ref
+          .read(companionRepositoryProvider)
+          .renameConversation(conversationId: conversation.id, title: title);
+      final conversations = await ref
+          .read(companionRepositoryProvider)
+          .listConversations();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _conversations
+          ..clear()
+          ..addAll(conversations);
+        _selected = _conversations.firstWhere(
+          (item) => item.id == updated.id,
+          orElse: () => updated,
+        );
+      });
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.isUnauthenticated) {
+        await ref.read(authControllerProvider.notifier).logout();
+        return;
+      }
+      setState(() => _error = error.userMessage);
+    }
+  }
+
+  Future<void> _deleteSelected() async {
+    final conversation = _selected;
+    if (conversation == null) {
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Hapus percakapan?'),
+          content: const Text(
+            'Semua pesan dalam percakapan ini akan dihapus dari akun Anda.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    try {
+      await ref
+          .read(companionRepositoryProvider)
+          .deleteConversation(conversation.id);
+      if (!mounted) {
+        return;
+      }
+      final removedIndex = _conversations.indexWhere(
+        (item) => item.id == conversation.id,
+      );
+      setState(() {
+        _conversations.removeWhere((item) => item.id == conversation.id);
+        _messages.clear();
+        _selected = null;
+      });
+      if (_conversations.isEmpty) {
+        await _newConversation();
+      } else {
+        final nextIndex = removedIndex < 0
+            ? 0
+            : (removedIndex >= _conversations.length
+                  ? _conversations.length - 1
+                  : removedIndex);
+        await _select(_conversations[nextIndex]);
+      }
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.isUnauthenticated) {
+        await ref.read(authControllerProvider.notifier).logout();
+        return;
+      }
+      setState(() => _error = error.userMessage);
+    }
+  }
+
   Future<void> _send() async {
     final conversation = _selected;
     final content = _inputController.text.trim();
@@ -301,6 +438,22 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
           ),
           const SoftOrb(size: 44, colors: [AppColors.violet, AppColors.sky]),
           const SizedBox(width: 8),
+          if (_selected != null)
+            PopupMenuButton<String>(
+              tooltip: 'Opsi percakapan',
+              icon: const Icon(Icons.more_vert),
+              onSelected: (value) {
+                if (value == 'rename') {
+                  _renameSelected();
+                } else if (value == 'delete') {
+                  _deleteSelected();
+                }
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'rename', child: Text('Ubah nama')),
+                PopupMenuItem(value: 'delete', child: Text('Hapus percakapan')),
+              ],
+            ),
           IconButton(
             tooltip: 'Percakapan baru',
             onPressed: _loading ? null : _newConversation,

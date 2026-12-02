@@ -1,9 +1,9 @@
 ﻿# SELA APK - Sideload Install
 
-Build: `1.3.3+7` (`versionCode` 7)
+Build: `1.4.0+8` (`versionCode` 8)
 File: `build/app/outputs/flutter-apk/app-release.apk`
-SHA-256: `E3DDF0C665B973969CDCBd913B940C25B8B8D8D4C4B8DD119F10A0D94D570463`
-Size: 76,624,555 bytes (about 73.1 MiB)
+SHA-256: `FA8FDEA49FBD88062030EBC5346786B6E99BEFFD810CA85162536CDC0578C584`
+Size: 76,739,251 bytes (about 73.2 MiB)
 
 The older `build/dist/SELA-1.3.3-release.apk` predates the final icon and font
 update; do not distribute it.

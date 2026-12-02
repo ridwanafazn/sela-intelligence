@@ -42,7 +42,13 @@ Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
 - Journal list, monthly calendar, search, status/date filters, pagination, detail, create, edit,
   delete, server-side draft autosave (2 s), save status, unsaved-changes guard,
   `If-Match`, and `Idempotency-Key`.
-- Companion conversation list, chat, and idempotent sends.
+- Companion conversation actions: rename and delete the selected conversation
+  from the header menu, with confirmation and list refresh.
+- Companion rename/delete were exercised on the A35 against the hosted API:
+  rename persisted after reload and delete removed the conversation. The
+  immediate chip-label refresh after rename was fixed after that pass; the latest
+  APK with that fix is built but still needs to be installed when the device
+  reconnects.
 - Profile overview, environment label, logout, and re-authenticated deletion.
 - Night Periwinkle design system with bundled Inter Tight + Inter and
   Material Symbols Rounded icons.
@@ -117,7 +123,7 @@ Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
     and logout cancellation,
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
-  - version `1.3.3+7`.
+  - version `1.4.0+8`.
 - 36 unit and widget tests pass, including Companion source parsing,
   markdown span rendering, read-cache offline fallback, and memory graph
   rendering.

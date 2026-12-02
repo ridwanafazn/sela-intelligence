@@ -11,6 +11,13 @@ abstract class CompanionRepository {
 
   Future<Conversation> createConversation({String? title});
 
+  Future<Conversation> renameConversation({
+    required String conversationId,
+    required String title,
+  });
+
+  Future<void> deleteConversation(String conversationId);
+
   Future<List<CompanionMessage>> listMessages(
     String conversationId, {
     int limit = 50,
@@ -53,6 +60,23 @@ class HttpCompanionRepository implements CompanionRepository {
       },
     );
     return Conversation.fromJson(dataMap(response));
+  }
+
+  @override
+  Future<Conversation> renameConversation({
+    required String conversationId,
+    required String title,
+  }) async {
+    final response = await _api.patch(
+      '/conversations/$conversationId',
+      data: {'title': title.trim()},
+    );
+    return Conversation.fromJson(dataMap(response));
+  }
+
+  @override
+  Future<void> deleteConversation(String conversationId) async {
+    await _api.delete('/conversations/$conversationId');
   }
 
   @override

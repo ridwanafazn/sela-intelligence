@@ -23,7 +23,7 @@ Implemented in this repository:
 - Journal list, monthly calendar, search, status and date filters, cursor pagination, detail,
   create, edit, delete, server-side draft autosave after two seconds, save
   status, optimistic concurrency (`If-Match`), and unsaved-changes protection.
-- Companion conversation list, chat, and idempotent message sending.
+- Companion conversation list, chat, idempotent sends, rename, and delete.
 - Profile overview, editing, privacy center, legal consent, export, and
   entitlement display.
 - Insights list, request, polling, detail, evidence, feedback, delete, and
