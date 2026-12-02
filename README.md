@@ -6,7 +6,7 @@ The backend lives in a separate repository: `sela-server`.
 ## Status
 
 **Phase 4 - Post-MVP Depth, on-device scope code complete.** A signed release
-APK (`1.4.1+9`) is built for sideloading against the hosted VPS backend at
+APK (`1.4.2+10`) is built for sideloading against the hosted VPS backend at
 `https://api.191.222.34.92.sslip.io/api/v1`. Android on-device validation is
 **partial**: a Galaxy A35 passed install, session restore, auth, online/offline
 journal create, Companion citations/feedback, conversation rename/delete, and
@@ -24,7 +24,8 @@ Implemented in this repository:
 - Journal list, monthly calendar, search, status and date filters, cursor pagination, detail,
   create, edit, delete, server-side draft autosave after two seconds, save
   status, optimistic concurrency (`If-Match`), and unsaved-changes protection.
-- Companion conversation list, chat, idempotent sends, rename, and delete.
+- Companion conversation list, continuous chat, idempotent sends, rename, and
+  delete.
 - Profile overview, editing, privacy center, legal consent, export, and
   entitlement display.
 - Insights list, request, polling, detail, evidence, feedback, delete, and

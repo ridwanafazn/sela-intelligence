@@ -3,7 +3,7 @@
 Date: 2026-12-01 (partial validation; updated 2026-12-02 with APK 1.4.1)
 Status: Partial physical-device validation passed; remaining gates open.
 Target device: Samsung Galaxy A35 (`SM-A356E`, Android 16).
-APK: `build/app/outputs/flutter-apk/app-release.apk` (`1.4.1+9`).
+APK: `build/app/outputs/flutter-apk/app-release.apk` (`1.4.2+10`).
 
 ## 1. Purpose
 
@@ -144,10 +144,20 @@ test conversation, and selected the remaining conversation. The deleted row
 remains soft-deleted server-side. The temporary `Uji 1.4.1` conversation was
 removed during cleanup.
 
+Browser validation for `1.4.2+10` found that the Companion send button was
+covered by the floating navigation bar when the keyboard was closed; tapping it
+opened Profil. The composer now adds clearance for the nav bar, with the padding
+removed while the keyboard is open. Four consecutive messages then succeeded in
+one conversation, including a follow-up after a full page reload. The assistant
+recalled the learning plan and the earlier small-step discussion. This build
+still needs a physical A35 install.
+
 Passed:
 
 - install, launch, and session restore;
 - APK `1.4.1+9` install and hosted-session restore (2026-12-02);
+- Companion composer stays above the floating nav; four-message browser chat,
+  including a follow-up after reload, kept context (`1.4.2+10`);
 - empty weekly insight shows Indonesian guidance, not the English job message;
 - Companion rename updates the chip immediately and delete soft-deletes the
   conversation and selects the next one;
