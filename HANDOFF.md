@@ -131,7 +131,7 @@ Last updated: 2026-12-02 (A35 1.4.1 validation; insight copy fix; docs sync)
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
   - version `1.4.1+9`.
-- 36 unit and widget tests pass, including Companion source parsing,
+- 38 unit and widget tests pass, including Companion source parsing,
   markdown span rendering, read-cache offline fallback, and memory graph
   rendering.
 - Release APK with the final ivory/navy interval icon and Inter Tight/Inter

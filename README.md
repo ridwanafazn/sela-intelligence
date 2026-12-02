@@ -60,7 +60,7 @@ Implemented in this repository:
 - Compact density pass: 31 px display type, 18.5 px screen titles, 13.5 px body,
   20 dp page padding, 14 dp card padding, and a 50 dp primary button so the UI
   stays readable without feeling zoomed on the Galaxy A35.
-- 36 unit and widget tests for auth, models, router boot, autosave, consent,
+- 38 unit and widget tests for auth, models, router boot, autosave, consent,
   phase-2 screens, offline sync, read cache, memory graph, and Companion
   citations.
 
