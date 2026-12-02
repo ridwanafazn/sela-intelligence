@@ -181,6 +181,14 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sync = ref.watch(syncControllerProvider);
+    ref.listen(syncControllerProvider, (previous, next) {
+      if (previous?.syncing == true &&
+          !next.syncing &&
+          next.pending == 0 &&
+          next.error == null) {
+        _load(reset: true);
+      }
+    });
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(

@@ -2,7 +2,7 @@
 
 Build: `1.3.3+7` (`versionCode` 7)
 File: `build/app/outputs/flutter-apk/app-release.apk`
-SHA-256: `355602E0DA95251469B056505ACE4A9BAC78D4D9812FEDEC57F2231CEB39AD59`
+SHA-256: `E3DDF0C665B973969CDCBd913B940C25B8B8D8D4C4B8DD119F10A0D94D570463`
 Size: 76,624,555 bytes (about 73.1 MiB)
 
 The older `build/dist/SELA-1.3.3-release.apk` predates the final icon and font

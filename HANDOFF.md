@@ -132,10 +132,13 @@ Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
 - Local SQLCipher `file is not a database` failure was resolved with
   `adb shell pm clear com.ridwanafazn.sela`. The journal screen then loaded its
   empty state; an online journal create appeared as `1` and deleting it returned
-  the list to `0`. SQLCipher auto-recovery is now implemented for future
-  corruption; pending outbox data would be lost on that recovery path.
-- The current A35 session was restored after the reset; explicit password login
-  against the hosted URL is still pending.
+  the list to `0`. An offline journal created in airplane mode synced
+  automatically after reconnect, clearing the pending badge without a manual
+  refresh. A Companion prompt returned an assistant reply. SQLCipher
+  auto-recovery is now implemented for future corruption; pending outbox data
+  would be lost on that recovery path.
+- The A35 session was active after the reset; explicit password login against
+  the hosted URL is still pending.
 - Local CORS proxy and Chrome DevTools screenshot/flow helpers, including PUT
   support for consent and privacy updates.
 - Browser validation at 390x844 with seeded journal, memory, insight, and
