@@ -13,6 +13,8 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: SoftNavigationBar(
         currentIndex: navigationShell.currentIndex,
