@@ -492,7 +492,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   Widget _buildComposer(ThemeData theme) {
     final media = MediaQuery.of(context);
     final keyboardOpen = media.viewInsets.bottom > 0;
-    final bottomPadding = keyboardOpen ? 10.0 : 76 + media.viewPadding.bottom;
+    final bottomPadding = keyboardOpen ? 10.0 : 88 + media.viewPadding.bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 6, 16, bottomPadding),
       child: Container(

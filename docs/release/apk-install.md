@@ -1,11 +1,11 @@
 ﻿# SELA APK - Sideload Install
 
-Build: `1.4.2+10` (`versionCode` 10)
+Build: `1.4.3+11` (`versionCode` 11)
 File: `build/app/outputs/flutter-apk/app-release.apk`
-SHA-256: `337C11BEF48940C10099DF984DA0AFEFDFFDB195429C105DBB9D1A145874057B`
+SHA-256: `B24E393D4B710858BCC4955BFE753E48CE443B38069101D3A8E972028AD65773`
 Size: 76,739,247 bytes (about 73.2 MiB)
-Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.4.2/SELA-1.4.2.apk`
-APK `1.4.2+10` is installed on the Galaxy A35 on 2026-12-02.
+Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.4.3/SELA-1.4.3.apk`
+APK `1.4.3+11` is installed on the Galaxy A35 on 2026-12-02.
 
 The older `build/dist/SELA-1.3.3-release.apk` predates the final icon and font
 update; do not distribute it.

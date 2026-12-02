@@ -3,7 +3,7 @@
 Date: 2026-12-01 (partial validation; updated 2026-12-02 with APK 1.4.1)
 Status: Partial physical-device validation passed; remaining gates open.
 Target device: Samsung Galaxy A35 (`SM-A356E`, Android 16).
-APK: `build/app/outputs/flutter-apk/app-release.apk` (`1.4.2+10`).
+APK: `build/app/outputs/flutter-apk/app-release.apk` (`1.4.3+11`).
 
 ## 1. Purpose
 
@@ -144,6 +144,12 @@ test conversation, and selected the remaining conversation. The deleted row
 remains soft-deleted server-side. The temporary `Uji 1.4.1` conversation was
 removed during cleanup.
 
+APK `1.4.3+11` increased the closed-keyboard clearance to 88 dp and was
+installed on the A35 on 2026-12-02. The full composer card and send button now
+sit above the navigation bar with the same visual gap as the browser build.
+The earlier `1.4.2+10` build had verified two consecutive messages and context
+recall; this spacing-only follow-up does not change message behavior.
+
 Browser validation for `1.4.2+10` found that the Companion send button was
 covered by the floating navigation bar when the keyboard was closed; tapping it
 opened Profil. The composer now adds clearance for the nav bar, with the padding
@@ -162,6 +168,8 @@ Passed:
   including a follow-up after reload, kept context (`1.4.2+10`);
 - APK `1.4.2+10` installed on the A35; two consecutive messages sent and the
   reply referenced the earlier message;
+- APK `1.4.3+11` installed; the composer card clears the navigation bar with
+  browser-equivalent spacing;
 - empty weekly insight shows Indonesian guidance, not the English job message;
 - Companion rename updates the chip immediately and delete soft-deletes the
   conversation and selects the next one;

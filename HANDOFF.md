@@ -1,6 +1,6 @@
 ﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-12-02 (Companion composer fix; multi-turn browser test; 1.4.2)
+Last updated: 2026-12-02 (A35 composer clearance; 1.4.3)
 
 ## Current state
 
@@ -130,7 +130,7 @@ Last updated: 2026-12-02 (Companion composer fix; multi-turn browser test; 1.4.2
     and logout cancellation,
   - release signing from `android/key.properties`,
   - Android network-security allowlist for local staging,
-  - version `1.4.2+10`.
+  - version `1.4.3+11`.
 - Companion composer is padded above the floating navigation bar when the
   keyboard is closed, so the send button stays tappable instead of being
   covered by the Profil tab.
@@ -221,11 +221,9 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
   Empty weekly insight showed the Indonesian context message, Companion rename
   updated the chip immediately, and delete removed the test conversation and
   selected the next one. The deleted row remains soft-deleted server-side.
-- APK `1.4.2+10` fixes the composer being covered by the floating navigation
-  bar. It was installed on the A35 on 2026-12-02: the composer stayed visible
-  above the nav, two consecutive messages sent, and the reply referenced the
-  earlier message. Browser validation used four turns, including one after a
-  full reload.
+- APK `1.4.3+11` increases the closed-keyboard composer clearance to 88 dp.
+  Installed on the A35 on 2026-12-02; the full input card and send button now
+  sit above the navigation bar with the same visual gap as the browser build.
 - APK `1.4.1+9` (SHA-256
   `585C22BEFAB92BA83A4380A7DD28169AA2A4FE8C7BAD8EE7553A229D57B83EB2`) is
   published as `v1.4.1` and installed on the A35. It restored the hosted
