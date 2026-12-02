@@ -5,6 +5,7 @@ File: `build/app/outputs/flutter-apk/app-release.apk`
 SHA-256: `585C22BEFAB92BA83A4380A7DD28169AA2A4FE8C7BAD8EE7553A229D57B83EB2`
 Size: 76,739,247 bytes (about 73.2 MiB)
 Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.4.1/SELA-1.4.1.apk`
+Installed on the Galaxy A35 on 2026-12-02 (`versionCode` 9).
 
 The older `build/dist/SELA-1.3.3-release.apk` predates the final icon and font
 update; do not distribute it.
@@ -78,6 +79,10 @@ adb install -r build\app\outputs\flutter-apk\app-release.apk
 - Create a journal, then enable airplane mode and edit it.
 - Re-enable connectivity and confirm the pending badge disappears.
 - Open Memory, then tap the graph icon.
+- Open Companion, rename a conversation, and confirm the chip changes; delete a
+  test conversation and confirm the next one is selected.
+- Request a weekly insight with no entries and confirm the Indonesian guidance
+  card appears.
 - Open Profile, email verification, privacy center, and export.
 - Enable a weekly insight schedule and accept the notification permission.
 - Log out and confirm the local database is removed.

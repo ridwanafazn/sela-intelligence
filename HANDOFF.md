@@ -1,6 +1,6 @@
 ﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-12-02 (browser validation; insight copy fix; 1.4.1)
+Last updated: 2026-12-02 (A35 1.4.1 validation; insight copy fix; docs sync)
 
 ## Current state
 
@@ -211,10 +211,17 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 - The APK was rebuilt against hosted VPS staging and installed on 2026-12-02;
   session restore succeeded and `/journal-changes` returned `200` from the VPS.
   The tightened icon is visible in the app drawer.
+- APK `1.4.1+9` installed on 2026-12-02 and restored the hosted session.
+  Empty weekly insight showed the Indonesian context message, Companion rename
+  updated the chip immediately, and delete removed the test conversation and
+  selected the next one. The deleted row remains soft-deleted server-side.
 - APK `1.4.1+9` (SHA-256
   `585C22BEFAB92BA83A4380A7DD28169AA2A4FE8C7BAD8EE7553A229D57B83EB2`) is
-  published as `v1.4.1`. The A35 was disconnected during this build, so the new
-  APK is not installed yet; the same source passed the browser flow.
+  published as `v1.4.1` and installed on the A35. It restored the hosted
+  session. The empty-insight Indonesian message, Companion rename (immediate
+  chip refresh), and Companion delete (next conversation selected, server
+  soft-delete) were verified on the device; the temporary conversation was
+  deleted after the check.
 - Remaining: explicit fresh login, conflict UI, notifications/reboot, deletion
   cleanup, memory/insight/privacy/search/analysis, text scale, performance, long
   offline queue.

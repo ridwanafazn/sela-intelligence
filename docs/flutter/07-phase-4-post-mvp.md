@@ -130,12 +130,13 @@ Local fallback builds require `adb reverse` or LAN reachability on port `18080`.
 ## 7. Verification
 
 - `flutter analyze` clean.
-- 36 tests pass, including encrypted read-cache offline fallback, memory graph
+- 38 tests pass, including encrypted read-cache offline fallback, memory graph
   rendering, and Companion citation parsing.
 - `flutter build web --release` succeeds.
 - `flutter build apk --release` succeeds with the release keystore.
-- Android on-device notification, SQLCipher, and offline write tests remain
-  pending because no Android device is connected to this environment.
+- Partial Android device validation is recorded in
+  `docs/testing/android-device-validation.md`. Notification/reboot, SQLCipher
+  fault injection, and the remaining gates still need a physical-device pass.
 
 ## 8. Remaining External Work
 

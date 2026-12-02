@@ -1,9 +1,9 @@
 # Android Device Validation
 
-Date: 2026-12-01 (partial validation; updated 2026-12-02)
+Date: 2026-12-01 (partial validation; updated 2026-12-02 with APK 1.4.1)
 Status: Partial physical-device validation passed; remaining gates open.
 Target device: Samsung Galaxy A35 (`SM-A356E`, Android 16).
-APK: `build/app/outputs/flutter-apk/app-release.apk`.
+APK: `build/app/outputs/flutter-apk/app-release.apk` (`1.4.1+9`).
 
 ## 1. Purpose
 
@@ -136,9 +136,21 @@ A Companion prompt returned an assistant reply. The SQLCipher auto-recovery path
 is implemented but has not yet been fault-injected on the physical device.
 Explicit fresh login remains pending.
 
+APK `1.4.1+9` was installed on 2026-12-02 and restored the hosted session.
+An empty weekly insight request showed the Indonesian guidance card instead of
+the backend's English message. Companion rename updated the selected chip
+immediately without restart; delete showed the confirmation dialog, removed the
+test conversation, and selected the remaining conversation. The deleted row
+remains soft-deleted server-side. The temporary `Uji 1.4.1` conversation was
+removed during cleanup.
+
 Passed:
 
 - install, launch, and session restore;
+- APK `1.4.1+9` install and hosted-session restore (2026-12-02);
+- empty weekly insight shows Indonesian guidance, not the English job message;
+- Companion rename updates the chip immediately and delete soft-deletes the
+  conversation and selects the next one;
 - fresh verified-account login (2026-12-02): profile shows `ridwanafazn`, the
   empty journal state renders, and a Companion reply succeeds;
 - journal list and online journal create;
