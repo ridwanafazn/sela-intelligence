@@ -222,9 +222,10 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
   updated the chip immediately, and delete removed the test conversation and
   selected the next one. The deleted row remains soft-deleted server-side.
 - APK `1.4.2+10` fixes the composer being covered by the floating navigation
-  bar. It was validated in the browser with four continuous Companion messages,
-  including one after reload; the A35 was disconnected before this build could
-  be installed.
+  bar. It was installed on the A35 on 2026-12-02: the composer stayed visible
+  above the nav, two consecutive messages sent, and the reply referenced the
+  earlier message. Browser validation used four turns, including one after a
+  full reload.
 - APK `1.4.1+9` (SHA-256
   `585C22BEFAB92BA83A4380A7DD28169AA2A4FE8C7BAD8EE7553A229D57B83EB2`) is
   published as `v1.4.1` and installed on the A35. It restored the hosted

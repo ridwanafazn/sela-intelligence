@@ -5,8 +5,7 @@ File: `build/app/outputs/flutter-apk/app-release.apk`
 SHA-256: `337C11BEF48940C10099DF984DA0AFEFDFFDB195429C105DBB9D1A145874057B`
 Size: 76,739,247 bytes (about 73.2 MiB)
 Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.4.2/SELA-1.4.2.apk`
-APK `1.4.1+9` is installed on the Galaxy A35; `1.4.2+10` was built after the
-device disconnected.
+APK `1.4.2+10` is installed on the Galaxy A35 on 2026-12-02.
 
 The older `build/dist/SELA-1.3.3-release.apk` predates the final icon and font
 update; do not distribute it.

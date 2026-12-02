@@ -149,8 +149,10 @@ covered by the floating navigation bar when the keyboard was closed; tapping it
 opened Profil. The composer now adds clearance for the nav bar, with the padding
 removed while the keyboard is open. Four consecutive messages then succeeded in
 one conversation, including a follow-up after a full page reload. The assistant
-recalled the learning plan and the earlier small-step discussion. This build
-still needs a physical A35 install.
+recalled the learning plan and the earlier small-step discussion. The build was
+then installed on the A35: with the keyboard closed the composer stayed visible
+above the nav, two consecutive messages sent, and the second reply referenced
+the first (“Sebelumnya kamu bilang ingin merapikan pikiran hari ini”).
 
 Passed:
 
@@ -158,6 +160,8 @@ Passed:
 - APK `1.4.1+9` install and hosted-session restore (2026-12-02);
 - Companion composer stays above the floating nav; four-message browser chat,
   including a follow-up after reload, kept context (`1.4.2+10`);
+- APK `1.4.2+10` installed on the A35; two consecutive messages sent and the
+  reply referenced the earlier message;
 - empty weekly insight shows Indonesian guidance, not the English job message;
 - Companion rename updates the chip immediately and delete soft-deletes the
   conversation and selects the next one;
