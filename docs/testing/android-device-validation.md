@@ -125,9 +125,10 @@ Android 16), release APK built with
 A hosted-URL APK was installed on 2026-12-02 with
 `API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1`; session restore
 succeeded and `/journal-changes` returned `200` from the VPS. The tightened
-icon is visible in the app drawer. The compact-density build is app-only; the
-device density and font scale are unchanged. Explicit fresh login remains
-pending.
+icon is visible in the app drawer. A later update surfaced the local SQLCipher
+`file is not a database` error again; `adb shell pm clear
+com.ridwanafazn.sela` restored the welcome screen while server data remained
+intact. Explicit fresh login remains pending.
 
 Passed:
 
