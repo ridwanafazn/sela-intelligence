@@ -50,9 +50,8 @@ Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
   SF Pro-like pairing with tighter tracking; installed and visually checked on
   the Galaxy A35.
 - Compact density pass: smaller type scale, 20 dp page padding, 14 dp card
-  padding, 50 dp primary buttons, and a shorter floating navigation bar. The
-  A35 display density was reset from the 480 override to the physical 450 so the
-  UI no longer reads as zoomed.
+  padding, 50 dp primary buttons, and a shorter floating navigation bar. This is
+  an app-only change; the A35 device density and font scale are left unchanged.
 - Copy cleanup: removed the developer section from Profile (`API`, `Cloud Run`,
   `Environment`, API URL, and phase text), removed staging/outbox hints from
   email verification and password reset, and replaced `&`/optional parentheses
