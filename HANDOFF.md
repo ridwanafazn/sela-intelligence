@@ -211,6 +211,10 @@ privacy, search, journal analysis, schedule, sessions, and profile editing.
 - The APK was rebuilt against hosted VPS staging and installed on 2026-12-02;
   session restore succeeded and `/journal-changes` returned `200` from the VPS.
   The tightened icon is visible in the app drawer.
+- APK `1.4.1+9` (SHA-256
+  `585C22BEFAB92BA83A4380A7DD28169AA2A4FE8C7BAD8EE7553A229D57B83EB2`) is
+  published as `v1.4.1`. The A35 was disconnected during this build, so the new
+  APK is not installed yet; the same source passed the browser flow.
 - Remaining: explicit fresh login, conflict UI, notifications/reboot, deletion
   cleanup, memory/insight/privacy/search/analysis, text scale, performance, long
   offline queue.
