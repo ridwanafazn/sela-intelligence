@@ -18,7 +18,7 @@ Last updated: 2026-12-02 (compact UI; copy cleanup; A35 reinstall)
 - Browser build validated; full Android on-device validation, remote push
   provider, English localization, Play Console, and legal review remain external
 - Backend: `C:\Users\Ridwan\Git-v2\sela-server`
-  - OpenAPI `1.8.0`
+  - OpenAPI `1.9.0`
   - database schema `25`
   - Phase 4A journal analysis complete
   - Phase 4B privacy center and unified search complete

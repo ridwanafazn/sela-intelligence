@@ -93,9 +93,9 @@ Sync before changing API models or repositories:
 .\tool\sync_backend_docs.ps1
 ```
 
-Current backend baseline: OpenAPI `1.7.0`, schema `21`, Phase 4A and 4B
-complete. The verified staging path is local Docker + Neon + OpenRouter +
-Ollama; GCP is deferred.
+Current backend baseline: OpenAPI `1.9.0`, schema `25`, Phase 4A and 4B
+complete. The active staging path is the hosted VPS with Neon, OpenRouter,
+Ollama, and Brevo; local Docker remains a fallback and GCP is deferred.
 
 Mobile Flutter specifications remain in `docs/flutter/`. Phase 2 implementation
 details are in `docs/flutter/05-phase-2-implementation.md`; Phase 3 hardening is
