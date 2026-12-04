@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dart names these icons as text, so release shrinking cannot see that they
+     are used. Without the icon a scheduled notification crashes the app. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_sela" />
