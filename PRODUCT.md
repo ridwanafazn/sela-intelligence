@@ -30,10 +30,16 @@ replacement for professional care.
 
 ## Visual character
 
-**Night Periwinkle.** Off-white light, deep navy ink, periwinkle and lavender
-washes, indigo actions, matte surfaces, and a floating indigo pill navigation.
-The feel is calm and premium like Sort AI's color world, without warm cream,
-yellow, gloss, streaks, scores, or gamification. See `DESIGN.md`.
+**Terang, datar, kobalt.** Light, cool, flat, and compact: a cobalt header on
+the main tabs, four writing colours with a job, a thread of stations that shows
+entries connecting, and Figtree. No gradients, gloss, shadows, streaks, scores,
+or gamification. See `DESIGN.md`.
+
+## Writing and habit
+
+- Four optional one-line openers: Yang menguras, Yang ngebantu, Yang aku
+  syukuri, Yang muter di kepala.
+- Optional daily reminder and a PIN app lock, both kept on the phone.
 
 ## Product principles
 

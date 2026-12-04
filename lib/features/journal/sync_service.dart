@@ -166,7 +166,7 @@ class SyncService {
           error = pullError.userMessage;
         }
       } catch (_) {
-        error = 'Sinkronisasi perubahan server gagal.';
+        error = 'Perubahan terbaru belum bisa diambil.';
       }
     }
 

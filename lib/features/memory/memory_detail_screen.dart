@@ -10,6 +10,7 @@ import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
+import 'memory_labels.dart';
 import 'memory_models.dart';
 import 'memory_repository.dart';
 
@@ -29,6 +30,9 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
   bool _loading = true;
   bool _working = false;
   String? _error;
+
+  /// True once this memory changed here, so the list reloads on return.
+  bool _changed = false;
 
   @override
   void initState() {
@@ -81,7 +85,10 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
       if (!mounted) {
         return;
       }
-      setState(() => _memory = updated);
+      setState(() {
+        _memory = updated;
+        _changed = true;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -210,248 +217,261 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final memory = _memory;
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DawnBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Row(
-                  children: [
-                    SoftIconButton(
-                      icon: AppIcons.arrowBack,
-                      tooltip: 'Kembali',
-                      onPressed: () => context.pop(),
-                    ),
-                    const Spacer(),
-                    if (memory != null)
+    return PopScope<bool>(
+      canPop: !_changed,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          context.pop(true);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: DawnBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(
+                    children: [
                       SoftIconButton(
-                        icon: AppIcons.delete,
-                        tooltip: 'Hapus',
-                        danger: true,
-                        onPressed: _working ? null : _delete,
+                        icon: AppIcons.arrowBack,
+                        tooltip: 'Kembali',
+                        onPressed: () => context.pop(_changed),
                       ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: _loading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _error != null
-                    ? Center(
-                        child: SoftCard(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(_error!, textAlign: TextAlign.center),
-                              const SizedBox(height: 12),
-                              OutlinedButton(
-                                onPressed: _load,
-                                child: const Text('Coba lagi'),
-                              ),
-                            ],
-                          ),
+                      const Spacer(),
+                      if (memory != null)
+                        SoftIconButton(
+                          icon: AppIcons.delete,
+                          tooltip: 'Hapus',
+                          danger: true,
+                          onPressed: _working ? null : _delete,
                         ),
-                      )
-                    : memory == null
-                    ? const Center(child: Text('Memory tidak ditemukan.'))
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
-                        children: [
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              StatusChip(
-                                label: _statusLabel(memory.status),
-                                color: _statusColor(memory.status),
-                                background: _statusColor(memory.status)
-                                    .withValues(alpha: 0.12),
-                              ),
-                              if (memory.isSensitive)
-                                const StatusChip(
-                                  label: 'Sensitif',
-                                  color: AppColors.warning,
-                                  background: AppColors.accentSoft,
-                                  icon: AppIcons.lock,
-                                ),
-                              StatusChip(
-                                label:
-                                    '${(memory.confidence * 100).round()}% yakin',
-                                color: AppColors.primary,
-                                background: AppColors.primaryContainer,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            memory.content,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              height: 1.45,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              FilledButton.icon(
-                                onPressed: _working || memory.status == 'active'
-                                    ? null
-                                    : () => _feedback('confirm'),
-                                icon: const Icon(AppIcons.check, size: 16),
-                                label: const Text('Konfirmasi'),
-                              ),
-                              OutlinedButton.icon(
-                                onPressed: _working ? null : _correct,
-                                icon: const Icon(AppIcons.edit, size: 16),
-                                label: const Text('Koreksi'),
-                              ),
-                              OutlinedButton.icon(
-                                onPressed:
-                                    _working || memory.status == 'rejected'
-                                    ? null
-                                    : () => _feedback('reject'),
-                                icon: const Icon(AppIcons.close, size: 16),
-                                label: const Text('Tolak'),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          SoftCard(
-                            color: AppColors.surfaceAlt,
-                            shadow: false,
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: _loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _error != null
+                      ? Center(
+                          child: SoftCard(
                             child: Column(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                _InfoRow(
-                                  label: 'Kategori',
-                                  value: memory.category ?? 'Belum ada',
+                                Text(_error!, textAlign: TextAlign.center),
+                                const SizedBox(height: 12),
+                                OutlinedButton(
+                                  onPressed: _load,
+                                  child: const Text('Coba lagi'),
                                 ),
-                                _InfoRow(
-                                  label: 'Sumber',
-                                  value: '${memory.sourceCount}',
-                                ),
-                                _InfoRow(
-                                  label: 'Dibuat',
-                                  value: DateFormat(
-                                    'd MMM yyyy',
-                                    'id_ID',
-                                  ).format(memory.createdAt),
-                                ),
-                                if (memory.lastConfirmedAt != null)
-                                  _InfoRow(
-                                    label: 'Dikonfirmasi',
-                                    value: DateFormat(
-                                      'd MMM yyyy',
-                                      'id_ID',
-                                    ).format(memory.lastConfirmedAt!),
-                                  ),
                               ],
                             ),
                           ),
-                          if (memory.conflictsWith.isNotEmpty) ...[
-                            const SizedBox(height: 16),
-                            SoftCard(
-                              color: AppColors.accentSoft,
-                              shadow: false,
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    AppIcons.compare,
+                        )
+                      : memory == null
+                      ? const Center(child: Text('Memory tidak ditemukan.'))
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                StatusChip(
+                                  label: _statusLabel(memory.status),
+                                  color: _statusColor(memory.status),
+                                  background: _statusColor(memory.status)
+                                      .withValues(alpha: 0.12),
+                                ),
+                                if (memory.isSensitive)
+                                  const StatusChip(
+                                    label: 'Sensitif',
                                     color: AppColors.warning,
+                                    background: AppColors.accentSoft,
+                                    icon: AppIcons.lock,
                                   ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      'Memory ini memiliki ${memory.conflictsWith.length} catatan yang tampak bertentangan. '
-                                      'Keduanya tetap disimpan untuk kamu tinjau.',
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(height: 1.45),
+                                StatusChip(
+                                  label:
+                                      '${(memory.confidence * 100).round()}% yakin',
+                                  color: AppColors.primary,
+                                  background: AppColors.primaryContainer,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              memory.content,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                height: 1.45,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                FilledButton.icon(
+                                  onPressed:
+                                      _working || memory.status == 'active'
+                                      ? null
+                                      : () => _feedback('confirm'),
+                                  icon: const Icon(AppIcons.check, size: 16),
+                                  label: const Text('Konfirmasi'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: _working ? null : _correct,
+                                  icon: const Icon(AppIcons.edit, size: 16),
+                                  label: const Text('Koreksi'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed:
+                                      _working || memory.status == 'rejected'
+                                      ? null
+                                      : () => _feedback('reject'),
+                                  icon: const Icon(AppIcons.close, size: 16),
+                                  label: const Text('Tolak'),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            SoftCard(
+                              color: AppColors.surfaceAlt,
+                              child: Column(
+                                children: [
+                                  _InfoRow(
+                                    label: 'Kategori',
+                                    value: memory.category == null
+                                        ? 'Belum ada'
+                                        : memoryCategoryLabel(memory.category),
+                                  ),
+                                  _InfoRow(
+                                    label: 'Sumber',
+                                    value: '${memory.sourceCount}',
+                                  ),
+                                  _InfoRow(
+                                    label: 'Dibuat',
+                                    value: DateFormat(
+                                      'd MMM yyyy',
+                                      'id_ID',
+                                    ).format(memory.createdAt),
+                                  ),
+                                  if (memory.lastConfirmedAt != null)
+                                    _InfoRow(
+                                      label: 'Dikonfirmasi',
+                                      value: DateFormat(
+                                        'd MMM yyyy',
+                                        'id_ID',
+                                      ).format(memory.lastConfirmedAt!),
                                     ),
-                                  ),
                                 ],
                               ),
                             ),
-                          ],
-                          const SizedBox(height: 20),
-                          Text(
-                            'Sumber memory',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          if (memory.sources.isEmpty)
-                            Text(
-                              'Belum ada sumber yang tersedia.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppColors.muted,
-                              ),
-                            )
-                          else
-                            for (final source in memory.sources)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: SoftCard(
-                                  padding: const EdgeInsets.all(14),
-                                  shadow: false,
-                                  border: true,
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(
-                                        source.sourceType == 'journal'
-                                            ? AppIcons.journal
-                                            : AppIcons.chat,
-                                        size: 17,
-                                        color: AppColors.primary,
+                            if (memory.conflictsWith.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              SoftCard(
+                                color: AppColors.accentSoft,
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      AppIcons.compare,
+                                      color: AppColors.warning,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        'Memory ini memiliki ${memory.conflictsWith.length} catatan yang tampak bertentangan. '
+                                        'Keduanya tetap disimpan untuk kamu tinjau.',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(height: 1.45),
                                       ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              source.sourceDeleted
-                                                  ? 'Sumber telah dihapus.'
-                                                  : (source.excerpt ??
-                                                        'Sumber ${source.sourceType}'),
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    height: 1.45,
-                                                    color: source.sourceDeleted
-                                                        ? AppColors.muted
-                                                        : null,
-                                                  ),
-                                            ),
-                                            if (source.sourceDate != null) ...[
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                DateFormat(
-                                                  'd MMM yyyy',
-                                                  'id_ID',
-                                                ).format(source.sourceDate!),
-                                                style: theme
-                                                    .textTheme
-                                                    .labelSmall
-                                                    ?.copyWith(
-                                                      color: AppColors.muted,
-                                                    ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                        ],
-                      ),
-              ),
-            ],
+                            ],
+                            const SizedBox(height: 20),
+                            Text(
+                              'Sumber memory',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            if (memory.sources.isEmpty)
+                              Text(
+                                'Belum ada sumber yang tersedia.',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.muted,
+                                ),
+                              )
+                            else
+                              for (final source in memory.sources)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: SoftCard(
+                                    padding: const EdgeInsets.all(14),
+                                    border: true,
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(
+                                          source.sourceType == 'journal'
+                                              ? AppIcons.journal
+                                              : AppIcons.chat,
+                                          size: 17,
+                                          color: AppColors.primary,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                source.sourceDeleted
+                                                    ? 'Sumber telah dihapus.'
+                                                    : (source.excerpt ??
+                                                          (source.sourceType ==
+                                                                  'journal'
+                                                              ? 'Sumber jurnal'
+                                                              : 'Sumber percakapan')),
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      height: 1.45,
+                                                      color:
+                                                          source.sourceDeleted
+                                                          ? AppColors.muted
+                                                          : null,
+                                                    ),
+                                              ),
+                                              if (source.sourceDate !=
+                                                  null) ...[
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  DateFormat(
+                                                    'd MMM yyyy',
+                                                    'id_ID',
+                                                  ).format(source.sourceDate!),
+                                                  style: theme
+                                                      .textTheme
+                                                      .labelSmall
+                                                      ?.copyWith(
+                                                        color: AppColors.muted,
+                                                      ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -464,7 +484,8 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
       'active' => 'Aktif',
       'rejected' => 'Ditolak',
       'superseded' => 'Digantikan',
-      _ => value,
+      'deleted' => 'Dihapus',
+      _ => 'Lainnya',
     };
   }
 

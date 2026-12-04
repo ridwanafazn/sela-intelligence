@@ -339,7 +339,6 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
         if (entries.isEmpty)
           SoftCard(
             color: AppColors.surfaceAlt,
-            shadow: false,
             padding: const EdgeInsets.all(18),
             child: Row(
               children: [
@@ -413,7 +412,7 @@ class _DayCell extends StatelessWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: foreground,
                   fontWeight: selected || isToday
-                      ? FontWeight.w800
+                      ? FontWeight.w700
                       : FontWeight.w600,
                 ),
               ),
@@ -476,7 +475,7 @@ class _CalendarEntryTile extends StatelessWidget {
                   DateFormat('d').format(DateTime.parse(entry.entryDate)),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(

@@ -28,7 +28,6 @@ class OfflineNotice extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: SoftCard(
         color: AppColors.surfaceAlt,
-        shadow: false,
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [

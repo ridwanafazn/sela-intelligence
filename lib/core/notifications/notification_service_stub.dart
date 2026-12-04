@@ -15,6 +15,15 @@ class StubNotificationService implements NotificationService {
 
   @override
   Future<void> cancelInsightReminder() async {}
+
+  @override
+  Future<void> scheduleDailyReminder({
+    required int hour,
+    required int minute,
+  }) async {}
+
+  @override
+  Future<void> cancelDailyReminder() async {}
 }
 
 NotificationService createNotificationService() {

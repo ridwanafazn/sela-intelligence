@@ -270,7 +270,6 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                             const SizedBox(height: 16),
                             SoftCard(
                               color: AppColors.surfaceAlt,
-                              shadow: false,
                               child: Column(
                                 children: [
                                   _InfoRow(

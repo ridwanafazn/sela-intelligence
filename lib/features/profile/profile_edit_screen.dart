@@ -199,8 +199,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             label: 'Simpan profil',
                             icon: AppIcons.check,
                             loading: _saving,
-                            gradient: AppColors.primaryGradient,
-                            foregroundColor: Colors.white,
                             onPressed: _saving ? null : _save,
                           ),
                         ],

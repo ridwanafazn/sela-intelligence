@@ -52,7 +52,7 @@ class ApiException implements Exception {
       return 'Password salah.';
     }
     if (isUnauthenticated) {
-      return 'Sesi Anda berakhir. Silakan masuk lagi.';
+      return 'Sesimu berakhir. Silakan masuk lagi.';
     }
     if (isRateLimited) {
       return 'Terlalu banyak percobaan. Coba lagi sebentar.';
@@ -63,10 +63,26 @@ class ApiException implements Exception {
     if (statusCode != null && statusCode! >= 500) {
       return 'Server sedang bermasalah. Coba lagi.';
     }
-    if (code == 'CONNECTION_ERROR' || code == 'TIMEOUT') {
-      return 'Tidak bisa terhubung ke server. Periksa koneksi internet.';
+    // Pesan yang ditulis aplikasi sendiri sudah berbahasa Indonesia.
+    if (code == 'INVALID_RESPONSE' || code == 'LOCAL_CONFLICT') {
+      return message;
     }
-    return message.isEmpty ? 'Terjadi kesalahan.' : message;
+    // Pesan dari server berbahasa Inggris, jadi tidak pernah ditampilkan.
+    return switch (code) {
+      'CONNECTION_ERROR' || 'TIMEOUT' || 'NETWORK_ERROR' =>
+        'Tidak bisa terhubung ke server. Periksa koneksi internet.',
+      'VALIDATION_ERROR' => 'Isian belum sesuai. Periksa lalu coba lagi.',
+      'EMAIL_NOT_VERIFIED' => 'Verifikasi emailmu dulu untuk melanjutkan.',
+      'INVALID_TOKEN' => 'Token tidak valid atau sudah kedaluwarsa.',
+      'NOT_FOUND' => 'Data tidak ditemukan.',
+      'CONFLICT' =>
+        'Data ini sudah ada atau sedang diproses. Muat ulang, lalu coba lagi.',
+      'VERSION_CONFLICT' => 'Data ini sudah berubah. Muat ulang dulu.',
+      'IDEMPOTENCY_KEY_REUSED' => 'Permintaan ini sudah dikirim. Coba lagi.',
+      'ACCOUNT_DELETION_PENDING' => 'Akun ini sedang dalam proses dihapus.',
+      'PAYLOAD_TOO_LARGE' => 'Tulisannya terlalu panjang untuk dikirim.',
+      _ => 'Terjadi kesalahan. Coba lagi.',
+    };
   }
 
   factory ApiException.fromDio(DioException error) {

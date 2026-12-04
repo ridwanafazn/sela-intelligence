@@ -7,6 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/auth/auth_controller.dart';
 import '../core/providers.dart';
 import '../features/journal/sync_controller.dart';
+import '../features/security/app_lock.dart';
+import '../features/security/daily_reminder.dart';
+import '../features/security/lock_gate.dart';
+import 'app_frame.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
@@ -57,6 +61,8 @@ class _SelaAppState extends ConsumerState<SelaApp> with WidgetsBindingObserver {
       if (next.status == AuthStatus.unauthenticated &&
           previous?.status == AuthStatus.authenticated) {
         ref.read(syncControllerProvider.notifier).reset();
+        ref.invalidate(appLockProvider);
+        ref.invalidate(dailyReminderProvider);
       }
     });
 
@@ -72,6 +78,7 @@ class _SelaAppState extends ConsumerState<SelaApp> with WidgetsBindingObserver {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: (_, child) => AppFrame(child: LockGate(child: child!)),
     );
   }
 }

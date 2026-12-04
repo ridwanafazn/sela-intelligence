@@ -122,7 +122,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                 value: adult,
                 onChanged: (value) =>
                     setDialogState(() => adult = value ?? false),
-                title: const Text('Saya berusia 18 tahun atau lebih'),
+                title: const Text('Aku berusia 18 tahun atau lebih'),
               ),
               const SizedBox(height: 6),
               Text(
@@ -255,7 +255,6 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                             const SizedBox(height: 14),
                             SoftCard(
                               color: AppColors.accentSoft,
-                              shadow: false,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -371,7 +370,6 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                             const SizedBox(height: 14),
                             SoftCard(
                               color: AppColors.surfaceAlt,
-                              shadow: false,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

@@ -61,7 +61,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } on ApiException catch (error) {
       if (mounted) {
-        setState(() => _error = error.userMessage);
+        setState(
+          () => _error = error.isConflict
+              ? 'Email ini sudah terdaftar. Silakan masuk.'
+              : error.userMessage,
+        );
       }
     } catch (_) {
       if (mounted) {
@@ -100,24 +104,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                 ),
                 const SizedBox(height: 26),
-                Text.rich(
-                  TextSpan(
-                    style: theme.textTheme.displaySmall,
-                    children: [
-                      const TextSpan(text: 'Mulai ruang\n'),
-                      TextSpan(
-                        text: 'refleksi',
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          color: AppColors.accent,
-                        ),
-                      ),
-                      const TextSpan(text: ' Anda.'),
-                    ],
-                  ),
+                Text(
+                  'Mulai ruang refleksimu.',
+                  style: theme.textTheme.displaySmall,
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Nama tampilan bisa diubah nanti. Gunakan email yang Anda kendalikan.',
+                  'Nama tampilan bisa diubah nanti. Gunakan email yang kamu kendalikan.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.muted,
                     height: 1.6,
@@ -245,8 +238,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         GradientButton(
                           label: 'Daftar',
                           loading: _loading,
-                          gradient: AppColors.primaryGradient,
-                          foregroundColor: Colors.white,
                           onPressed: _loading ? null : _submit,
                         ),
                         const SizedBox(height: 6),
@@ -276,22 +267,10 @@ class _BackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onPressed,
-        child: Ink(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            shape: BoxShape.circle,
-            boxShadow: AppColors.cardShadow,
-          ),
-          child: const Icon(AppIcons.arrowBack, size: 20),
-        ),
-      ),
+    return IconButton(
+      tooltip: 'Kembali',
+      onPressed: onPressed,
+      icon: const Icon(AppIcons.arrowBack),
     );
   }
 }

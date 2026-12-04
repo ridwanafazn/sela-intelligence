@@ -10,18 +10,26 @@ import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import 'journal_models.dart';
+import 'journal_templates.dart';
 import 'offline_journal_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
-import 'package:sela/shared/widgets/current_rule.dart';
 
 enum _SaveState { idle, saving, saved, failed }
 
 class JournalEditorScreen extends ConsumerStatefulWidget {
-  const JournalEditorScreen({super.key, this.entry, this.entryId});
+  const JournalEditorScreen({
+    super.key,
+    this.entry,
+    this.entryId,
+    this.templateId,
+  });
 
   final JournalEntry? entry;
   final String? entryId;
+
+  /// Opening line for a new page; ignored when an entry is being edited.
+  final String? templateId;
 
   @override
   ConsumerState<JournalEditorScreen> createState() =>
@@ -30,7 +38,8 @@ class JournalEditorScreen extends ConsumerStatefulWidget {
 
 class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   final _titleController = TextEditingController();
-  final _contentController = TextEditingController();
+  final _contentController = _TemplateTextController();
+  final _contentFocus = FocusNode();
   final Uuid _uuid = const Uuid();
 
   JournalEntry? _entry;
@@ -57,6 +66,15 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     } else if ((widget.entryId ?? '').isNotEmpty) {
       _loading = true;
       Future.microtask(_loadEntry);
+    } else {
+      final template = JournalTemplate.byId(widget.templateId);
+      if (template != null) {
+        final line = '${template.prefix} ';
+        _contentController.value = TextEditingValue(
+          text: line,
+          selection: TextSelection.collapsed(offset: line.length),
+        );
+      }
     }
   }
 
@@ -65,6 +83,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     _debounce?.cancel();
     _titleController.dispose();
     _contentController.dispose();
+    _contentFocus.dispose();
     super.dispose();
   }
 
@@ -113,6 +132,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   void _onChanged(String _) {
     setState(() {
       _dirty = true;
+      if (!_conflict) _error = null;
       if (_saveState == _SaveState.saved) {
         _saveState = _SaveState.idle;
       }
@@ -122,7 +142,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
 
   void _scheduleAutosave() {
     _debounce?.cancel();
-    if (_conflict || _contentController.text.trim().isEmpty) {
+    if (_conflict || !JournalTemplate.hasOwnWords(_contentController.text)) {
       return;
     }
     _debounce = Timer(const Duration(seconds: 2), () {
@@ -271,7 +291,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   }
 
   Future<void> _publish() async {
-    if (_contentController.text.trim().isEmpty) {
+    if (!JournalTemplate.hasOwnWords(_contentController.text)) {
       setState(() {
         _error = 'Tulis sesuatu sebelum menerbitkan.';
         _saveState = _SaveState.failed;
@@ -279,6 +299,29 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       return;
     }
     await _persist(status: 'active', popOnSuccess: true);
+  }
+
+  void _useTemplate(JournalTemplate template) {
+    final text = _contentController.text;
+    final start = RegExp(
+      '^${RegExp.escape(template.prefix)}',
+      multiLine: true,
+    ).firstMatch(text)?.start;
+    if (start != null) {
+      final end = text.indexOf('\n', start);
+      _contentController.selection = TextSelection.collapsed(
+        offset: end < 0 ? text.length : end,
+      );
+    } else {
+      final base = text.trimRight();
+      final next = '${base.isEmpty ? '' : '$base\n'}${template.prefix} ';
+      _contentController.value = TextEditingValue(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+      );
+      _onChanged(next);
+    }
+    _contentFocus.requestFocus();
   }
 
   Future<void> _confirmDiscard() async {
@@ -294,7 +337,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Simpan perubahan?'),
         content: const Text(
-          'Anda punya perubahan yang belum diterbitkan. '
+          'Kamu punya perubahan yang belum diterbitkan. '
           'Simpan sebagai draf agar tidak hilang.',
         ),
         actions: [
@@ -345,7 +388,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
           title: const Text('Muat ulang jurnal?'),
           content: const Text(
             'Perubahan lokal yang belum disimpan akan hilang. '
-            'Versi terbaru dari server akan ditampilkan.',
+            'Versi terbaru dari akunmu akan ditampilkan.',
           ),
           actions: [
             TextButton(
@@ -383,6 +426,10 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       }
     }
   }
+
+  /// An existing entry that could not be fetched: there is no page to show.
+  bool get _loadFailed =>
+      _error != null && _entry == null && (widget.entryId ?? '').isNotEmpty;
 
   String get _saveLabel {
     if (_loading) {
@@ -469,16 +516,16 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                   child: Row(
                     children: [
-                      _EditorCircleButton(
-                        icon: AppIcons.arrowBack,
+                      IconButton(
+                        icon: const Icon(AppIcons.arrowBack),
                         tooltip: 'Kembali',
                         onPressed: _handleBack,
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: _StatusPill(
+                          child: _SaveStatus(
                             icon: _saveIcon,
                             label: _saveLabel,
                             color: _saveColor(context),
@@ -496,7 +543,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                 Expanded(
                   child: _loading
                       ? const Center(child: CircularProgressIndicator())
-                      : _error != null && _entry == null
+                      : _loadFailed
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.all(24),
@@ -523,7 +570,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                 textInputAction: TextInputAction.next,
                                 onChanged: _onChanged,
                                 style: const TextStyle(
-                                  fontFamily: 'InterTight',
+                                  fontFamily: 'Figtree',
                                   fontSize: 24,
                                   height: 1.25,
                                   fontWeight: FontWeight.w700,
@@ -541,10 +588,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                   contentPadding: EdgeInsets.zero,
                                 ),
                               ),
-                              const Padding(
-                                padding: EdgeInsets.only(top: 12, bottom: 14),
-                                child: CurrentRule(width: 38, height: 3),
-                              ),
+                              const Divider(height: 25),
                               if (_error != null)
                                 Container(
                                   width: double.infinity,
@@ -576,6 +620,8 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                               Expanded(
                                 child: TextField(
                                   controller: _contentController,
+                                  focusNode: _contentFocus,
+                                  autofocus: widget.templateId != null,
                                   expands: true,
                                   maxLines: null,
                                   minLines: null,
@@ -583,14 +629,14 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                   textAlignVertical: TextAlignVertical.top,
                                   onChanged: _onChanged,
                                   style: const TextStyle(
-                                    fontFamily: 'Inter',
-                                    fontSize: 18,
-                                    height: 1.8,
+                                    fontFamily: 'Figtree',
+                                    fontSize: 16.5,
+                                    height: 1.7,
                                     color: AppColors.ink,
                                   ),
                                   decoration: const InputDecoration(
                                     hintText:
-                                        'Apa yang ingin Anda catat hari ini?',
+                                        'Apa yang ingin kamu catat hari ini?',
                                     border: InputBorder.none,
                                     enabledBorder: InputBorder.none,
                                     focusedBorder: InputBorder.none,
@@ -605,6 +651,14 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                           ),
                         ),
                 ),
+                if (!_loading && !_loadFailed)
+                  ListenableBuilder(
+                    listenable: _contentController,
+                    builder: (context, _) => _TemplateBar(
+                      used: JournalTemplate.usedIn(_contentController.text),
+                      onPick: _useTemplate,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -614,44 +668,64 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   }
 }
 
-class _EditorCircleButton extends StatelessWidget {
-  const _EditorCircleButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
+class _TemplateTextController extends TextEditingController {
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) => JournalTemplate.span(text, style);
+}
 
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
+/// The four opening lines, within thumb reach above the keyboard.
+class _TemplateBar extends StatelessWidget {
+  const _TemplateBar({required this.used, required this.onPick});
+
+  final List<JournalTemplate> used;
+  final ValueChanged<JournalTemplate> onPick;
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: onPressed,
-          child: Ink(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              shape: BoxShape.circle,
-              boxShadow: AppColors.cardShadow,
-            ),
-            child: Icon(icon, size: 20),
-          ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.outlineSoft)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Row(
+          children: [
+            for (final template in JournalTemplate.all)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ActionChip(
+                  avatar: Icon(
+                    used.contains(template) ? AppIcons.check : AppIcons.plus,
+                    size: 16,
+                    color: template.color,
+                  ),
+                  label: Text(template.label),
+                  labelStyle: TextStyle(
+                    fontFamily: 'Figtree',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: template.color,
+                  ),
+                  backgroundColor: template.tint,
+                  side: BorderSide.none,
+                  onPressed: () => onPick(template),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({
+class _SaveStatus extends StatelessWidget {
+  const _SaveStatus({
     required this.icon,
     required this.label,
     required this.color,
@@ -663,34 +737,25 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 190),
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: color),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Figtree',
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: color,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -703,38 +768,9 @@ class _PublishButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: enabled ? 1 : 0.45,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: enabled ? onPressed : null,
-          child: Ink(
-            height: 42,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.primary, AppColors.primaryDeep],
-              ),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Center(
-              child: Text(
-                'Terbitkan',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return FilledButton(
+      onPressed: enabled ? onPressed : null,
+      child: const Text('Terbitkan'),
     );
   }
 }

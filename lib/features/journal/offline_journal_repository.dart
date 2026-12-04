@@ -219,7 +219,7 @@ class OfflineJournalRepository implements JournalRepository {
     final cached = await _store.find(id);
     if (cached?.conflict == true) {
       throw const ApiException(
-        code: 'CONFLICT',
+        code: 'LOCAL_CONFLICT',
         message: 'Jurnal ini memiliki konflik sinkronisasi.',
         statusCode: 409,
       );

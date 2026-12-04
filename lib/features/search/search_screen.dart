@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
@@ -280,7 +281,7 @@ class _SearchResultCard extends StatelessWidget {
       'memory' => 'Memory',
       'insight' => 'Insight',
       'analysis' => 'Analisis',
-      _ => result.type,
+      _ => 'Lainnya',
     };
     return SoftCard(
       onTap: onTap,
@@ -306,7 +307,7 @@ class _SearchResultCard extends StatelessWidget {
               const Spacer(),
               if (result.date.isNotEmpty)
                 Text(
-                  result.date,
+                  _formatDate(result.date),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: AppColors.muted,
                   ),
@@ -331,4 +332,9 @@ class _SearchResultCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _formatDate(String value) {
+  final date = DateTime.tryParse(value);
+  return date == null ? value : DateFormat('d MMM yyyy', 'id_ID').format(date);
 }

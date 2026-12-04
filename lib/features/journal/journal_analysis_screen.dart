@@ -91,7 +91,9 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
       }
       setState(() {
         _requesting = false;
-        _statusMessage = error.userMessage;
+        _statusMessage = error.isConflict
+            ? 'Analisis untuk jurnal ini sudah ada, atau jurnalnya belum diterbitkan.'
+            : error.userMessage;
       });
     } catch (_) {
       if (mounted) {
@@ -262,7 +264,6 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                             if (analysis.stale)
                               SoftCard(
                                 color: AppColors.accentSoft,
-                                shadow: false,
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -299,12 +300,6 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                     analysis.confidenceLabel,
                                   ).withValues(alpha: 0.12),
                                 ),
-                                StatusChip(
-                                  label:
-                                      'Versi ${analysis.journalVersion}/${analysis.currentJournalVersion}',
-                                  color: AppColors.primary,
-                                  background: AppColors.primaryContainer,
-                                ),
                               ],
                             ),
                             const SizedBox(height: 16),
@@ -330,7 +325,6 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                               ),
                             SoftCard(
                               color: AppColors.violetSoft,
-                              shadow: false,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -355,7 +349,6 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: SoftCard(
                                   padding: const EdgeInsets.all(14),
-                                  shadow: false,
                                   border: true,
                                   child: Row(
                                     crossAxisAlignment:
@@ -383,7 +376,6 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                             const SizedBox(height: 12),
                             SoftCard(
                               color: AppColors.accentSoft,
-                              shadow: false,
                               child: Row(
                                 children: [
                                   if (_requesting)

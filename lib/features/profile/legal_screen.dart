@@ -43,7 +43,6 @@ class LegalScreen extends StatelessWidget {
                   children: [
                     SoftCard(
                       color: AppColors.accentSoft,
-                      shadow: false,
                       child: Text(
                         'Draf beta. Dokumen final menunggu review legal sebelum publik.',
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -72,7 +71,7 @@ class LegalScreen extends StatelessWidget {
                     ),
                     _Section(
                       title: 'Ekspor data',
-                      body: 'Kamu dapat mengunduh salinan data dalam format JSON. Ekspor tidak menyertakan password hash, refresh-token hash, atau token autentikasi.',
+                      body: 'Ekspor salinan data dalam format JSON belum tersedia di aplikasi Android. Ekspor tidak menyertakan password hash, refresh-token hash, atau token autentikasi.',
                     ),
                     _Section(
                       title: 'Penghapusan akun',

@@ -138,7 +138,7 @@ void main() {
     );
     expect(
       expiredSession.userMessage,
-      'Sesi Anda berakhir. Silakan masuk lagi.',
+      'Sesimu berakhir. Silakan masuk lagi.',
     );
   });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,10 +10,9 @@ import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
-import '../../shared/widgets/soft_orb.dart';
+import '../../shared/widgets/sela_mark.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
-import 'package:sela/shared/widgets/current_rule.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -83,40 +83,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 Row(
                   children: [
-                    const CurrentRule(width: 4, height: 38, radius: 2),
-                    const SizedBox(width: 11),
+                    const SelaMark(size: 34),
+                    const SizedBox(width: 10),
                     Text(
                       'SELA',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        letterSpacing: 2.5,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        letterSpacing: 3,
                       ),
-                    ),
-                    const Spacer(),
-                    const SoftOrb(
-                      size: 42,
-                      colors: [AppColors.violet, AppColors.sky],
                     ),
                   ],
                 ),
                 const SizedBox(height: 34),
-                Text.rich(
-                  TextSpan(
-                    style: theme.textTheme.displaySmall,
-                    children: [
-                      const TextSpan(text: 'Selamat datang\n'),
-                      TextSpan(
-                        text: 'kembali',
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          color: AppColors.accent,
-                        ),
-                      ),
-                      const TextSpan(text: '.'),
-                    ],
-                  ),
+                Text(
+                  'Selamat datang kembali.',
+                  style: theme.textTheme.displaySmall,
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Lanjutkan ruang refleksi Anda. Tidak ada yang perlu ditunjukkan ke siapa pun.',
+                  'Lanjutkan ruang refleksimu. Tidak ada yang perlu ditunjukkan ke siapa pun.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.muted,
                     height: 1.6,
@@ -186,8 +170,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         GradientButton(
                           label: 'Masuk',
                           loading: _loading,
-                          gradient: AppColors.primaryGradient,
-                          foregroundColor: Colors.white,
                           onPressed: _loading ? null : _submit,
                         ),
                         const SizedBox(height: 6),
@@ -213,12 +195,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
-                Text(
-                  'Gunakan data sintetis saat pengembangan. Jangan menulis jurnal asli di lingkungan lokal.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall,
-                ),
+                if (kDebugMode) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    'Gunakan data sintetis saat pengembangan. Jangan menulis jurnal asli di lingkungan lokal.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
               ],
             ),
           ),

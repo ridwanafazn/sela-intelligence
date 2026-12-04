@@ -9,4 +9,9 @@ abstract class NotificationService {
   });
 
   Future<void> cancelInsightReminder();
+
+  /// A writing nudge at the same time every day.
+  Future<void> scheduleDailyReminder({required int hour, required int minute});
+
+  Future<void> cancelDailyReminder();
 }

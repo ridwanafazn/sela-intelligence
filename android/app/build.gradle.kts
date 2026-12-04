@@ -13,6 +13,10 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// SELA_PROTO=1 builds the design prototype as a second app, so it never
+// replaces the installed SELA or touches its data.
+val isPrototype = System.getenv("SELA_PROTO") == "1"
+
 android {
     namespace = "com.ridwanafazn.sela"
     compileSdk = flutter.compileSdkVersion
@@ -37,7 +41,13 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        if (isPrototype) applicationIdSuffix = ".proto"
+        manifestPlaceholders["appLabel"] = if (isPrototype) "SELA Coba" else "SELA"
     }
+
+    // The prototype also gets a cold launcher background, without touching
+    // the shipping resources.
+    if (isPrototype) sourceSets.getByName("release").res.srcDir("src/proto/res")
 
     signingConfigs {
         create("release") {

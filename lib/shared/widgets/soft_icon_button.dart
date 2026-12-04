@@ -9,45 +9,23 @@ class SoftIconButton extends StatelessWidget {
     required this.onPressed,
     this.tooltip,
     this.danger = false,
+    this.color,
   });
 
   final IconData icon;
   final VoidCallback? onPressed;
   final String? tooltip;
   final bool danger;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final color = danger ? AppColors.error : AppColors.primary;
-    final button = Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.outlineSoft),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Icon(icon, size: 18, color: color),
-          ),
-        ),
-      ),
-    );
-    final semantics = Semantics(button: true, label: tooltip, child: button);
-    if (tooltip == null) {
-      return button;
-    }
-    return Tooltip(
-      message: tooltip!,
-      excludeFromSemantics: true,
-      child: semantics,
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      iconSize: 22,
+      color: color ?? (danger ? AppColors.error : AppColors.ink),
+      icon: Icon(icon),
     );
   }
 }

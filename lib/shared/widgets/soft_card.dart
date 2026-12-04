@@ -2,54 +2,40 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 
+/// A flat block with a hairline. No shadow.
 class SoftCard extends StatelessWidget {
   const SoftCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(14),
     this.onTap,
-    this.gradient,
     this.color = AppColors.surface,
-    this.border = false,
-    this.radius = 22,
-    this.shadow = true,
+    this.border = true,
+    this.radius = 12,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
-  final Gradient? gradient;
   final Color color;
   final bool border;
   final double radius;
-  final bool shadow;
 
   @override
   Widget build(BuildContext context) {
-    final decoration = BoxDecoration(
-      color: gradient == null ? color : null,
-      gradient: gradient,
-      borderRadius: BorderRadius.circular(radius),
-      border: border ? Border.all(color: AppColors.outlineSoft) : null,
-      boxShadow: shadow ? AppColors.cardShadow : null,
-    );
-
-    final content = Container(
-      padding: padding,
-      decoration: decoration,
-      child: child,
-    );
-
-    if (onTap == null) {
-      return content;
-    }
-
     return Material(
-      color: Colors.transparent,
-      child: InkWell(
+      color: color,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
+        // A tinted block carries itself; only white needs the edge.
+        side: border && color == AppColors.surface
+            ? const BorderSide(color: AppColors.outlineSoft)
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: onTap,
-        child: content,
+        child: Padding(padding: padding, child: child),
       ),
     );
   }

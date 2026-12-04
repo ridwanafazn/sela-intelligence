@@ -12,6 +12,7 @@ import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
+import 'memory_labels.dart';
 import 'memory_models.dart';
 import 'memory_repository.dart';
 
@@ -221,7 +222,6 @@ class _MemoryListScreenState extends ConsumerState<MemoryListScreen> {
                       const SizedBox(height: 4),
                       SoftCard(
                         color: AppColors.surfaceAlt,
-                        shadow: false,
                         child: Row(
                           children: [
                             Expanded(
@@ -389,7 +389,7 @@ class _MemoryCard extends StatelessWidget {
             children: [
               if (item.category != null)
                 Text(
-                  item.category!,
+                  memoryCategoryLabel(item.category),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: AppColors.primary,
                   ),
@@ -416,7 +416,8 @@ class _MemoryCard extends StatelessWidget {
       'active' => 'Aktif',
       'rejected' => 'Ditolak',
       'superseded' => 'Digantikan',
-      _ => value,
+      'deleted' => 'Dihapus',
+      _ => 'Lainnya',
     };
   }
 

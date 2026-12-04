@@ -34,7 +34,9 @@ not persist journal content because offline mode is disabled there.
   data are deleted.
 - Backups follow the configured retention window and are protected from
   unauthorized access.
-- Users can export their data before deletion.
+- Users can export their data before deletion. Note (2026-12-04): the Android
+  app cannot download the export file yet; this must be fixed or disclosed
+  before release.
 
 ## Sharing
 

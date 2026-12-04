@@ -50,18 +50,14 @@ Implemented in this repository:
 - Accessibility semantics on primary controls and journal tiles.
 - Legal/privacy and deletion disclosure screens.
 - Welcome and privacy/AI onboarding.
-- Matte app icon: warm ivory field, two mirrored navy page-like forms separated
-  by a tighter interval; no text, dot, gradient, or gloss; adaptive Android icon
-  and legacy mipmaps.
+- Flat app icon: cobalt field, two mirrored white page-like forms; no text, dot,
+  gradient, or gloss; adaptive Android icon and legacy mipmaps.
 - Portfolio screenshot set in `assets/portfolio/` using the synthetic Raka
   Pratama persona across five weeks, with weekly and monthly insights.
-- Night Periwinkle design system: off-white light, deep navy panels,
-  periwinkle/lavender tints, floating indigo pill navigation, matte surfaces,
-  Material Symbols Rounded, and bundled Inter Tight + Inter fonts.
-- Compact density pass: 31 px display type, 18.5 px screen titles, 13.5 px body,
-  20 dp page padding, 14 dp card padding, and a 50 dp primary button so the UI
-  stays readable without feeling zoomed on the Galaxy A35.
-- 38 unit and widget tests for auth, models, router boot, autosave, consent,
+- Light, flat, cobalt design system (`DESIGN.md`): Figtree static cuts,
+  Material Symbols Rounded, writing templates, daily reminder, and PIN app lock.
+  Checked in a web browser and an Android emulator, not yet on a phone.
+- 57 unit and widget tests for app lock, reminder, templates, auth, models, router boot, autosave, consent,
   phase-2 screens, offline sync, read cache, memory graph, and Companion
   citations.
 
@@ -116,20 +112,14 @@ See `docs/README.md` for the documentation map.
 - `flutter_secure_storage` for tokens.
 - `shared_preferences` reserved for non-sensitive preferences.
 - `intl` and Flutter localizations for Indonesian.
-- Inter Tight for display, screen titles, and journal titles; Inter for UI and
-  long-form journal content.
+- Figtree (OFL), static cuts from `github.com/erikdkennedy/figtree`, for
+  display, UI, and long-form journal content.
 - Material Symbols Rounded for the icon family.
 
 ## Design direction
 
-**Night Periwinkle.** Off-white light, deep navy ink, periwinkle and lavender
-washes, indigo actions, generous 26 dp surfaces, a floating indigo pill
-navigation bar, and a violet-to-periwinkle current rule as the recurring
-signature. Everything is matte: no glossy highlights, specular orbs, glass, or
-colored glow. The character is calm and premium like Sort AI's color world,
-without warm cream, yellow, or streak/score mechanics.
-
-`DESIGN.md` holds the tokens, type scale, shape, motion, and anti-patterns.
+**Terang, datar, kobalt.** Light mode, flat colour with a job, no gradients,
+gloss, or shadows. `DESIGN.md` holds the tokens, type, sizes, and rules;
 `PRODUCT.md` holds product truth and phase context.
 
 ## Run the backend locally
@@ -209,6 +199,36 @@ node tool/cdp_screenshot.mjs <url> <output.png> 9223 390 844
 ```
 
 `tool/cdp_flow.mjs` drives the login and core screens against a local backend.
+
+## Preview without a server
+
+`lib/demo/main_demo.dart` runs the real screens in a browser with synthetic
+data only. It is never imported by `lib/main.dart`.
+
+```powershell
+flutter build web -t lib/demo/main_demo.dart --dart-define=SKIP_SPLASH=true --no-web-resources-cdn
+```
+
+```powershell
+python -m http.server 8765 --bind 127.0.0.1 --directory build/web
+```
+
+Switches: `LOGGED_OUT`, `SKIP_SPLASH`, `LOCKED` (PIN 2580), `TEXT_SCALE`
+(browser only; it drops the status bar inset on Android).
+
+### On an Android emulator
+
+`NATIVE` keeps the real secure storage and notifications, so app lock and the
+daily reminder can be tried without a server. `SELA_PROTO=1` gives the build its
+own application ID, so it never replaces SELA. In PowerShell:
+
+```powershell
+$env:SELA_PROTO = "1"; flutter build apk --release -t lib/demo/main_demo.dart --dart-define=NATIVE=true --target-platform android-x64; Remove-Item Env:SELA_PROTO
+```
+
+This overwrites `build/app/outputs/flutter-apk/app-release.apk`. Build the
+production APK again before sharing that file. For large text, set the
+emulator's font size instead of `TEXT_SCALE`.
 
 ## Design skills
 

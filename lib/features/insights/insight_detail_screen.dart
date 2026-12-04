@@ -253,6 +253,16 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
                         children: [
+                          Text(
+                            insight.title,
+                            style: theme.textTheme.headlineMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            _periodLabel(insight),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 10),
                           Align(
                             alignment: Alignment.centerLeft,
                             child: StatusChip(
@@ -264,18 +274,6 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                               ).withValues(alpha: 0.12),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            insight.title,
-                            style: theme.textTheme.headlineMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _periodLabel(insight),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: AppColors.muted,
-                            ),
-                          ),
                           const SizedBox(height: 18),
                           Text(
                             insight.summary,
@@ -283,6 +281,10 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                               height: 1.6,
                             ),
                           ),
+                          const SizedBox(height: 24),
+                          Text('Sumber', style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 12),
+                          _EvidenceThread(insight.evidence),
                           const SizedBox(height: 20),
                           _DetailSection(
                             title: 'Observasi',
@@ -299,7 +301,6 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                             ),
                           SoftCard(
                             color: AppColors.violetSoft,
-                            shadow: false,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -319,62 +320,7 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 20),
-                          Text('Sumber', style: theme.textTheme.titleMedium),
-                          const SizedBox(height: 8),
-                          for (final item in insight.evidence)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: SoftCard(
-                                padding: const EdgeInsets.all(14),
-                                shadow: false,
-                                border: true,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Icon(
-                                      _sourceIcon(item.sourceType),
-                                      size: 17,
-                                      color: AppColors.primary,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            item.sourceDeleted
-                                                ? 'Sumber telah dihapus.'
-                                                : item.note,
-                                            style: theme.textTheme.bodySmall
-                                                ?.copyWith(
-                                                  height: 1.45,
-                                                  color: item.sourceDeleted
-                                                      ? AppColors.muted
-                                                      : null,
-                                                ),
-                                          ),
-                                          if (item.sourceDate != null) ...[
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              DateFormat(
-                                                'd MMM yyyy',
-                                                'id_ID',
-                                              ).format(item.sourceDate!),
-                                              style: theme.textTheme.labelSmall
-                                                  ?.copyWith(
-                                                    color: AppColors.muted,
-                                                  ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                          const SizedBox(height: 10),
                           const SizedBox(height: 14),
                           Text(
                             'Bagaimana insight ini terasa?',
@@ -409,7 +355,7 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                           if (insight.feedback.status != 'none') ...[
                             const SizedBox(height: 10),
                             Text(
-                              'Feedback terakhir: ${_feedbackStatus(insight.feedback.status)}',
+                              'Tanggapan terakhir: ${_feedbackStatus(insight.feedback.status)}',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: AppColors.muted,
                               ),
@@ -468,13 +414,102 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
       _ => AppColors.warning,
     };
   }
+}
 
-  IconData _sourceIcon(String type) {
-    return switch (type) {
-      'memory' => AppIcons.brain,
-      'message' => AppIcons.chat,
-      _ => AppIcons.journal,
-    };
+/// The writing behind an insight, oldest first, strung on one line.
+class _EvidenceThread extends StatelessWidget {
+  const _EvidenceThread(this.evidence);
+
+  final List<InsightEvidence> evidence;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final items = [...evidence]
+      ..sort(
+        (a, b) => (a.sourceDate ?? DateTime(9999)).compareTo(
+          b.sourceDate ?? DateTime(9999),
+        ),
+      );
+    return Column(
+      children: [
+        for (final (index, item) in items.indexed)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 14,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 3),
+                      Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.surface,
+                          border: Border.all(
+                            color: item.sourceDeleted
+                                ? AppColors.outline
+                                : AppColors.primary,
+                            width: 3.5,
+                          ),
+                        ),
+                      ),
+                      if (index < items.length - 1)
+                        Expanded(
+                          child: Container(
+                            width: 2,
+                            color: AppColors.primaryContainer,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          [
+                            if (item.sourceDate != null)
+                              DateFormat(
+                                'EEEE, d MMM',
+                                'id_ID',
+                              ).format(item.sourceDate!),
+                            if (item.sourceType == 'memory') 'Memory',
+                            if (item.sourceType == 'message') 'Percakapan',
+                            if (item.sourceDate == null &&
+                                item.sourceType == 'journal')
+                              'Jurnal',
+                          ].join(' \u00b7 '),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          item.sourceDeleted
+                              ? 'Sumber telah dihapus.'
+                              : item.note,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            height: 1.5,
+                            color: item.sourceDeleted ? AppColors.muted : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }
 

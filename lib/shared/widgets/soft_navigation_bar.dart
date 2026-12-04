@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 
@@ -14,6 +14,7 @@ class SoftNavItem {
   final String label;
 }
 
+/// The platform navigation bar, docked, with a hairline above it.
 class SoftNavigationBar extends StatelessWidget {
   const SoftNavigationBar({
     super.key,
@@ -28,72 +29,22 @@ class SoftNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: AppColors.outlineSoft),
-          boxShadow: AppColors.cardShadow,
-        ),
-        child: Row(
-          children: [
-            for (var index = 0; index < items.length; index++)
-              Expanded(
-                child: Semantics(
-                  selected: currentIndex == index,
-                  button: true,
-                  label: items[index].label,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(22),
-                    onTap: () => onTap(index),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOut,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: currentIndex == index
-                            ? AppColors.primary
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            currentIndex == index
-                                ? items[index].selectedIcon
-                                : items[index].icon,
-                            size: 19,
-                            color: currentIndex == index
-                                ? Colors.white
-                                : AppColors.muted,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            items[index].label,
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 9.5,
-                              fontWeight: currentIndex == index
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              color: currentIndex == index
-                                  ? Colors.white
-                                  : AppColors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.outlineSoft)),
+      ),
+      child: NavigationBar(
+        selectedIndex: currentIndex,
+        onDestinationSelected: onTap,
+        destinations: [
+          for (final item in items)
+            NavigationDestination(
+              icon: Icon(item.icon),
+              selectedIcon: Icon(item.selectedIcon, fill: 1),
+              label: item.label,
+            ),
+        ],
       ),
     );
   }

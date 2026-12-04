@@ -1,203 +1,168 @@
-﻿import 'package:flutter/material.dart';
+import '../../shared/widgets/sela_mark.dart';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
-import '../../shared/widgets/page_frame.dart';
-import '../../shared/widgets/soft_card.dart';
-import '../../shared/widgets/soft_orb.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
+  static const _stops = [
+    (
+      'Tulis apa adanya',
+      'Isi jurnal tidak ditampilkan ke publik dan tidak masuk ke log aplikasi.',
+    ),
+    (
+      'Polanya kelihatan',
+      'Setiap insight menunjukkan sumber dan tingkat keyakinan.',
+    ),
+    (
+      'Kamu yang memutuskan',
+      'Tafsiran AI bisa kamu benarkan, koreksi, atau tolak.',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DawnBackground(
-        child: SafeArea(
-          child: PageFrame(
-            maxWidth: 540,
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 26),
-                  decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: AppColors.cardShadow,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            Container(
+              color: AppColors.primary,
+              padding: EdgeInsets.fromLTRB(
+                24,
+                MediaQuery.paddingOf(context).top + 28,
+                24,
+                28,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 4,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Colors.white, AppColors.ice],
-                              ),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          const SizedBox(width: 11),
-                          Text(
-                            'SELA',
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: Colors.white,
-                              letterSpacing: 3,
-                            ),
-                          ),
-                          const Spacer(),
-                          const SoftOrb(
-                            size: 38,
-                            colors: [AppColors.ice, AppColors.sky],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 30),
-                      Text.rich(
-                        TextSpan(
-                          style: theme.textTheme.displaySmall?.copyWith(
-                            color: Colors.white,
-                            fontSize: 25,
-                            height: 1.16,
-                          ),
-                          children: [
-                            const TextSpan(text: 'Ruang tenang untuk\n'),
-                            TextSpan(
-                              text: 'memahami diri.',
-                              style: theme.textTheme.displaySmall?.copyWith(
-                                color: AppColors.ice,
-                                fontSize: 25,
-                                height: 1.16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
+                      const SelaMark(size: 44, color: Colors.white),
+                      const SizedBox(width: 4),
                       Text(
-                        'Tulis apa yang terjadi. Kenali pola yang berulang. '
-                        'Ambil keputusan dengan lebih jernih.',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.88),
-                          height: 1.6,
+                        'SELA',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: Colors.white,
+                          letterSpacing: 4,
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 22),
-                const _ValueCard(
-                  icon: AppIcons.lock,
-                  title: 'Jurnal yang privat',
-                  body: 'Isi jurnal tidak ditampilkan ke publik dan tidak masuk ke log aplikasi.',
-                  tint: AppColors.skyTint,
-                ),
-                const SizedBox(height: 12),
-                const _ValueCard(
-                  icon: AppIcons.chat,
-                  title: 'Companion yang mengingat konteks',
-                  body: 'Companion memakai jurnal dan memory yang Anda izinkan, bukan obrolan generik.',
-                  tint: AppColors.violetTint,
-                ),
-                const SizedBox(height: 12),
-                const _ValueCard(
-                  icon: AppIcons.insights,
-                  title: 'Insight dengan bukti',
-                  body: 'Setiap insight menunjukkan sumber dan tingkat keyakinan. Anda bisa menolaknya.',
-                  tint: AppColors.mintTint,
-                ),
-                const SizedBox(height: 30),
-                GradientButton(
-                  label: 'Mulai',
-                  icon: AppIcons.arrowRight,
-                  gradient: AppColors.primaryGradient,
-                  foregroundColor: Colors.white,
-                  onPressed: () => context.go('/privacy'),
-                ),
-                const SizedBox(height: 6),
-                Center(
-                  child: TextButton(
+                  const SizedBox(height: 20),
+                  Text(
+                    'Sudah banyak menulis. Sekarang lihat polanya.',
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'SELA adalah jurnal pribadi yang menghubungkan catatanmu.',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: AppColors.onPrimaryMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              child: Column(
+                children: [
+                  for (var i = 0; i < _stops.length; i++)
+                    _Stop(
+                      title: _stops[i].$1,
+                      body: _stops[i].$2,
+                      last: i == _stops.length - 1,
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              child: Column(
+                children: [
+                  GradientButton(
+                    label: 'Mulai',
+                    icon: AppIcons.arrowRight,
+                    onPressed: () => context.go('/privacy'),
+                  ),
+                  const SizedBox(height: 4),
+                  TextButton(
                     onPressed: () => context.go('/login'),
                     child: const Text('Sudah punya akun? Masuk'),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'SELA bukan pengganti bantuan profesional. '
-                  'Resource krisis selalu tersedia tanpa biaya.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    'SELA bukan pengganti bantuan profesional. '
+                    'Bantuan krisis selalu tersedia tanpa biaya.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _ValueCard extends StatelessWidget {
-  const _ValueCard({
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.tint,
-  });
+/// One station on the thread that runs down the page.
+class _Stop extends StatelessWidget {
+  const _Stop({required this.title, required this.body, required this.last});
 
-  final IconData icon;
   final String title;
   final String body;
-  final Color tint;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SoftCard(
-      color: tint,
-      shadow: false,
-      padding: const EdgeInsets.all(16),
+    return IntrinsicHeight(
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(icon, size: 21, color: AppColors.primary),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 3),
-                Text(
-                  body,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.muted,
-                    height: 1.5,
-                  ),
+          Column(
+            children: [
+              Container(
+                width: 16,
+                height: 16,
+                margin: const EdgeInsets.only(top: 2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.primary, width: 4),
                 ),
-              ],
+              ),
+              if (!last)
+                Expanded(child: Container(width: 3, color: AppColors.primary)),
+            ],
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(body, style: theme.textTheme.bodySmall),
+                ],
+              ),
             ),
           ),
         ],

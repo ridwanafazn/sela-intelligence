@@ -59,6 +59,11 @@ contract, `docs/backend/openapi.yaml` wins for API behavior.
 - `MOBILE-PHASES.md` — mobile checklist, status, and backend dependency map.
 - `HANDOFF.md` — current session state and next actions.
 
+## Decision records
+
+- `docs/adr/0001-sapaan-dan-bahasa-ui.md` — accepted and applied.
+- `docs/adr/0002-arah-visual-dingin-rapat.md` — proposed, gated on a prototype.
+
 ## Release documents
 
 - `docs/release/privacy-policy-draft.md`

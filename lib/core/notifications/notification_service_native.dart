@@ -11,6 +11,7 @@ class NativeNotificationService implements NotificationService {
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   static const _insightNotificationId = 7001;
+  static const _dailyNotificationId = 7002;
   static const _channelId = 'sela_insights';
   static const _channelName = 'Pengingat insight';
   static const _channelDescription = 'Pengingat jadwal refleksi SELA';
@@ -138,6 +139,56 @@ class NativeNotificationService implements NotificationService {
     await initialize();
     try {
       await _plugin.cancel(id: _insightNotificationId);
+    } catch (error) {
+      debugPrint('notifications.cancel failed type=${error.runtimeType}');
+    }
+  }
+
+  @override
+  Future<void> scheduleDailyReminder({
+    required int hour,
+    required int minute,
+  }) async {
+    await initialize();
+    final now = tz.TZDateTime.now(tz.local);
+    var next = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
+    );
+    if (!next.isAfter(now)) {
+      next = next.add(const Duration(days: 1));
+    }
+    // Lock screens show this text, so it says nothing about the journal.
+    await _plugin.zonedSchedule(
+      id: _dailyNotificationId,
+      title: 'SELA',
+      body: 'Satu baris saja untuk hari ini.',
+      scheduledDate: next,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'sela_daily',
+          'Pengingat harian',
+          channelDescription: 'Ajakan menulis setiap hari',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(),
+        macOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  @override
+  Future<void> cancelDailyReminder() async {
+    await initialize();
+    try {
+      await _plugin.cancel(id: _dailyNotificationId);
     } catch (error) {
       debugPrint('notifications.cancel failed type=${error.runtimeType}');
     }

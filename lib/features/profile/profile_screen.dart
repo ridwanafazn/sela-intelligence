@@ -1,4 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import '../../shared/widgets/page_header.dart';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -7,11 +10,13 @@ import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/export/export_download.dart';
 import '../../core/providers.dart';
-import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'account_models.dart';
 import 'account_repository.dart';
+import '../security/app_lock.dart';
+import '../security/daily_reminder.dart';
+import '../security/habit_actions.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -56,6 +61,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (_exporting) {
       return;
     }
+    // Hanya build web yang bisa menyimpan berkas; jangan minta server menyusun
+    // ekspor yang tidak bisa diunduh.
+    if (!kIsWeb) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ekspor ke file belum tersedia di perangkat ini.'),
+        ),
+      );
+      return;
+    }
     setState(() => _exporting = true);
     try {
       final json = await ref.read(accountRepositoryProvider).exportData();
@@ -65,15 +80,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Export data diunduh.')));
+        ).showSnackBar(const SnackBar(content: Text('Ekspor data diunduh.')));
       }
     } on UnsupportedError {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Export file tersedia di build web. Di perangkat, fitur ini akan memakai file picker.',
-            ),
+            content: Text('Ekspor ke file belum tersedia di perangkat ini.'),
           ),
         );
       }
@@ -216,245 +229,242 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final auth = ref.watch(authControllerProvider);
     final me = auth.me;
     final theme = Theme.of(context);
+    final reminder = ref.watch(dailyReminderProvider).value;
+    final lockOn = ref.watch(appLockProvider.select((lock) => lock.enabled));
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DawnBackground(
-        child: SafeArea(
-          bottom: false,
-          child: me == null
-              ? const Center(child: Text('Profil tidak tersedia.'))
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 112),
-                  children: [
-                    Row(
+      body: me == null
+          ? const SafeArea(child: Center(child: Text('Profil tidak tersedia.')))
+          : Column(
+              children: [
+                PageHeader(
+                  title: 'Profil',
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                    child: Row(
                       children: [
-                        Text('Profil', style: theme.textTheme.headlineMedium),
-                        const Spacer(),
                         Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: AppColors.success,
-                            shape: BoxShape.circle,
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: AppColors.skyTint,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            _initial(me.profile.displayName, me.user.email),
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: AppColors.primaryDeep,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Aktif',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: AppColors.success,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                me.profile.displayName?.trim().isNotEmpty ==
+                                        true
+                                    ? me.profile.displayName!
+                                    : 'Tanpa nama',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                me.user.email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                ),
+                              ),
+                              const SizedBox(height: 7),
+                              StatusChip(
+                                label: me.user.emailVerified
+                                    ? 'Email terverifikasi'
+                                    : 'Email belum diverifikasi',
+                                color: AppColors.primaryDeep,
+                                background: Colors.white,
+                                icon: me.user.emailVerified
+                                    ? AppIcons.verified
+                                    : AppIcons.error,
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    SoftCard(
-                      padding: const EdgeInsets.all(16),
-                      gradient: AppColors.primaryGradient,
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: AppColors.skyTint,
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              _initial(me.profile.displayName, me.user.email),
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                color: AppColors.primaryDeep,
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                    children: [
+                      if (!me.user.emailVerified) ...[
+                        const SizedBox(height: 14),
+                        SoftCard(
+                          color: AppColors.skyTint,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                AppIcons.mailUnread,
+                                color: AppColors.primary,
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  me.profile.displayName?.trim().isNotEmpty ==
-                                          true
-                                      ? me.profile.displayName!
-                                      : 'Tanpa nama',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  me.user.email,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Verifikasi email untuk mengamankan akunmu.',
                                   style: theme.textTheme.bodySmall?.copyWith(
-                                    color: Colors.white.withValues(alpha: 0.88),
+                                    color: AppColors.primaryDeep,
+                                    height: 1.4,
                                   ),
                                 ),
-                                const SizedBox(height: 7),
-                                StatusChip(
-                                  label: me.user.emailVerified
-                                      ? 'Email terverifikasi'
-                                      : 'Email belum diverifikasi',
-                                  color: AppColors.primaryDeep,
-                                  background: Colors.white,
-                                  icon: me.user.emailVerified
-                                      ? AppIcons.verified
-                                      : AppIcons.error,
-                                ),
-                              ],
-                            ),
+                              ),
+                              TextButton(
+                                onPressed: _showVerificationDialog,
+                                child: const Text('Verifikasi'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      _Section(
+                        title: 'Preferensi',
+                        children: [
+                          _InfoRow(
+                            icon: AppIcons.translate,
+                            label: 'Bahasa',
+                            value: _languageLabel(me.profile.language),
+                            onTap: () => _editProfile(),
+                          ),
+                          _InfoRow(
+                            icon: AppIcons.schedule,
+                            label: 'Zona waktu',
+                            value: me.profile.timezone,
+                            onTap: () => _editProfile(),
+                          ),
+                          _InfoRow(
+                            icon: AppIcons.chat,
+                            label: 'Gaya komunikasi',
+                            value: _styleLabel(me.profile.communicationStyle),
+                            onTap: () => _editProfile(),
                           ),
                         ],
                       ),
-                    ),
-                    if (!me.user.emailVerified) ...[
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
+                      _Section(
+                        title: 'Kebiasaan dan keamanan',
+                        children: [
+                          _InfoRow(
+                            icon: AppIcons.notification,
+                            label: 'Pengingat harian',
+                            value: reminder?.format(context) ?? 'Mati',
+                            onTap: () => editDailyReminder(context, ref),
+                          ),
+                          _InfoRow(
+                            icon: AppIcons.lock,
+                            label: 'Kunci aplikasi',
+                            value: lockOn ? 'Aktif' : 'Mati',
+                            onTap: () => editAppLock(context, ref),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _Section(
+                        title: 'Ruang refleksimu',
+                        children: [
+                          _InfoRow(
+                            icon: AppIcons.search,
+                            label: 'Cari',
+                            onTap: () => _push('/search'),
+                          ),
+                          _InfoRow(
+                            icon: AppIcons.brain,
+                            label: 'Memory',
+                            onTap: () => _push('/memories'),
+                          ),
+                          _InfoRow(
+                            icon: AppIcons.shield,
+                            label: 'Privasi',
+                            onTap: () => _push('/privacy-center'),
+                          ),
+                          _InfoRow(
+                            icon: AppIcons.devices,
+                            label: 'Sesi dan perangkat',
+                            onTap: () => _push('/sessions'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _Section(
+                        title: 'Data dan paket',
+                        children: [
+                          _InfoRow(
+                            icon: AppIcons.medal,
+                            label: 'Paket',
+                            value: _entitlementLabel(),
+                          ),
+                          _InfoRow(
+                            icon: AppIcons.download,
+                            label: 'Export data',
+                            value: _exporting ? 'Menyiapkan...' : 'Unduh JSON',
+                            onTap: _exporting ? null : _export,
+                          ),
+                          _InfoRow(
+                            icon: AppIcons.policy,
+                            label: 'Privasi dan penghapusan',
+                            onTap: () => _push('/legal'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
                       SoftCard(
-                        color: AppColors.skyTint,
-                        shadow: false,
+                        onTap: () =>
+                            ref.read(authControllerProvider.notifier).logout(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 13,
+                        ),
                         child: Row(
                           children: [
                             const Icon(
-                              AppIcons.mailUnread,
+                              AppIcons.logout,
                               color: AppColors.primary,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Verifikasi email untuk mengamankan akunmu.',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: AppColors.primaryDeep,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: _showVerificationDialog,
-                              child: const Text('Verifikasi'),
+                            const SizedBox(width: 12),
+                            Text('Keluar', style: theme.textTheme.titleMedium),
+                            const Spacer(),
+                            const Icon(
+                              AppIcons.chevronRight,
+                              size: 14,
+                              color: AppColors.outline,
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      TextButton.icon(
+                        onPressed: () => _confirmDelete(context, ref),
+                        icon: Icon(
+                          AppIcons.delete,
+                          color: theme.colorScheme.error,
+                        ),
+                        label: Text(
+                          'Hapus akun',
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                      ),
                     ],
-                    const SizedBox(height: 14),
-                    _Section(
-                      title: 'Preferensi',
-                      children: [
-                        _InfoRow(
-                          icon: AppIcons.translate,
-                          label: 'Bahasa',
-                          value: _languageLabel(me.profile.language),
-                          onTap: () => _editProfile(),
-                        ),
-                        _InfoRow(
-                          icon: AppIcons.schedule,
-                          label: 'Zona waktu',
-                          value: me.profile.timezone,
-                          onTap: () => _editProfile(),
-                        ),
-                        _InfoRow(
-                          icon: AppIcons.chat,
-                          label: 'Gaya komunikasi',
-                          value: _styleLabel(me.profile.communicationStyle),
-                          onTap: () => _editProfile(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _Section(
-                      title: 'Ruang refleksimu',
-                      children: [
-                        _InfoRow(
-                          icon: AppIcons.search,
-                          label: 'Cari',
-                          value: 'Semua konten',
-                          onTap: () => _push('/search'),
-                        ),
-                        _InfoRow(
-                          icon: AppIcons.brain,
-                          label: 'Memory',
-                          value: 'Tinjau memory',
-                          onTap: () => _push('/memories'),
-                        ),
-                        _InfoRow(
-                          icon: AppIcons.shield,
-                          label: 'Privasi',
-                          value: 'Konteks dan izin',
-                          onTap: () => _push('/privacy-center'),
-                        ),
-                        _InfoRow(
-                          icon: AppIcons.devices,
-                          label: 'Sesi dan perangkat',
-                          value: 'Kelola akses',
-                          onTap: () => _push('/sessions'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _Section(
-                      title: 'Data dan paket',
-                      children: [
-                        _InfoRow(
-                          icon: AppIcons.medal,
-                          label: 'Paket',
-                          value: _entitlementLabel(),
-                        ),
-                        _InfoRow(
-                          icon: AppIcons.download,
-                          label: 'Export data',
-                          value: _exporting ? 'Menyiapkan...' : 'Unduh JSON',
-                          onTap: _exporting ? null : _export,
-                        ),
-                        _InfoRow(
-                          icon: AppIcons.policy,
-                          label: 'Privasi dan penghapusan',
-                          value: 'Kebijakan beta',
-                          onTap: () => _push('/legal'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    SoftCard(
-                      onTap: () =>
-                          ref.read(authControllerProvider.notifier).logout(),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 13,
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(AppIcons.logout, color: AppColors.primary),
-                          const SizedBox(width: 12),
-                          Text('Keluar', style: theme.textTheme.titleMedium),
-                          const Spacer(),
-                          const Icon(
-                            AppIcons.chevronRight,
-                            size: 14,
-                            color: AppColors.outline,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton.icon(
-                      onPressed: () => _confirmDelete(context, ref),
-                      icon: Icon(
-                        AppIcons.delete,
-                        color: theme.colorScheme.error,
-                      ),
-                      label: Text(
-                        'Hapus akun',
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-        ),
-      ),
+              ],
+            ),
     );
   }
 
@@ -635,13 +645,15 @@ class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.icon,
     required this.label,
-    required this.value,
+    this.value,
     this.onTap,
   });
 
   final IconData icon;
   final String label;
-  final String value;
+
+  /// A current setting. Rows that only lead somewhere have none.
+  final String? value;
   final VoidCallback? onTap;
 
   @override
@@ -662,18 +674,23 @@ class _InfoRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.muted,
-                fontWeight: FontWeight.w600,
+          if (value == null)
+            const SizedBox.shrink()
+          else ...[
+            const SizedBox(width: 12),
+            // Expanded, not Flexible: the chevron stays at the right edge.
+            Expanded(
+              child: Text(
+                value!,
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.muted,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ),
+          ],
           if (onTap != null) ...[
             const SizedBox(width: 6),
             const Icon(

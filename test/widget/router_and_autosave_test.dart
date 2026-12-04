@@ -56,4 +56,36 @@ void main() {
     expect(repository.lastStatus, 'draft');
     expect(find.textContaining('tersimpan'), findsOneWidget);
   });
+
+  testWidgets('a template opens its line but is not saved on its own', (
+    tester,
+  ) async {
+    final repository = FakeJournalRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [journalRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const JournalEditorScreen(templateId: 'menguras'),
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(find.byType(TextField).last);
+    expect(field.controller!.text, 'Yang menguras: ');
+
+    await tester.tap(find.text('Terbitkan'));
+    await tester.pump();
+    expect(repository.createCalls, 0);
+
+    await tester.tap(find.text('Yang ngebantu'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(field.controller!.text, 'Yang menguras:\nYang ngebantu: ');
+    expect(repository.createCalls, 0);
+
+    await tester.enterText(find.byType(TextField).last, 'Yang menguras: rapat');
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(repository.createCalls, 1);
+  });
 }

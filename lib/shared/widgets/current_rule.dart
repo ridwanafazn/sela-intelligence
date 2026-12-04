@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 
+/// A short piece of the thread: a flat line in the accent colour.
 class CurrentRule extends StatelessWidget {
   const CurrentRule({
     super.key,
@@ -20,9 +21,7 @@ class CurrentRule extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        gradient: width < height
-            ? AppColors.currentVerticalGradient
-            : AppColors.currentGradient,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(radius),
       ),
     );

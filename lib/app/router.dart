@@ -44,10 +44,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     }
   });
 
+  final splashDone = ref.read(splashDoneProvider);
+
   final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/splash',
-    refreshListenable: status,
+    refreshListenable: Listenable.merge([status, splashDone]),
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final location = state.matchedLocation;
@@ -60,7 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/verify-email',
       };
 
-      if (auth.status == AuthStatus.loading) {
+      if (auth.status == AuthStatus.loading || !splashDone.value) {
         return location == '/splash' ? null : '/splash';
       }
 
@@ -151,7 +153,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/journal/new',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const JournalEditorScreen(),
+        builder: (_, state) => JournalEditorScreen(
+          templateId: state.uri.queryParameters['template'],
+        ),
       ),
       GoRoute(
         path: '/journal/calendar',

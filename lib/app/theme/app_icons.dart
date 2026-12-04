@@ -8,6 +8,7 @@ abstract final class AppIcons {
   static const arrowBack = Symbols.arrow_back_rounded;
   static const cloudOff = Symbols.cloud_off_rounded;
   static const lock = Symbols.lock_rounded;
+  static const backspace = Symbols.backspace_rounded;
   static const edit = Symbols.edit_note_rounded;
   static const chat = Symbols.chat_bubble_rounded;
   static const chatSelected = Symbols.chat_bubble_rounded;
@@ -24,7 +25,7 @@ abstract final class AppIcons {
   static const chevronRight = Symbols.chevron_right_rounded;
   static const check = Symbols.check_rounded;
   static const sync = Symbols.sync_rounded;
-  static const sparkle = Symbols.auto_awesome_rounded;
+  static const sparkle = Symbols.insights_rounded;
   static const person = Symbols.person_rounded;
   static const personSelected = Symbols.person_rounded;
   static const refresh = Symbols.refresh_rounded;

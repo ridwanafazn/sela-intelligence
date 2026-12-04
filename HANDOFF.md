@@ -1,6 +1,71 @@
 ﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-12-02 (A35 composer clearance; 1.4.3)
+Last updated: 2026-12-04 (Fase 2 in code, uncommitted; shipping app still 1.4.3)
+
+## 2026-12-05: 1.4.4 and v3 direction
+
+- The owner judged the Fase 2 look a downgrade from 1.4.3. v3 mockups are in
+  `docs/design-v3/`; no Flutter code for v3 yet.
+- Branch `release/1.4.4` (from `a1191c5`): the 1.4.3 look plus the notification
+  icon fix. Signed APK `build/release/SELA-1.4.4.apk` (versionCode 12), built,
+  not uploaded or installed.
+- Branch `redesign/v3`: the Tahap 0 to Fase 2 work, including changes that were
+  already uncommitted before it (Figtree, splash, navigation). `main` is
+  unchanged.
+
+## 2026-12-04: Fase 2 (light redesign, templates, reminder, app lock)
+
+- The cold prototype was judged boring. The shipping screens are now redrawn as
+  "terang, datar, kobalt" (`DESIGN.md`, ADR-0002). Light mode only.
+- Added writing templates, a daily reminder, and a PIN app lock.
+- Fixed: publishing an empty new page replaced the editor with a dead-end error.
+- Hidden the development warning on the login screen outside debug builds.
+- Checked in a web browser with `lib/demo/main_demo.dart` (README).
+- Then checked on a headless Android 16 emulator with the demo build (`NATIVE`,
+  README): layout, keyboard, lock on resume and after restart, daily reminder
+  delivery and restore after reboot, large text, splash, launcher icon.
+- Fixed there:
+  - A scheduled notification crashed the release app: resource shrinking removed
+    `ic_stat_sela` (`res/raw/keep.xml`). A release build of the last commit
+    (`a1191c5`) also lacks the icon, so insight reminders in 1.4.3 are affected;
+    not reproduced with the APK on the A35.
+  - On a phone set to 12-hour time, the time picker rejected valid input.
+  - Status bar icons were white on light screens.
+  - Profile rows cut values off.
+- Added: blank recent-apps card on Android 13+, cobalt launcher icon.
+- If the old build has a reminder pending when it is updated, it may still crash
+  once if it fires before the app is first opened (seen once on the emulator).
+- `flutter analyze` clean, 57 tests pass.
+- Release APK rebuilt (1.4.3+11, SELA release key), not installed anywhere. Bump
+  the version before distributing it.
+- Not checked on a phone: Samsung battery limits on reminders, tapping a
+  notification, the production build against the server.
+- Open: dark mode, biometrics, recent-apps thumbnail on Android 12 and older,
+  removing `lib/prototype/`.
+
+## 2026-12-04: Fase 1 (design prototype, rejected)
+
+- A first warm "paper" prototype was rejected by the owner: the app should feel
+  cold, compact, and open with an animated logo splash.
+- `lib/prototype/` now draws splash, home, journal detail, editor and insight in
+  the ADR-0002 "dingin, rapat" style (Figtree only), light and dark, with
+  synthetic data. The shipping screens are unchanged.
+- Installed on the Galaxy A35 as "SELA Coba" next to SELA. Build command and
+  what is not drawn yet: `docs/adr/0002-arah-visual-dingin-rapat.md`.
+- `SELA_PROTO=1` switches the application ID suffix and label in Gradle.
+- `flutter analyze` clean, 49 tests pass. Splash, light and dark screens checked
+  on the A35; home, insight and editor also at text scale 1.3 with
+  `--dart-define=TEXT_SCALE=1.3`.
+
+## 2026-12-04: Tahap 0 (wording)
+
+- App copy addresses the user as "kamu" (`docs/adr/0001-sapaan-dan-bahasa-ui.md`).
+- Developer text removed, memory categories shown in Indonesian, server error
+  text no longer shown, and the local-storage and export claims corrected.
+- Visual direction proposal: `docs/adr/0002-arah-visual-dingin-rapat.md`.
+- Open: AI-generated address form, "Pengguna ..." memory phrasing, English
+  emails, and Android data export (needed before Play release).
+- `flutter analyze` clean, 44 tests pass. Not yet checked on a device; no new APK.
 
 ## Current state
 
@@ -184,7 +249,7 @@ Last updated: 2026-12-02 (A35 composer clearance; 1.4.3)
 ```powershell
 dart format .
 flutter analyze     # clean
-flutter test        # 38 tests pass
+flutter test        # 57 tests pass
 flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1

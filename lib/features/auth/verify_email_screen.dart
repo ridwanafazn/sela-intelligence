@@ -238,9 +238,9 @@ class _BackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
+      tooltip: 'Kembali',
       onPressed: onPressed,
       icon: const Icon(AppIcons.arrowBack),
-      tooltip: 'Kembali',
     );
   }
 }

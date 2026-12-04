@@ -1,3 +1,6 @@
+import '../../shared/widgets/sela_mark.dart';
+import '../../shared/widgets/page_header.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -6,9 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
-import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/offline_notice.dart';
-import '../../shared/widgets/soft_orb.dart';
 import 'companion_markdown.dart';
 import 'companion_models.dart';
 import 'companion_repository.dart';
@@ -34,6 +35,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   String? _error;
   String? _pendingKey;
   String? _pendingContent;
+
+  /// The user's message while its answer is on the way. Shown right away so
+  /// the question never seems to vanish during the wait.
+  CompanionMessage? _pendingMessage;
 
   @override
   void initState() {
@@ -230,7 +235,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         return AlertDialog(
           title: const Text('Hapus percakapan?'),
           content: const Text(
-            'Semua pesan dalam percakapan ini akan dihapus dari akun Anda.',
+            'Semua pesan dalam percakapan ini akan dihapus dari akunmu.',
           ),
           actions: [
             TextButton(
@@ -301,7 +306,15 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     setState(() {
       _sending = true;
       _error = null;
+      _pendingMessage = CompanionMessage(
+        id: 'pending-$key',
+        role: 'user',
+        content: content,
+        createdAt: DateTime.now(),
+      );
+      _inputController.clear();
     });
+    _scrollToBottom();
 
     try {
       final result = await ref
@@ -318,7 +331,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         _messages
           ..add(result.userMessage)
           ..add(result.assistantMessage);
-        _inputController.clear();
+        _pendingMessage = null;
         _pendingKey = null;
         _pendingContent = null;
       });
@@ -331,15 +344,30 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         await ref.read(authControllerProvider.notifier).logout();
         return;
       }
-      setState(() => _error = error.userMessage);
+      setState(() {
+        _restorePending(content);
+        _error = error.userMessage;
+      });
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Pesan gagal dikirim.');
+        setState(() {
+          _restorePending(content);
+          _error = 'Pesan gagal dikirim.';
+        });
       }
     } finally {
       if (mounted) {
         setState(() => _sending = false);
       }
+    }
+  }
+
+  /// Puts an unsent message back in the composer so the user can retry it
+  /// with the same idempotency key.
+  void _restorePending(String content) {
+    _pendingMessage = null;
+    if (_inputController.text.trim().isEmpty) {
+      _inputController.text = content;
     }
   }
 
@@ -360,107 +388,100 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DawnBackground(
-        child: SafeArea(
-          bottom: false,
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : Column(
-                  children: [
-                    _buildHeader(theme),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                      child: OfflineNotice(
-                        feature: 'Companion',
-                        message: 'Riwayat percakapan tersimpan tetap bisa dibaca. Mengirim pesan baru memerlukan koneksi.',
-                      ),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : Column(
+                children: [
+                  _buildHeader(theme),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: OfflineNotice(
+                      feature: 'Companion',
+                      message: 'Riwayat percakapan tersimpan tetap bisa dibaca. Mengirim pesan baru memerlukan koneksi.',
                     ),
-                    if (_conversations.length > 1)
-                      _buildConversationChips(theme),
-                    Expanded(
-                      child: _messages.isEmpty
-                          ? _Welcome(onPrompt: _usePrompt)
-                          : ListView.builder(
-                              controller: _scrollController,
-                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                              itemCount: _messages.length,
-                              itemBuilder: (context, index) => _Bubble(
-                                key: ValueKey(_messages[index].id),
-                                message: _messages[index],
-                              ),
-                            ),
-                    ),
-                    if (_error != null)
-                      Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.errorSoft,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          _error!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.error,
+                  ),
+                  if (_conversations.length > 1) _buildConversationChips(theme),
+                  Expanded(
+                    child: _messages.isEmpty && _pendingMessage == null
+                        ? _Welcome(onPrompt: _usePrompt)
+                        : ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                            itemCount:
+                                _messages.length +
+                                (_pendingMessage == null ? 0 : 2),
+                            itemBuilder: (context, index) {
+                              if (index < _messages.length) {
+                                return _Bubble(
+                                  key: ValueKey(_messages[index].id),
+                                  message: _messages[index],
+                                );
+                              }
+                              if (index == _messages.length) {
+                                return _Bubble(
+                                  key: ValueKey(_pendingMessage!.id),
+                                  message: _pendingMessage!,
+                                );
+                              }
+                              return const _ThinkingBubble();
+                            },
                           ),
+                  ),
+                  if (_error != null)
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.errorSoft,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        _error!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.error,
                         ),
                       ),
-                    _buildComposer(theme),
-                  ],
-                ),
-        ),
+                    ),
+                  _buildComposer(theme),
+                ],
+              ),
       ),
     );
   }
 
   Widget _buildHeader(ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 16, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Companion', style: theme.textTheme.headlineMedium),
-                const SizedBox(height: 4),
-                Text(
-                  'Ruang untuk berpikir dengan suara.',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
+    return PageHeader(
+      title: 'Companion',
+      actions: [
+        if (_selected != null)
+          PopupMenuButton<String>(
+            tooltip: 'Opsi percakapan',
+            icon: const Icon(Icons.more_vert, color: Colors.white),
+            onSelected: (value) {
+              if (value == 'rename') {
+                _renameSelected();
+              } else if (value == 'delete') {
+                _deleteSelected();
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'rename', child: Text('Ubah nama')),
+              PopupMenuItem(value: 'delete', child: Text('Hapus percakapan')),
+            ],
           ),
-          const SoftOrb(size: 44, colors: [AppColors.violet, AppColors.sky]),
-          const SizedBox(width: 8),
-          if (_selected != null)
-            PopupMenuButton<String>(
-              tooltip: 'Opsi percakapan',
-              icon: const Icon(Icons.more_vert),
-              onSelected: (value) {
-                if (value == 'rename') {
-                  _renameSelected();
-                } else if (value == 'delete') {
-                  _deleteSelected();
-                }
-              },
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 'rename', child: Text('Ubah nama')),
-                PopupMenuItem(value: 'delete', child: Text('Hapus percakapan')),
-              ],
-            ),
-          IconButton(
-            tooltip: 'Percakapan baru',
-            onPressed: _loading ? null : _newConversation,
-            icon: const Icon(AppIcons.addComment),
-          ),
-        ],
-      ),
+        IconButton(
+          tooltip: 'Percakapan baru',
+          onPressed: _loading ? null : _newConversation,
+          icon: const Icon(AppIcons.addComment),
+        ),
+      ],
     );
   }
 
@@ -490,53 +511,34 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   }
 
   Widget _buildComposer(ThemeData theme) {
-    final media = MediaQuery.of(context);
-    final keyboardOpen = media.viewInsets.bottom > 0;
-    final bottomPadding = keyboardOpen ? 10.0 : 88 + media.viewPadding.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 6, 16, bottomPadding),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 6, 6, 6),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: AppColors.cardShadow,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _inputController,
-                minLines: 1,
-                maxLines: 4,
-                textInputAction: TextInputAction.newline,
-                onChanged: (_) {
-                  if (_pendingContent != null &&
-                      _inputController.text.trim() != _pendingContent) {
-                    _pendingKey = null;
-                    _pendingContent = null;
-                  }
-                },
-                decoration: const InputDecoration(
-                  hintText: 'Tulis pesan...',
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  focusedErrorBorder: InputBorder.none,
-                  filled: false,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 10,
-                  ),
-                ),
-              ),
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.outlineSoft)),
+      ),
+      padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _inputController,
+              minLines: 1,
+              maxLines: 4,
+              textInputAction: TextInputAction.newline,
+              onChanged: (_) {
+                if (_pendingContent != null &&
+                    _inputController.text.trim() != _pendingContent) {
+                  _pendingKey = null;
+                  _pendingContent = null;
+                }
+              },
+              decoration: const InputDecoration(hintText: 'Tulis pesan...'),
             ),
-            const SizedBox(width: 4),
-            _SendButton(sending: _sending, onPressed: _send),
-          ],
-        ),
+          ),
+          const SizedBox(width: 4),
+          _SendButton(sending: _sending, onPressed: _send),
+        ],
       ),
     );
   }
@@ -555,36 +557,16 @@ class _SendButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: sending ? 0.5 : 1,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: sending ? null : onPressed,
-          child: Ink(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.primary, AppColors.primaryDeep],
-              ),
-            ),
-            child: sending
-                ? const Padding(
-                    padding: EdgeInsets.all(13),
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(AppIcons.arrowUp, color: Colors.white, size: 20),
-          ),
-        ),
-      ),
+    return IconButton.filled(
+      tooltip: 'Kirim pesan',
+      onPressed: sending ? null : onPressed,
+      icon: sending
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(AppIcons.arrowUp, size: 20),
     );
   }
 }
@@ -607,21 +589,14 @@ class _Bubble extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 300),
       padding: const EdgeInsets.fromLTRB(15, 12, 15, 11),
       decoration: BoxDecoration(
-        gradient: isUser
-            ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFDCEBFF), Color(0xFFC9DBFF)],
-              )
-            : null,
-        color: isUser ? null : AppColors.surface,
+        color: isUser ? AppColors.primaryContainer : AppColors.surface,
+        border: isUser ? null : Border.all(color: AppColors.outlineSoft),
         borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(22),
-          topRight: const Radius.circular(22),
-          bottomLeft: Radius.circular(isUser ? 22 : 6),
-          bottomRight: Radius.circular(isUser ? 6 : 22),
+          topLeft: const Radius.circular(14),
+          topRight: const Radius.circular(14),
+          bottomLeft: Radius.circular(isUser ? 14 : 4),
+          bottomRight: Radius.circular(isUser ? 4 : 14),
         ),
-        boxShadow: isUser ? null : AppColors.cardShadow,
       ),
       child: isUser
           ? SelectableText(
@@ -663,6 +638,110 @@ class _Bubble extends StatelessWidget {
   }
 }
 
+/// Placeholder where the answer will land while SELA is still replying.
+class _ThinkingBubble extends StatefulWidget {
+  const _ThinkingBubble();
+
+  @override
+  State<_ThinkingBubble> createState() => _ThinkingBubbleState();
+}
+
+class _ThinkingBubbleState extends State<_ThinkingBubble>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      label: 'SELA sedang menyiapkan jawaban',
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 5, left: 4),
+              child: Text(
+                'SELA · menyiapkan jawaban',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  color: AppColors.muted,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+            ExcludeSemantics(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                    bottomLeft: Radius.circular(6),
+                    bottomRight: Radius.circular(12),
+                  ),
+                ),
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, _) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [for (var i = 0; i < 3; i++) _dot(i)],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dot(int i) {
+    final phase = (_controller.value - i * 0.18) % 1.0;
+    final lift = phase < 0.5 ? Curves.easeInOut.transform(phase * 2) : 0.0;
+    final wave = lift < 0.5 ? lift * 2 : (1 - lift) * 2;
+    return Padding(
+      padding: EdgeInsets.only(right: i == 2 ? 0 : 6),
+      child: Transform.translate(
+        offset: Offset(0, -4 * wave),
+        child: Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color.lerp(AppColors.sky, AppColors.primary, wave),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SourcesCard extends StatelessWidget {
   const _SourcesCard({required this.sources});
 
@@ -678,7 +757,7 @@ class _SourcesCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: AppColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.outlineSoft),
       ),
       child: Column(
@@ -821,7 +900,7 @@ class _MessageFeedbackState extends ConsumerState<_MessageFeedback> {
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.outlineSoft),
       ),
       child: Column(
@@ -928,8 +1007,8 @@ class _Welcome extends StatelessWidget {
     final theme = Theme.of(context);
     const prompts = [
       'Apa yang paling terasa hari ini?',
-      'Temani saya merapikan pikiran.',
-      'Saya ingin menenangkan diri sebentar.',
+      'Temani aku merapikan pikiran.',
+      'Aku ingin menenangkan diri sebentar.',
     ];
     return Center(
       child: SingleChildScrollView(
@@ -937,7 +1016,7 @@ class _Welcome extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SoftOrb(size: 108, colors: [AppColors.violet, AppColors.sky]),
+            const SelaMark(size: 72),
             const SizedBox(height: 22),
             Text(
               'Mau mulai dari mana?',
@@ -946,7 +1025,7 @@ class _Welcome extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Ceritakan apa yang sedang Anda pikirkan. Saya tidak menggantikan bantuan profesional.',
+              'Ceritakan apa yang sedang kamu pikirkan. Aku tidak menggantikan bantuan profesional.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppColors.muted,

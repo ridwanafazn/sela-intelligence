@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -9,10 +9,10 @@ import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
 import 'journal_models.dart';
+import 'journal_templates.dart';
 import 'offline_journal_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
-import 'package:sela/shared/widgets/current_rule.dart';
 
 class JournalDetailScreen extends ConsumerStatefulWidget {
   const JournalDetailScreen({super.key, required this.entryId});
@@ -91,7 +91,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Hapus jurnal?'),
         content: const Text(
-          'Jurnal ini akan dihapus dari akun Anda. Tindakan ini tidak bisa dibatalkan.',
+          'Jurnal ini akan dihapus dari akunmu. Tindakan ini tidak bisa dibatalkan.',
         ),
         actions: [
           TextButton(
@@ -143,23 +143,23 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Row(
                   children: [
-                    _CircleButton(
-                      icon: AppIcons.arrowBack,
+                    IconButton(
+                      icon: const Icon(AppIcons.arrowBack),
                       tooltip: 'Kembali',
                       onPressed: () => context.pop(),
                     ),
                     const Spacer(),
-                    _CircleButton(
-                      icon: AppIcons.edit,
+                    IconButton(
+                      icon: const Icon(AppIcons.edit),
                       tooltip: 'Edit',
                       onPressed: entry == null ? null : _edit,
                     ),
                     const SizedBox(width: 8),
-                    _CircleButton(
-                      icon: AppIcons.delete,
+                    IconButton(
+                      icon: const Icon(AppIcons.delete),
+                      color: AppColors.error,
                       tooltip: 'Hapus',
                       onPressed: entry == null ? null : _delete,
-                      danger: true,
                     ),
                   ],
                 ),
@@ -196,56 +196,28 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: AppColors.cardShadow,
-                                  ),
-                                  child: Text(
-                                    DateFormat(
-                                      'EEEE, d MMMM yyyy',
-                                      'id_ID',
-                                    ).format(
-                                      DateTime.tryParse(entry.entryDate) ??
-                                          entry.createdAt,
-                                    ),
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: AppColors.muted,
-                                    ),
-                                  ),
-                                ),
-                                if (entry.isDraft) ...[
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.accentSoft,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      'Draf',
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(color: AppColors.accent),
-                                    ),
-                                  ),
-                                ],
-                              ],
+                            Text(
+                              entry.displayTitle,
+                              style: theme.textTheme.displaySmall?.copyWith(
+                                height: 1.24,
+                              ),
                             ),
+                            const SizedBox(height: 6),
+                            Text(
+                              [
+                                DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(
+                                  DateTime.tryParse(entry.entryDate) ??
+                                      entry.createdAt,
+                                ),
+                                if (entry.isDraft) 'Draf',
+                              ].join(' \u00b7 '),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                            const Divider(height: 29),
                             if (entry.conflict) ...[
                               const SizedBox(height: 12),
                               SoftCard(
                                 color: AppColors.errorSoft,
-                                shadow: false,
                                 padding: const EdgeInsets.all(14),
                                 child: Row(
                                   children: [
@@ -268,7 +240,6 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                               const SizedBox(height: 12),
                               SoftCard(
                                 color: AppColors.accentSoft,
-                                shadow: false,
                                 padding: const EdgeInsets.all(14),
                                 child: Row(
                                   children: [
@@ -288,24 +259,29 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                 ),
                               ),
                             ],
+                            if (entry.conflict || entry.pendingSync)
+                              const SizedBox(height: 18),
+                            SelectableText.rich(
+                              JournalTemplate.span(
+                                entry.content,
+                                const TextStyle(
+                                  fontFamily: 'Figtree',
+                                  fontSize: 16.5,
+                                  height: 1.7,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                            ),
                             if (!entry.isDraft &&
                                 !entry.pendingSync &&
                                 !entry.conflict) ...[
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 28),
                               SoftCard(
                                 onTap: () => context.push(
                                   '/journal/${entry.id}/analysis',
                                 ),
                                 padding: const EdgeInsets.all(15),
-                                gradient: const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    AppColors.violetSoft,
-                                    AppColors.primaryContainer,
-                                  ],
-                                ),
-                                shadow: false,
+                                color: AppColors.primaryContainer,
                                 child: Row(
                                   children: [
                                     const Icon(
@@ -329,84 +305,11 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 22),
-                            Text(
-                              entry.displayTitle,
-                              style: const TextStyle(
-                                fontFamily: 'InterTight',
-                                fontSize: 26,
-                                height: 1.24,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.5,
-                                color: AppColors.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            const CurrentRule(width: 42, height: 3),
-                            const SizedBox(height: 22),
-                            SelectableText(
-                              entry.content,
-                              style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 16.5,
-                                height: 1.7,
-                                color: AppColors.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 32),
-                            Text(
-                              'Versi ${entry.version}',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: AppColors.muted.withValues(alpha: 0.72),
-                              ),
-                            ),
                           ],
                         ),
                       ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CircleButton extends StatelessWidget {
-  const _CircleButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.danger = false,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: onPressed,
-          child: Ink(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              shape: BoxShape.circle,
-              boxShadow: AppColors.cardShadow,
-            ),
-            child: Icon(
-              icon,
-              size: 20,
-              color: danger ? AppColors.error : AppColors.ink,
-            ),
           ),
         ),
       ),

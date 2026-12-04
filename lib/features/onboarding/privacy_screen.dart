@@ -45,24 +45,13 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   ],
                 ),
                 const SizedBox(height: 26),
-                Text.rich(
-                  TextSpan(
-                    style: theme.textTheme.displaySmall,
-                    children: [
-                      const TextSpan(text: 'Sebelum mulai,\nini yang perlu '),
-                      TextSpan(
-                        text: 'Anda tahu',
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          color: AppColors.accent,
-                        ),
-                      ),
-                      const TextSpan(text: '.'),
-                    ],
-                  ),
+                Text(
+                  'Sebelum mulai, ini yang perlu kamu tahu.',
+                  style: theme.textTheme.displaySmall,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'SELA memakai jurnal sebagai konteks pribadi. Anda tetap memegang kendali.',
+                  'SELA memakai jurnal sebagai konteks pribadi. Kamu tetap memegang kendali.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.muted,
                     height: 1.6,
@@ -71,9 +60,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 const SizedBox(height: 24),
                 const _PrivacyCard(
                   icon: AppIcons.lock,
-                  title: 'Jurnal adalah milik Anda',
+                  title: 'Jurnal adalah milikmu',
                   body:
-                      'Jurnal disimpan di server SELA, bukan di perangkat ini. '
+                      'Jurnal disimpan di server SELA, dengan salinan terenkripsi di perangkat ini untuk dipakai saat offline. '
                       'Isi jurnal tidak ditampilkan ke publik dan tidak dimasukkan ke log aplikasi.',
                   tint: AppColors.primaryContainer,
                 ),
@@ -82,7 +71,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   icon: AppIcons.sparkle,
                   title: 'Bagaimana AI memakai konteks',
                   body:
-                      'Companion dan insight memakai jurnal, pesan, dan memory yang Anda izinkan. '
+                      'Companion dan insight memakai jurnal, pesan, dan memory yang kamu izinkan. '
                       'AI dapat salah. Insight adalah interpretasi, bukan fakta atau diagnosis.',
                   tint: AppColors.violetSoft,
                 ),
@@ -91,17 +80,17 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   icon: AppIcons.heart,
                   title: 'Bantuan krisis',
                   body:
-                      'Jika Anda dalam bahaya atau berpikir menyakiti diri, resource krisis '
+                      'Jika kamu dalam bahaya atau berpikir menyakiti diri, bantuan krisis '
                       'selalu tersedia tanpa biaya. SELA bukan pengganti bantuan profesional.',
                   tint: AppColors.accentSoft,
                 ),
                 const SizedBox(height: 12),
                 const _PrivacyCard(
                   icon: AppIcons.tune,
-                  title: 'Kontrol Anda',
+                  title: 'Kendali kamu',
                   body:
-                      'Anda dapat meninjau, mengoreksi, dan menghapus memory. '
-                      'Anda juga dapat menghapus akun beserta seluruh data Anda.',
+                      'Kamu dapat meninjau, mengoreksi, dan menghapus memory. '
+                      'Kamu juga dapat menghapus akun beserta seluruh datamu.',
                   tint: AppColors.surfaceVariant,
                 ),
                 const SizedBox(height: 18),
@@ -121,7 +110,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                       ),
                       Expanded(
                         child: Text(
-                          'Saya mengerti dan ingin melanjutkan',
+                          'Aku mengerti dan ingin melanjutkan',
                           style: theme.textTheme.bodyMedium,
                         ),
                       ),
@@ -132,8 +121,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 GradientButton(
                   label: 'Lanjut ke pendaftaran',
                   icon: AppIcons.arrowRight,
-                  gradient: AppColors.primaryGradient,
-                  foregroundColor: Colors.white,
                   onPressed: _accepted ? () => context.go('/register') : null,
                 ),
                 const SizedBox(height: 6),
@@ -159,22 +146,10 @@ class _BackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onPressed,
-        child: Ink(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            shape: BoxShape.circle,
-            boxShadow: AppColors.cardShadow,
-          ),
-          child: const Icon(AppIcons.arrowBack, size: 20),
-        ),
-      ),
+    return IconButton(
+      tooltip: 'Kembali',
+      onPressed: onPressed,
+      icon: const Icon(AppIcons.arrowBack),
     );
   }
 }
@@ -197,7 +172,6 @@ class _PrivacyCard extends StatelessWidget {
     final theme = Theme.of(context);
     return SoftCard(
       border: true,
-      shadow: false,
       padding: const EdgeInsets.all(15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

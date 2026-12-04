@@ -190,8 +190,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                   : 'Kirim token',
                               icon: _requested ? AppIcons.check : AppIcons.send,
                               loading: _requesting || _confirming,
-                              gradient: AppColors.primaryGradient,
-                              foregroundColor: Colors.white,
                               onPressed: _requesting || _confirming
                                   ? null
                                   : (_requested ? _confirm : _request),

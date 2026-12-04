@@ -2,7 +2,7 @@
 """Generate the SELA app icon set.
 
 Concept: two matte page-like fields separated by a deliberate interval (sela),
-on a warm ivory field. One color, no text, no gradient, no gloss, no dot.
+in white on a flat cobalt field. No text, no gradient, no gloss, no dot.
 Reproduce with: python tool/generate_app_icon.py
 """
 from __future__ import annotations
@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 BRAND = ROOT / "assets" / "branding"
 
-IVORY = (255, 253, 248, 255)
-NAVY = (23, 27, 46, 255)
+COBALT = (26, 71, 209, 255)  # AppColors.primary
+WHITE = (255, 255, 255, 255)
 
 MASTER = 1024
 SCALE = 2
@@ -52,13 +52,13 @@ def draw_mark(size: int = CANVAS) -> Image.Image:
     mask = mask.filter(ImageFilter.GaussianBlur(int(12 * scale))).point(
         lambda a: 255 if a > 110 else 0
     )
-    mark = Image.new("RGBA", (size, size), NAVY)
+    mark = Image.new("RGBA", (size, size), WHITE)
     mark.putalpha(mask)
     return mark
 
 
 def square_icon(mark: Image.Image, size: int) -> Image.Image:
-    icon = Image.new("RGBA", (size, size), IVORY)
+    icon = Image.new("RGBA", (size, size), COBALT)
     icon.alpha_composite(mark.resize((size, size), Image.Resampling.LANCZOS))
     return icon
 
@@ -71,7 +71,7 @@ def rounded_icon(mark: Image.Image, size: int, radius_ratio: float = 0.19) -> Im
         radius=int(size * radius_ratio),
         fill=255,
     )
-    icon.paste(Image.new("RGBA", (size, size), IVORY), (0, 0), mask)
+    icon.paste(Image.new("RGBA", (size, size), COBALT), (0, 0), mask)
     icon.alpha_composite(mark.resize((size, size), Image.Resampling.LANCZOS))
     icon.putalpha(mask)
     return icon
@@ -81,7 +81,7 @@ def round_icon(mark: Image.Image, size: int) -> Image.Image:
     icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     mask = Image.new("L", (size, size), 0)
     ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
-    icon.paste(Image.new("RGBA", (size, size), IVORY), (0, 0), mask)
+    icon.paste(Image.new("RGBA", (size, size), COBALT), (0, 0), mask)
     icon.alpha_composite(mark.resize((size, size), Image.Resampling.LANCZOS))
     icon.putalpha(mask)
     return icon
@@ -107,7 +107,7 @@ def main() -> None:
     rounded_icon(mark, MASTER).save(BRAND / "sela_app_icon_rounded.png")
     round_icon(mark, MASTER).save(BRAND / "sela_app_icon_round.png")
 
-    # Adaptive foreground: transparent navy mark, ivory background in XML.
+    # Adaptive foreground: transparent white mark, cobalt background in XML.
     foreground = RES / "drawable-nodpi" / "ic_launcher_foreground.png"
     foreground.parent.mkdir(parents=True, exist_ok=True)
     mark.resize((432, 432), Image.Resampling.LANCZOS).save(foreground)
@@ -116,7 +116,7 @@ def main() -> None:
     if old_vector.exists():
         old_vector.unlink()
 
-    print("Generated SELA ivory/navy icon set.")
+    print("Generated SELA cobalt icon set.")
 
 
 if __name__ == "__main__":

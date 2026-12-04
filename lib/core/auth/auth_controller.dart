@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../device/device_store.dart';
 import '../api/api_exception.dart';
 import '../notifications/notification_service.dart';
 import '../offline/local_store_provider.dart';
@@ -112,6 +113,7 @@ class AuthController extends Notifier<AuthState> {
     await ref.read(authRepositoryProvider).logout();
     await ref.read(tokenStoreProvider).clear();
     await ref.read(notificationServiceProvider).cancelInsightReminder();
+    await _forgetDeviceSettings();
     await ref.read(localJournalStoreProvider).clear();
     state = const AuthState.unauthenticated();
   }
@@ -120,8 +122,18 @@ class AuthController extends Notifier<AuthState> {
     await ref.read(authRepositoryProvider).deleteAccount(password);
     await ref.read(tokenStoreProvider).clear();
     await ref.read(notificationServiceProvider).cancelInsightReminder();
+    await _forgetDeviceSettings();
     await ref.read(localJournalStoreProvider).clear();
     state = const AuthState.unauthenticated();
+  }
+
+  /// The lock and the daily reminder belong to whoever was signed in.
+  Future<void> _forgetDeviceSettings() async {
+    await ref.read(notificationServiceProvider).cancelDailyReminder();
+    final device = ref.read(deviceStoreProvider);
+    await device.delete(DeviceStore.lockKey);
+    await device.delete(DeviceStore.lockFailsKey);
+    await device.delete(DeviceStore.reminderKey);
   }
 
   void clearError() {

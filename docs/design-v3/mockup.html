@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SELA — rancangan v3</title>
+<style>
+@font-face{font-family:Figtree;font-weight:400;src:url(../../assets/fonts/Figtree-Regular.ttf)}
+@font-face{font-family:Figtree;font-weight:500;src:url(../../assets/fonts/Figtree-Medium.ttf)}
+@font-face{font-family:Figtree;font-weight:600;src:url(../../assets/fonts/Figtree-SemiBold.ttf)}
+@font-face{font-family:Figtree;font-weight:700;src:url(../../assets/fonts/Figtree-Bold.ttf)}
+:root{
+  --ground:#EFF3FA; --card:#FFFFFF; --ink:#101A36; --muted:#5C6783; --line:#E3E9F4;
+  --cobalt:#2449D8; --deep:#16224D; --deep2:#222F61;
+  --rose:#F0527E; --rose-ink:#B01E52; --rose-tint:#FDE7EE;
+  --green:#22BD87; --green-ink:#07704C; --green-tint:#DFF5EC;
+  --cyan:#22B8D6; --cyan-ink:#036578; --cyan-tint:#DEF3F8;
+  --violet:#8B6CF0; --violet-ink:#5233B0; --violet-tint:#ECE7FD;
+  --lift:0 1px 2px rgba(22,34,77,.05),0 8px 22px -12px rgba(22,34,77,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:#C9D1E2;-webkit-font-smoothing:antialiased}
+.board{display:flex;flex-wrap:wrap;gap:32px;padding:32px;justify-content:center}
+figure figcaption{font-weight:600;margin-top:10px;text-align:center;font-size:14px}
+.phone{width:360px;height:800px;background:var(--ground);position:relative;overflow:hidden;border-radius:28px;font-size:14px;line-height:1.4}
+body.single{background:var(--ground)}
+body.single .board{display:block;padding:0}
+body.single figure{display:none}
+body.single figure.on{display:block}
+body.single figcaption{display:none}
+body.single .phone{border-radius:0}
+.pad{padding:0 18px}
+.status{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:600}
+.status i{display:inline-block;width:34px;height:10px;border-radius:3px;background:currentColor;opacity:.8}
+.top{height:50px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.22em;font-size:14px}
+.round{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:var(--lift);color:var(--cobalt)}
+.row{display:flex;align-items:center;gap:8px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:27px;line-height:1.14;letter-spacing:-.015em;font-weight:700}
+h1 em{font-style:normal;color:var(--cobalt)}
+h2{font-size:15px;font-weight:700}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--lift)}
+
+/* pattern hero */
+.hero{background:var(--deep);color:#fff;border-radius:24px;padding:16px 16px 14px;box-shadow:var(--lift)}
+.hero .head{display:flex;justify-content:space-between;font-size:13px}
+.hero .head span:last-child{color:#AEBBE6}
+.caps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.cap{height:128px;border-radius:999px;background:var(--deep2);position:relative;overflow:hidden}
+.cap b{position:absolute;left:0;right:0;bottom:0;border-radius:999px;display:flex;align-items:flex-start;justify-content:center;padding-top:9px;font-size:18px;color:var(--deep)}
+.capname{font-size:11.5px;color:#C6D0F2;text-align:center;margin-top:6px;line-height:1.25}
+.say{display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:16px;padding:11px 12px;margin-top:12px}
+.say p{flex:1;font-size:13.5px;line-height:1.35}
+.go{width:34px;height:34px;border-radius:50%;background:var(--cobalt);color:#fff;display:grid;place-items:center;flex:none}
+
+.chips{display:flex;gap:8px;overflow:hidden;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 13px;font-weight:600;font-size:13px;flex:none}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.r{background:var(--rose-tint);color:var(--rose-ink)} .g{background:var(--green-tint);color:var(--green-ink)}
+.c{background:var(--cyan-tint);color:var(--cyan-ink)} .v{background:var(--violet-tint);color:var(--violet-ink)}
+.topic{border-radius:999px;padding:7px 13px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:500;flex:none}
+.topic.on{background:var(--deep);border-color:var(--deep);color:#fff}
+
+.entry{display:flex;gap:12px;padding:12px;margin-top:10px}
+.date{width:46px;height:52px;border-radius:15px;background:var(--cobalt);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1.05}
+.date strong{font-size:18px}.date span{font-size:11px;opacity:.85}
+.entry .t{min-width:0;flex:1}
+.entry h3{font-size:14.5px;font-weight:700}
+.entry p{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;gap:5px;margin-top:5px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%}
+.tags small{font-size:11px;color:var(--muted);margin-left:3px}
+
+.nav{position:absolute;left:14px;right:14px;bottom:14px;height:64px;background:var(--card);border-radius:999px;box-shadow:0 10px 30px -10px rgba(22,34,77,.35);display:grid;grid-template-columns:1fr 1fr 70px 1fr 1fr;align-items:center;padding:0 6px}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--muted);font-weight:500}
+.nav div.on{color:var(--cobalt);font-weight:700}
+.nav .plus{width:52px;height:52px;border-radius:50%;background:var(--cobalt);color:#fff;justify-self:center;justify-content:center}
+.nav .plus svg{width:26px;height:26px;stroke-width:2.2}
+
+.btn{height:50px;border-radius:999px;background:var(--cobalt);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.line{background:var(--card);color:var(--ink);box-shadow:var(--lift)}
+
+/* editor */
+.pill{height:36px;padding:0 18px;border-radius:999px;background:var(--cobalt);color:#fff;font-weight:700;display:flex;align-items:center}
+.paper{font-size:16px;line-height:1.7}
+.paper b{font-weight:700}
+.caret{display:inline-block;width:2px;height:19px;background:var(--cobalt);vertical-align:-3px;margin-left:1px}
+.tray{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -10px 28px -16px rgba(22,34,77,.35);padding-top:14px}
+.tray .lbl{font-size:12px;color:var(--muted);font-weight:600;margin:0 18px 7px}
+.tray .chips{padding:0 18px;margin-bottom:12px}
+.kb{height:236px;background:#DDE3EF;padding:10px 5px;display:flex;flex-direction:column;gap:9px}
+.kb div{display:flex;gap:5px;justify-content:center;flex:1}
+.kb span{flex:1;max-width:31px;background:#fff;border-radius:6px;display:grid;place-items:center;font-size:17px}
+.kb span.w{max-width:150px;flex:5}
+
+/* pattern detail */
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.grid small{font-size:11px;color:var(--muted);font-weight:600}
+.grid i{height:30px;border-radius:9px;background:var(--ground);font-style:normal;font-size:11px;color:var(--muted);display:grid;place-items:center}
+.grid i.hit{background:var(--rose);color:#fff;font-weight:700}
+.grid i.wrote{background:#CFD8EE;color:var(--ink)}
+.grid i.next{opacity:.4}
+.bar{display:grid;grid-template-columns:52px 1fr 38px;gap:10px;align-items:center;margin-top:9px;font-size:13px;font-weight:600}
+.bar u{height:14px;border-radius:999px;background:var(--ground);display:block;overflow:hidden;text-decoration:none}
+.bar u b{display:block;height:100%;border-radius:999px;background:var(--rose)}
+.bar em{font-style:normal;color:var(--muted);text-align:right;font-size:12px}
+.quote{display:flex;gap:11px;padding:8px 0}
+.quote time{width:44px;flex:none;font-weight:700;color:var(--rose-ink);font-size:12.5px}
+.quote p{font-size:13px}
+
+/* quick tag */
+.prog{height:6px;border-radius:9px;background:#D8E0F0;overflow:hidden}
+.prog b{display:block;height:100%;width:25%;background:var(--cobalt);border-radius:9px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick div{border-radius:18px;padding:13px;font-weight:700;font-size:13.5px;height:58px;display:flex;align-items:center;gap:8px}
+.pick div.on{outline:2.5px solid currentColor}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3.5"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 5 4 5.5v13c3.5-.5 6-.5 8 1 2-1.5 4.500-1.500 8-1v-13c-3.500-.5-6-.5-8 1zM12 6.500v13"/></symbol>
+  <symbol id="pattern" viewBox="0 0 24 24"><path d="M6 19v-6M12 19V5M18 19v-9"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M5 5.5h14v10H11l-4.500 3.500v-3.500H5z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.500"/><path d="M5.5 19c1.2-3 3.5-4.2 6.500-4.200s5.300 1.200 6.500 4.200"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M3 6.5l7-2.5v16l-7-2.5zM21 6.5L14 4v16l7-2.5z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<div class="board">
+
+<!-- 1. WELCOME -->
+<figure data-s="welcome"><div class="phone">
+  <div class="status"><span>21.08</span><i></i></div>
+  <div class="pad">
+    <div class="top"><div class="brand" style="color:var(--cobalt)"><svg class="i" style="width:24px;height:24px"><use href="#mark"/></svg><span style="color:var(--ink)">SELA</span></div></div>
+    <h1 style="font-size:31px;margin-top:8px">Sudah banyak nulis.<br>Lihat apa yang <em>berulang</em>.</h1>
+    <p class="muted" style="margin-top:10px;font-size:14.5px">Jurnal pribadi yang menghubungkan tulisanmu dari minggu ke minggu.</p>
+    <div class="hero" style="margin-top:20px;padding:18px">
+      <div class="head"><span>Contoh</span><span>4 minggu</span></div>
+      <div class="caps">
+        <div><div class="cap"><b style="height:90%;background:var(--rose)">9</b></div><div class="capname">Yang menguras</div></div>
+        <div><div class="cap"><b style="height:62%;background:var(--green)">6</b></div><div class="capname">Yang ngebantu</div></div>
+        <div><div class="cap"><b style="height:44%;background:var(--cyan)">4</b></div><div class="capname">Yang aku syukuri</div></div>
+        <div><div class="cap"><b style="height:72%;background:var(--violet)">7</b></div><div class="capname">Yang muter di kepala</div></div>
+      </div>
+      <div class="say"><p><strong>7 dari 9</strong> hal yang menguras ternyata soal <strong>klien</strong>.</p></div>
+    </div>
+    <div class="btn" style="margin-top:22px">Mulai menulis <svg class="i"><use href="#arrow"/></svg></div>
+    <div class="btn line" style="margin-top:10px">Aku sudah punya tulisan lama</div>
+    <p style="text-align:center;margin-top:16px;font-weight:600;color:var(--cobalt)">Sudah punya akun? Masuk</p>
+    <p class="muted" style="text-align:center;font-size:11.5px;margin-top:14px">SELA bukan pengganti bantuan profesional. Bantuan krisis selalu gratis.</p>
+  </div>
+</div><figcaption>1. Selamat datang</figcaption></figure>
+
+<!-- 2b. DAY ONE -->
+<figure data-s="day1"><div class="phone">
+  <div class="status"><span>20.40</span><i></i></div>
+  <div class="pad">
+    <div class="top">
+      <span class="muted" style="font-weight:600">Malam, Raka</span>
+      <div class="row"><div class="round"><svg class="i"><use href="#cal"/></svg></div><div class="round"><svg class="i"><use href="#search"/></svg></div></div>
+    </div>
+    <h1 style="margin:4px 0 14px">Tulis dulu.<br>Polanya <em>menyusul</em>.</h1>
+    <div class="hero">
+      <div class="head"><span style="font-weight:700">Polamu</span><span>1 dari 3 tulisan</span></div>
+      <div class="caps">
+        <div><div class="cap"><b style="height:30%;background:var(--rose)">1</b></div><div class="capname">Yang menguras</div></div>
+        <div><div class="cap"></div><div class="capname">Yang ngebantu</div></div>
+        <div><div class="cap"></div><div class="capname">Yang aku syukuri</div></div>
+        <div><div class="cap"></div><div class="capname">Yang muter di kepala</div></div>
+      </div>
+      <div class="say"><p><strong>2 tulisan lagi</strong>, lalu SELA mulai menunjukkan yang berulang.</p></div>
+    </div>
+    <div class="btn line" style="margin-top:12px">Tempel tulisan lamamu <svg class="i"><use href="#arrow"/></svg></div>
+    <h2 style="margin:16px 0 8px">Malam ini, mulai dari satu baris</h2>
+    <div class="chips" style="margin-right:-18px"><span class="chip r">Yang menguras</span><span class="chip g">Yang ngebantu</span><span class="chip c">Yang aku syukuri</span></div>
+    <div class="card entry" style="margin-top:14px"><div class="date"><strong>4</strong><span>Des</span></div><div class="t"><h3>Tulisan pertama</h3><p>Revisi klien yang datang malam-malam.</p><div class="tags"><span class="dot" style="background:var(--rose)"></span><small>klien</small></div></div></div>
+  </div>
+  <div class="nav">
+    <div class="on"><svg class="i"><use href="#book"/></svg>Jurnal</div>
+    <div><svg class="i"><use href="#pattern"/></svg>Pola</div>
+    <div class="plus"><svg class="i"><use href="#plus"/></svg></div>
+    <div><svg class="i"><use href="#chat"/></svg>Companion</div>
+    <div><svg class="i"><use href="#user"/></svg>Profil</div>
+  </div>
+</div><figcaption>2. Hari pertama</figcaption></figure>
+
+<!-- 2. HOME -->
+<figure data-s="home"><div class="phone">
+  <div class="status"><span>21.08</span><i></i></div>
+  <div class="pad">
+    <div class="top">
+      <span class="muted" style="font-weight:600">Malam, Raka</span>
+      <div class="row"><div class="round"><svg class="i"><use href="#cal"/></svg></div><div class="round"><svg class="i"><use href="#search"/></svg></div></div>
+    </div>
+    <h1 style="margin:4px 0 14px">Apa yang <em>berulang</em><br>di harimu?</h1>
+    <div class="hero">
+      <div class="head"><span style="font-weight:700">4 minggu terakhir</span><span>14 tulisan</span></div>
+      <div class="caps">
+        <div><div class="cap"><b style="height:90%;background:var(--rose)">9</b></div><div class="capname">Yang menguras</div></div>
+        <div><div class="cap"><b style="height:62%;background:var(--green)">6</b></div><div class="capname">Yang ngebantu</div></div>
+        <div><div class="cap"><b style="height:44%;background:var(--cyan)">4</b></div><div class="capname">Yang aku syukuri</div></div>
+        <div><div class="cap"><b style="height:72%;background:var(--violet)">7</b></div><div class="capname">Yang muter di kepala</div></div>
+      </div>
+      <div class="say"><p><strong>7 dari 9</strong> yang menguras soal <strong>klien</strong>.</p><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div>
+    </div>
+    <h2 style="margin:16px 0 8px">Malam ini, mulai dari satu baris</h2>
+    <div class="chips" style="margin-right:-18px"><span class="chip r">Yang menguras</span><span class="chip g">Yang ngebantu</span><span class="chip c">Yang aku syukuri</span></div>
+    <h2 style="margin-top:16px">Tulisan terakhir</h2>
+    <div class="card entry"><div class="date"><strong>4</strong><span>Des</span></div><div class="t"><h3>Pekan ini berbeda sedikit</h3><p>Revisi klien yang datang malam-malam.</p><div class="tags"><span class="dot" style="background:var(--rose)"></span><span class="dot" style="background:var(--green)"></span><small>klien · tidur</small></div></div></div>
+    <div class="card entry"><div class="date"><strong>3</strong><span>Des</span></div><div class="t"><h3>Belum rapi</h3><p>Kamar masih berantakan, tidurku juga.</p><div class="tags"><span class="dot" style="background:var(--violet)"></span><small>tidur</small></div></div></div>
+  </div>
+  <div class="nav">
+    <div class="on"><svg class="i"><use href="#book"/></svg>Jurnal</div>
+    <div><svg class="i"><use href="#pattern"/></svg>Pola</div>
+    <div class="plus"><svg class="i"><use href="#plus"/></svg></div>
+    <div><svg class="i"><use href="#chat"/></svg>Companion</div>
+    <div><svg class="i"><use href="#user"/></svg>Profil</div>
+  </div>
+</div><figcaption>3. Beranda, minggu ke-4</figcaption></figure>
+
+<!-- 3. EDITOR -->
+<figure data-s="editor"><div class="phone" style="background:var(--card)">
+  <div class="status"><span>21.10</span><i></i></div>
+  <div class="pad">
+    <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span class="muted" style="font-size:12.5px">Tersimpan</span><div class="pill">Terbitkan</div></div>
+    <h1 style="font-size:23px;margin-top:10px">Sabtu malam</h1>
+    <p class="muted" style="font-size:12.5px;margin:2px 0 14px">5 Desember 2026</p>
+    <div class="paper">
+      <p><b style="color:var(--rose-ink)">Yang menguras:</b> klien minta ganti arah padahal besok tenggat.</p>
+      <p style="margin-top:10px"><b style="color:var(--green-ink)">Yang ngebantu:</b> HP kutaruh di luar kamar<span class="caret"></span></p>
+    </div>
+  </div>
+  <div class="tray">
+    <p class="lbl">Soal apa?</p>
+    <div class="chips"><span class="topic on">klien</span><span class="topic on">tidur</span><span class="topic">HP</span><span class="topic">keluarga</span><span class="topic">+ baru</span></div>
+    <p class="lbl">Tambah baris</p>
+    <div class="chips"><span class="chip c">Yang aku syukuri</span><span class="chip v">Yang muter di kepala</span></div>
+    <div class="kb">
+      <div><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div>
+      <div><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span></div>
+      <div><span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span></div>
+      <div><span>,</span><span class="w"></span><span>.</span></div>
+    </div>
+  </div>
+</div><figcaption>4. Menulis</figcaption></figure>
+
+<!-- 4. PATTERN -->
+<figure data-s="pattern"><div class="phone">
+  <div class="status"><span>21.12</span><i></i></div>
+  <div class="pad">
+    <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span class="chip r">Yang menguras</span><span style="width:40px"></span></div>
+    <h1 style="margin:6px 0 4px;font-size:25px">Paling sering soal <em style="color:var(--rose-ink)">klien</em></h1>
+    <p class="muted" style="font-size:13px">9 tulisan dalam 4 minggu, tidak pernah di akhir pekan.</p>
+    <div class="card" style="padding:12px 14px;margin-top:12px">
+      <div class="grid">
+        <small>S</small><small>S</small><small>R</small><small>K</small><small>J</small><small>S</small><small>M</small>
+        <i>9</i><i class="hit">10</i><i>11</i><i class="hit">12</i><i>13</i><i class="wrote">14</i><i>15</i>
+        <i>16</i><i class="hit">17</i><i>18</i><i class="hit">19</i><i>20</i><i class="wrote">21</i><i>22</i>
+        <i class="hit">23</i><i>24</i><i>25</i><i class="hit">26</i><i>27</i><i class="wrote">28</i><i>29</i>
+        <i class="hit">30</i><i class="wrote">1</i><i class="hit">2</i><i class="wrote">3</i><i class="hit">4</i><i>5</i><i class="next">6</i>
+      </div>
+    </div>
+    <div class="card" style="padding:12px 14px;margin-top:10px">
+      <h2>Muncul bersama</h2>
+      <div class="bar">klien<u><b style="width:78%"></b></u><em>7/9</em></div>
+      <div class="bar">tidur<u><b style="width:56%"></b></u><em>5/9</em></div>
+      <div class="bar">HP<u><b style="width:33%"></b></u><em>3/9</em></div>
+    </div>
+    <div class="card" style="padding:8px 14px;margin-top:10px">
+      <div class="quote"><time>4 Des</time><p>Revisi klien yang datang malam-malam.</p></div>
+      <div class="quote"><time>30 Nov</time><p>Menunda brief, takut hasilnya kurang.</p></div>
+      <div class="quote"><time>26 Nov</time><p>Balasan klien kubuka jam satu pagi.</p></div>
+    </div>
+    <div class="btn" style="margin-top:14px">Tanya kenapa ini berulang</div>
+    <p class="muted" style="text-align:center;font-size:11.5px;margin-top:7px">Hitungan di atas dibuat di HP-mu.</p>
+  </div>
+</div><figcaption>5. Pola</figcaption></figure>
+
+<!-- 5. QUICK TAG OLD WRITING -->
+<figure data-s="tag"><div class="phone">
+  <div class="status"><span>21.04</span><i></i></div>
+  <div class="pad">
+    <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span style="font-weight:700">Tulisan lama</span><span class="muted" style="font-weight:600">3 / 12</span></div>
+    <div class="prog"><b></b></div>
+    <div class="card" style="padding:16px;margin-top:14px">
+      <p class="muted" style="font-size:12.5px;font-weight:600">14 September 2026</p>
+      <p class="paper" style="font-size:15px;margin-top:6px">Lagi-lagi aku begadang gara-gara revisi. Paginya kepala berat, dan aku menunda balas email sampai sore.</p>
+    </div>
+    <h2 style="margin:20px 0 10px">Ini lebih ke yang mana?</h2>
+    <div class="pick"><div class="r on">Yang menguras</div><div class="g">Yang ngebantu</div><div class="c">Yang aku syukuri</div><div class="v">Yang muter di kepala</div></div>
+    <h2 style="margin:20px 0 10px">Soal apa?</h2>
+    <div class="wrap"><span class="topic on">klien</span><span class="topic on">tidur</span><span class="topic">HP</span><span class="topic">keluarga</span><span class="topic">uang</span><span class="topic">+ baru</span></div>
+  </div>
+  <div style="position:absolute;left:18px;right:18px;bottom:20px">
+    <div class="btn">Berikutnya <svg class="i"><use href="#arrow"/></svg></div>
+    <p style="text-align:center;margin-top:12px;font-weight:600;color:var(--muted)">Lewati, cukup sampai sini</p>
+  </div>
+</div><figcaption>6. Menandai tulisan lama</figcaption></figure>
+
+</div>
+<script>
+const s = new URLSearchParams(location.search).get('s');
+if (s) { document.body.classList.add('single'); document.querySelector(`[data-s="${s}"]`).classList.add('on'); }
+// Shrink the phones to fit a narrow window.
+const fit = () => document.querySelectorAll('.phone').forEach(p => p.style.zoom = Math.min(1, (innerWidth - 40) / 360));
+if (!s) { document.querySelector('.board').style.padding = '16px'; fit(); addEventListener('resize', fit); }
+</script>
+</body>
+</html>

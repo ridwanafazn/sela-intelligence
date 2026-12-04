@@ -1,3 +1,5 @@
+import '../../shared/widgets/page_header.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,12 +10,9 @@ import 'package:intl/intl.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
-import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/soft_card.dart';
-import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
 import 'insight_models.dart';
 import 'insight_repository.dart';
@@ -264,156 +263,156 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DawnBackground(
-        child: SafeArea(
-          bottom: false,
-          child: RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () => _load(reset: true),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 112),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
+        children: [
+          PageHeader(
+            title: 'Insight',
+            actions: [
+              IconButton(
+                tooltip: 'Jadwal insight',
+                onPressed: () => context.push('/insights/schedule'),
+                icon: const Icon(AppIcons.notification),
+              ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Pola yang muncul dari tulisanmu sendiri.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.onPrimaryMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.primary,
+                      disabledBackgroundColor: AppColors.primaryContainer,
+                      disabledForegroundColor: AppColors.primaryDeep,
+                    ),
+                    onPressed: _requesting ? null : _createInsight,
+                    icon: const Icon(AppIcons.sparkle, size: 18),
+                    label: Text(_requesting ? 'Memproses...' : 'Buat insight'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => _load(reset: true),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                children: [
+                  const OfflineNotice(
+                    feature: 'Insight',
+                    message: 'Insight tersimpan tetap bisa dibaca. Membuat insight baru memerlukan koneksi.',
+                  ),
+                  const SizedBox(height: 4),
+                  if (_statusMessage != null) ...[
+                    const SizedBox(height: 12),
+                    SoftCard(
+                      padding: const EdgeInsets.all(14),
+                      color: AppColors.accentSoft,
+                      child: Row(
                         children: [
-                          Text(
-                            'Insight',
-                            style: theme.textTheme.headlineMedium,
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'Pola yang ditemukan dari ceritamu',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.muted,
+                          if (_requesting)
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          else
+                            const Icon(
+                              AppIcons.info,
+                              size: 18,
+                              color: AppColors.warning,
+                            ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _statusMessage!,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                height: 1.4,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    SoftIconButton(
-                      icon: AppIcons.notification,
-                      tooltip: 'Jadwal insight',
-                      onPressed: () => context.push('/insights/schedule'),
-                    ),
                   ],
-                ),
-                const SizedBox(height: 14),
-                const OfflineNotice(
-                  feature: 'Insight',
-                  message: 'Insight tersimpan tetap bisa dibaca. Membuat insight baru memerlukan koneksi.',
-                ),
-                const SizedBox(height: 4),
-                GradientButton(
-                  label: _requesting ? 'Memproses...' : 'Buat insight',
-                  icon: AppIcons.sparkle,
-                  loading: _requesting,
-                  onPressed: _requesting ? null : _createInsight,
-                ),
-                if (_statusMessage != null) ...[
-                  const SizedBox(height: 12),
-                  SoftCard(
-                    padding: const EdgeInsets.all(14),
-                    color: AppColors.accentSoft,
-                    shadow: false,
-                    child: Row(
-                      children: [
-                        if (_requesting)
-                          const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        else
-                          const Icon(
-                            AppIcons.info,
-                            size: 18,
-                            color: AppColors.warning,
-                          ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            _statusMessage!,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              height: 1.4,
-                            ),
-                          ),
+                  const SizedBox(height: 18),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final option in const [
+                        ('all', 'Semua'),
+                        ('weekly', 'Mingguan'),
+                        ('monthly', 'Bulanan'),
+                      ])
+                        ChoiceChip(
+                          label: Text(option.$2),
+                          selected: _period == option.$1,
+                          onSelected: (_) {
+                            setState(() => _period = option.$1);
+                            _load(reset: true);
+                          },
                         ),
-                      ],
-                    ),
+                    ],
                   ),
+                  const SizedBox(height: 16),
+                  if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 60),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (_error != null)
+                    EmptyState(
+                      icon: AppIcons.cloudOff,
+                      title: 'Tidak bisa memuat insight',
+                      message: _error!,
+                      action: OutlinedButton(
+                        onPressed: () => _load(reset: true),
+                        child: const Text('Coba lagi'),
+                      ),
+                    )
+                  else if (_items.isEmpty)
+                    const EmptyState(
+                      icon: AppIcons.sparkle,
+                      title: 'Belum ada insight',
+                      message: 'Setelah beberapa jurnal, minta SELA merangkum pola yang muncul.',
+                    )
+                  else
+                    for (final item in _items)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _InsightCard(
+                          item: item,
+                          onTap: () async {
+                            await context.push('/insights/${item.id}');
+                            await _load(reset: true);
+                          },
+                        ),
+                      ),
+                  if (_hasMore && !_loading)
+                    Center(
+                      child: TextButton(
+                        onPressed: _loadingMore
+                            ? null
+                            : () => _load(reset: false),
+                        child: Text(
+                          _loadingMore ? 'Memuat...' : 'Muat lebih banyak',
+                        ),
+                      ),
+                    ),
                 ],
-                const SizedBox(height: 18),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final option in const [
-                      ('all', 'Semua'),
-                      ('weekly', 'Mingguan'),
-                      ('monthly', 'Bulanan'),
-                    ])
-                      ChoiceChip(
-                        label: Text(option.$2),
-                        selected: _period == option.$1,
-                        onSelected: (_) {
-                          setState(() => _period = option.$1);
-                          _load(reset: true);
-                        },
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 60),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (_error != null)
-                  EmptyState(
-                    icon: AppIcons.cloudOff,
-                    title: 'Tidak bisa memuat insight',
-                    message: _error!,
-                    action: OutlinedButton(
-                      onPressed: () => _load(reset: true),
-                      child: const Text('Coba lagi'),
-                    ),
-                  )
-                else if (_items.isEmpty)
-                  const EmptyState(
-                    icon: AppIcons.sparkle,
-                    title: 'Belum ada insight',
-                    message: 'Setelah beberapa jurnal, minta SELA merangkum pola yang muncul.',
-                  )
-                else
-                  for (final item in _items)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _InsightCard(
-                        item: item,
-                        onTap: () async {
-                          await context.push('/insights/${item.id}');
-                          await _load(reset: true);
-                        },
-                      ),
-                    ),
-                if (_hasMore && !_loading)
-                  Center(
-                    child: TextButton(
-                      onPressed: _loadingMore
-                          ? null
-                          : () => _load(reset: false),
-                      child: Text(
-                        _loadingMore ? 'Memuat...' : 'Muat lebih banyak',
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

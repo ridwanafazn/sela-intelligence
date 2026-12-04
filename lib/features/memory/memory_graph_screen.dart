@@ -11,6 +11,7 @@ import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
+import 'memory_labels.dart';
 import 'memory_models.dart';
 import 'memory_repository.dart';
 
@@ -163,7 +164,6 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
           child: SoftCard(
             color: AppColors.surfaceAlt,
-            shadow: false,
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
@@ -322,7 +322,7 @@ class _MemoryNode extends StatelessWidget {
       button: true,
       label:
           '${item.content}. ${item.isSensitive ? 'Memory sensitif. ' : ''}'
-          'Kategori ${item.category ?? 'lainnya'}. '
+          'Kategori ${memoryCategoryLabel(item.category)}. '
           '${item.sourceCount} sumber.',
       child: Tooltip(
         message: item.content,
@@ -343,19 +343,12 @@ class _MemoryNode extends StatelessWidget {
                   color: node.color.withValues(alpha: 0.65),
                   width: item.isCandidate ? 1.5 : 2.2,
                 ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x16221F1C),
-                    blurRadius: 16,
-                    offset: Offset(0, 6),
-                  ),
-                ],
               ),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   Icon(
-                    _categoryIcon(item.category),
+                    _categoryIcon(memoryCategoryLabel(item.category)),
                     color: node.color,
                     size: node.diameter * 0.4,
                   ),
@@ -448,9 +441,7 @@ class _MemoryGraphLayout {
   ) {
     final groups = <String, List<MemoryItem>>{};
     for (final item in items) {
-      final category = item.category?.trim().isNotEmpty == true
-          ? item.category!.trim()
-          : 'Lainnya';
+      final category = memoryCategoryLabel(item.category);
       groups.putIfAbsent(category, () => []).add(item);
     }
     final categories = groups.keys.toList()..sort();
