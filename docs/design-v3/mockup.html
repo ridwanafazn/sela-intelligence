@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SELA — rancangan v3</title>
+<title>SELA — rancangan v3.1</title>
 <style>
 @font-face{font-family:Figtree;font-weight:400;src:url(../../assets/fonts/Figtree-Regular.ttf)}
 @font-face{font-family:Figtree;font-weight:500;src:url(../../assets/fonts/Figtree-Medium.ttf)}
@@ -117,6 +117,50 @@ h2{font-size:15px;font-weight:700}
 .pick div{border-radius:18px;padding:13px;font-weight:700;font-size:13.5px;height:58px;display:flex;align-items:center;gap:8px}
 .pick div.on{outline:2.5px solid currentColor}
 .wrap{display:flex;flex-wrap:wrap;gap:8px}
+
+/* v3.1 */
+.theme{padding:10px 0;border-top:1px solid #2A3A72}
+.theme:first-of-type{border-top:0}
+.theme .l{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.theme .l strong{font-size:15px}
+.theme .l span{font-size:12px;color:#AEBBE6}
+.strip{display:grid;grid-template-columns:repeat(28,1fr);gap:2px;align-items:center}
+.strip i{height:16px;border-radius:3px;background:var(--deep2)}
+.strip i.next{opacity:.4}
+.card .strip i{background:var(--ground);height:12px}
+.strip.rose i.on,.card .strip.rose i.on{background:var(--rose)}
+.strip.cyan i.on,.card .strip.cyan i.on{background:var(--cyan)}
+.strip.violet i.on,.card .strip.violet i.on{background:var(--violet)}
+.strip.green i.on,.card .strip.green i.on{background:var(--green)}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:#8FA0D6;margin-top:2px}
+.src{font-size:11.5px;color:#AEBBE6;margin-top:8px;border-top:1px solid #2A3A72;padding-top:9px;display:flex;justify-content:space-between;gap:10px}
+.src b{color:#fff;font-weight:600;white-space:nowrap}
+.ask{display:flex;align-items:center;gap:12px;padding:13px 14px;margin-top:12px}
+.ask p{flex:1;color:var(--muted)}
+.ask .go{width:36px;height:36px}
+.tool{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;background:var(--ground);font-weight:600;font-size:13px}
+.group{padding:4px 14px;margin-top:8px}
+.item{display:flex;align-items:center;gap:11px;height:41px;border-top:1px solid var(--line);font-weight:500}
+.item:first-child{border-top:0}
+.item .ic{width:28px;height:28px;border-radius:9px;background:var(--ground);color:var(--cobalt);display:grid;place-items:center;flex:none}
+.item .ic svg{width:16px;height:16px}
+.item span{flex:1}
+.item em{font-style:normal;color:var(--muted);font-size:13px}
+.item .chev{width:15px;height:15px;color:#9AA6C4;flex:none}
+.sec{font-size:12.5px;font-weight:700;color:var(--muted);margin:12px 4px 0}
+.bubble{max-width:82%;padding:11px 14px;border-radius:18px;font-size:13.5px;line-height:1.5;margin-top:10px}
+.me{margin-left:auto;background:var(--cobalt);color:#fff;border-bottom-right-radius:6px}
+.ai{background:var(--card);box-shadow:var(--lift);border-bottom-left-radius:6px}
+.composer{position:absolute;left:14px;right:14px;bottom:88px;display:flex;gap:8px;align-items:center;background:var(--card);border-radius:999px;box-shadow:var(--lift);padding:6px 6px 6px 18px;color:var(--muted)}
+.composer span{flex:1}
+.conf{display:inline-block;border-radius:999px;padding:5px 11px;background:#E1E8FB;color:var(--cobalt);font-weight:700;font-size:12px}
+.fb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.fb div{height:42px;border-radius:999px;background:var(--card);box-shadow:var(--lift);display:grid;place-items:center;font-weight:700;font-size:13px}
+.field{background:var(--card);border-radius:18px;box-shadow:var(--lift);padding:14px}
+.me-card{display:flex;gap:14px;align-items:center;background:var(--deep);color:#fff;border-radius:22px;padding:14px}
+.avatar{width:52px;height:52px;border-radius:18px;background:#DCE6FF;color:var(--deep);display:grid;place-items:center;font-weight:700;font-size:21px}
+.search{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:999px;box-shadow:var(--lift);padding:12px 16px}
+mark{background:var(--violet-tint);color:var(--violet-ink);border-radius:4px;padding:0 3px}
 </style>
 </head>
 <body>
@@ -130,183 +174,209 @@ h2{font-size:15px;font-weight:700}
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M7 17V11a5 5 0 0110 0v6zM5 17h14M10.5 20h3"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="3"/><path d="M8.5 11V8a3.5 3.5 0 017 0v3"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path d="M12 5.5v.01M12 12v.01M12 18.500v.01" stroke-width="3"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="M5 19l1-4L16.5 4.500l3 3L9 18zM14 7l3 3"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17" rx="3"/><path d="M11 17.500h2"/></symbol>
   <symbol id="mark" viewBox="0 0 24 24"><path d="M3 6.5l7-2.5v16l-7-2.5zM21 6.5L14 4v16l7-2.5z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
 <div class="board">
 
-<!-- 1. WELCOME -->
-<figure data-s="welcome"><div class="phone">
-  <div class="status"><span>21.08</span><i></i></div>
-  <div class="pad">
-    <div class="top"><div class="brand" style="color:var(--cobalt)"><svg class="i" style="width:24px;height:24px"><use href="#mark"/></svg><span style="color:var(--ink)">SELA</span></div></div>
-    <h1 style="font-size:31px;margin-top:8px">Sudah banyak nulis.<br>Lihat apa yang <em>berulang</em>.</h1>
-    <p class="muted" style="margin-top:10px;font-size:14.5px">Jurnal pribadi yang menghubungkan tulisanmu dari minggu ke minggu.</p>
-    <div class="hero" style="margin-top:20px;padding:18px">
-      <div class="head"><span>Contoh</span><span>4 minggu</span></div>
-      <div class="caps">
-        <div><div class="cap"><b style="height:90%;background:var(--rose)">9</b></div><div class="capname">Yang menguras</div></div>
-        <div><div class="cap"><b style="height:62%;background:var(--green)">6</b></div><div class="capname">Yang ngebantu</div></div>
-        <div><div class="cap"><b style="height:44%;background:var(--cyan)">4</b></div><div class="capname">Yang aku syukuri</div></div>
-        <div><div class="cap"><b style="height:72%;background:var(--violet)">7</b></div><div class="capname">Yang muter di kepala</div></div>
-      </div>
-      <div class="say"><p><strong>7 dari 9</strong> hal yang menguras ternyata soal <strong>klien</strong>.</p></div>
-    </div>
-    <div class="btn" style="margin-top:22px">Mulai menulis <svg class="i"><use href="#arrow"/></svg></div>
-    <div class="btn line" style="margin-top:10px">Aku sudah punya tulisan lama</div>
-    <p style="text-align:center;margin-top:16px;font-weight:600;color:var(--cobalt)">Sudah punya akun? Masuk</p>
-    <p class="muted" style="text-align:center;font-size:11.5px;margin-top:14px">SELA bukan pengganti bantuan profesional. Bantuan krisis selalu gratis.</p>
-  </div>
-</div><figcaption>1. Selamat datang</figcaption></figure>
+<figure data-s="welcome"><div class="phone" style=""><div class="status"><span>21.08</span><i></i></div><div class="pad">
+  <div class="top"><div class="brand" style="color:var(--cobalt)"><svg class="i" style="width:24px;height:24px"><use href="#mark"/></svg><span style="color:var(--ink)">SELA</span></div></div>
+  <h1 style="font-size:30px;margin-top:6px">Tulis apa saja.<br>Lihat apa yang<br><em>terus kembali</em>.</h1>
+  <p class="muted" style="margin-top:10px;font-size:14.5px">Kejadian hari ini, cerita lama, atau hal yang cuma lewat.</p>
+  <div style="margin-top:18px"><div class="hero">
+      <div class="head" style="margin-bottom:4px"><span style="font-weight:700">Contoh</span><span>4 minggu</span></div>
+      <div class="theme"><div class="l"><strong>Revisi klien</strong><span>7 tulisan · terakhir 4 Des</span></div><div class="strip rose" data-hit="1,8,10,14,17,21,25" data-next></div></div>
+      <div class="theme"><div class="l"><strong>Susah tidur</strong><span>5 tulisan · terakhir 4 Des</span></div><div class="strip cyan" data-hit="8,14,17,24,25" data-next></div></div>
+      <div class="theme"><div class="l"><strong>Masa SMA</strong><span>3 tulisan · tiap Sabtu</span></div><div class="strip violet" data-hit="5,12,19" data-next></div></div>
+      <div class="axis"><span>9 Nov</span><span>hari ini</span></div></div></div>
+  <div class="btn" style="margin-top:20px">Mulai menulis <svg class="i"><use href="#arrow"/></svg></div>
+  <div class="btn line" style="margin-top:10px">Aku sudah punya tulisan lama</div>
+  <p style="text-align:center;margin-top:14px;font-weight:600;color:var(--cobalt)">Sudah punya akun? Masuk</p>
+  <p class="muted" style="text-align:center;font-size:11.5px;margin-top:12px">SELA bukan pengganti bantuan profesional. Bantuan krisis selalu gratis.</p>
+</div></div><figcaption>1. Selamat datang</figcaption></figure>
 
-<!-- 2b. DAY ONE -->
-<figure data-s="day1"><div class="phone">
-  <div class="status"><span>20.40</span><i></i></div>
-  <div class="pad">
-    <div class="top">
-      <span class="muted" style="font-weight:600">Malam, Raka</span>
-      <div class="row"><div class="round"><svg class="i"><use href="#cal"/></svg></div><div class="round"><svg class="i"><use href="#search"/></svg></div></div>
+<figure data-s="day1"><div class="phone" style=""><div class="status"><span>20.40</span><i></i></div><div class="pad"><div class="top"><span class="muted" style="font-weight:600">Malam, Raka</span>
+      <div class="row"><div class="round"><svg class="i"><use href="#cal"/></svg></div><div class="round"><svg class="i"><use href="#search"/></svg></div></div></div>
+  <h1 style="margin:4px 0 14px">Tulis dulu.<br>Sisanya <em>menyusul</em>.</h1>
+  <div class="hero">
+    <div class="head" style="margin-bottom:4px"><span style="font-weight:700">Yang sering kembali</span><span>1 dari 3 tulisan</span></div>
+    <div class="theme"><div class="l"><strong>Belum kelihatan</strong><span>2 tulisan lagi</span></div><div class="strip rose" data-hit="25" data-next></div></div>
+    <div class="say" style="display:block">
+      <p><strong>Boleh AI membaca tulisanmu untuk mencari temanya?</strong></p>
+      <p class="muted" style="font-size:12.5px;margin-top:4px">Bisa dimatikan kapan saja di Privasi.</p>
+      <div class="row" style="margin-top:10px"><div class="pill" style="height:36px">Izinkan</div><div class="tool">Aku beri topik sendiri</div></div>
     </div>
-    <h1 style="margin:4px 0 14px">Tulis dulu.<br>Polanya <em>menyusul</em>.</h1>
-    <div class="hero">
-      <div class="head"><span style="font-weight:700">Polamu</span><span>1 dari 3 tulisan</span></div>
-      <div class="caps">
-        <div><div class="cap"><b style="height:30%;background:var(--rose)">1</b></div><div class="capname">Yang menguras</div></div>
-        <div><div class="cap"></div><div class="capname">Yang ngebantu</div></div>
-        <div><div class="cap"></div><div class="capname">Yang aku syukuri</div></div>
-        <div><div class="cap"></div><div class="capname">Yang muter di kepala</div></div>
-      </div>
-      <div class="say"><p><strong>2 tulisan lagi</strong>, lalu SELA mulai menunjukkan yang berulang.</p></div>
-    </div>
-    <div class="btn line" style="margin-top:12px">Tempel tulisan lamamu <svg class="i"><use href="#arrow"/></svg></div>
-    <h2 style="margin:16px 0 8px">Malam ini, mulai dari satu baris</h2>
-    <div class="chips" style="margin-right:-18px"><span class="chip r">Yang menguras</span><span class="chip g">Yang ngebantu</span><span class="chip c">Yang aku syukuri</span></div>
-    <div class="card entry" style="margin-top:14px"><div class="date"><strong>4</strong><span>Des</span></div><div class="t"><h3>Tulisan pertama</h3><p>Revisi klien yang datang malam-malam.</p><div class="tags"><span class="dot" style="background:var(--rose)"></span><small>klien</small></div></div></div>
   </div>
-  <div class="nav">
-    <div class="on"><svg class="i"><use href="#book"/></svg>Jurnal</div>
-    <div><svg class="i"><use href="#pattern"/></svg>Pola</div>
-    <div class="plus"><svg class="i"><use href="#plus"/></svg></div>
-    <div><svg class="i"><use href="#chat"/></svg>Companion</div>
-    <div><svg class="i"><use href="#user"/></svg>Profil</div>
-  </div>
-</div><figcaption>2. Hari pertama</figcaption></figure>
+  <div class="btn line" style="margin-top:12px">Tempel tulisan lamamu <svg class="i"><use href="#arrow"/></svg></div>
+  <div class="card ask"><p>Apa yang lewat di kepalamu?</p><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div>
+  <div class="card entry" style="margin-top:10px"><div class="date"><strong>4</strong><span>Des</span></div><div class="t"><h3>Tulisan pertama</h3><p>Revisi klien yang datang malam-malam.</p><div class="tags"><small style="margin:0">Belum ada tema</small></div></div></div>
+</div><div class="nav"><div class="on"><svg class="i"><use href="#book"/></svg>Jurnal</div><div><svg class="i"><use href="#pattern"/></svg>Pola</div><div class="plus"><svg class="i"><use href="#plus"/></svg></div><div><svg class="i"><use href="#chat"/></svg>Companion</div><div><svg class="i"><use href="#user"/></svg>Profil</div></div></div><figcaption>2. Hari pertama</figcaption></figure>
 
-<!-- 2. HOME -->
-<figure data-s="home"><div class="phone">
-  <div class="status"><span>21.08</span><i></i></div>
-  <div class="pad">
-    <div class="top">
-      <span class="muted" style="font-weight:600">Malam, Raka</span>
-      <div class="row"><div class="round"><svg class="i"><use href="#cal"/></svg></div><div class="round"><svg class="i"><use href="#search"/></svg></div></div>
-    </div>
-    <h1 style="margin:4px 0 14px">Apa yang <em>berulang</em><br>di harimu?</h1>
-    <div class="hero">
-      <div class="head"><span style="font-weight:700">4 minggu terakhir</span><span>14 tulisan</span></div>
-      <div class="caps">
-        <div><div class="cap"><b style="height:90%;background:var(--rose)">9</b></div><div class="capname">Yang menguras</div></div>
-        <div><div class="cap"><b style="height:62%;background:var(--green)">6</b></div><div class="capname">Yang ngebantu</div></div>
-        <div><div class="cap"><b style="height:44%;background:var(--cyan)">4</b></div><div class="capname">Yang aku syukuri</div></div>
-        <div><div class="cap"><b style="height:72%;background:var(--violet)">7</b></div><div class="capname">Yang muter di kepala</div></div>
-      </div>
-      <div class="say"><p><strong>7 dari 9</strong> yang menguras soal <strong>klien</strong>.</p><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div>
-    </div>
-    <h2 style="margin:16px 0 8px">Malam ini, mulai dari satu baris</h2>
-    <div class="chips" style="margin-right:-18px"><span class="chip r">Yang menguras</span><span class="chip g">Yang ngebantu</span><span class="chip c">Yang aku syukuri</span></div>
-    <h2 style="margin-top:16px">Tulisan terakhir</h2>
-    <div class="card entry"><div class="date"><strong>4</strong><span>Des</span></div><div class="t"><h3>Pekan ini berbeda sedikit</h3><p>Revisi klien yang datang malam-malam.</p><div class="tags"><span class="dot" style="background:var(--rose)"></span><span class="dot" style="background:var(--green)"></span><small>klien · tidur</small></div></div></div>
-    <div class="card entry"><div class="date"><strong>3</strong><span>Des</span></div><div class="t"><h3>Belum rapi</h3><p>Kamar masih berantakan, tidurku juga.</p><div class="tags"><span class="dot" style="background:var(--violet)"></span><small>tidur</small></div></div></div>
+<figure data-s="home"><div class="phone" style=""><div class="status"><span>21.08</span><i></i></div><div class="pad"><div class="top"><span class="muted" style="font-weight:600">Malam, Raka</span>
+      <div class="row"><div class="round"><svg class="i"><use href="#cal"/></svg></div><div class="round"><svg class="i"><use href="#search"/></svg></div></div></div>
+  <h1 style="margin:4px 0 14px">Yang <em>sering kembali</em><br>di tulisanmu</h1>
+  <div class="hero">
+      <div class="head" style="margin-bottom:4px"><span style="font-weight:700">4 minggu terakhir</span><span>14 tulisan</span></div>
+      <div class="theme"><div class="l"><strong>Revisi klien</strong><span>7 tulisan · terakhir 4 Des</span></div><div class="strip rose" data-hit="1,8,10,14,17,21,25" data-next></div></div>
+      <div class="theme"><div class="l"><strong>Susah tidur</strong><span>5 tulisan · terakhir 4 Des</span></div><div class="strip cyan" data-hit="8,14,17,24,25" data-next></div></div>
+      <div class="theme"><div class="l"><strong>Masa SMA</strong><span>3 tulisan · tiap Sabtu</span></div><div class="strip violet" data-hit="5,12,19" data-next></div></div>
+      <div class="axis"><span>9 Nov</span><span>hari ini</span></div>
+    <div class="src"><span>Tema dibaca AI dari tulisanmu</span><b>Betulkan</b></div>
   </div>
-  <div class="nav">
-    <div class="on"><svg class="i"><use href="#book"/></svg>Jurnal</div>
-    <div><svg class="i"><use href="#pattern"/></svg>Pola</div>
-    <div class="plus"><svg class="i"><use href="#plus"/></svg></div>
-    <div><svg class="i"><use href="#chat"/></svg>Companion</div>
-    <div><svg class="i"><use href="#user"/></svg>Profil</div>
-  </div>
-</div><figcaption>3. Beranda, minggu ke-4</figcaption></figure>
+  <div class="card ask"><p>Apa yang lewat di kepalamu?</p><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div>
+  <h2 style="margin-top:14px">Tulisan terakhir</h2>
+  <div class="card entry" style="margin-top:8px"><div class="date"><strong>4</strong><span>Des</span></div><div class="t"><h3>Pekan ini berbeda sedikit</h3><p>Revisi klien yang datang malam-malam.</p><div class="tags"><small style="margin:0">Revisi klien · Susah tidur</small></div></div></div>
+  <div class="card entry" style="margin-top:10px"><div class="date"><strong>3</strong><span>Des</span></div><div class="t"><h3>Belum rapi</h3><p>Kamar masih berantakan, tidurku juga.</p><div class="tags"><small style="margin:0">Susah tidur</small></div></div></div>
+</div><div class="nav"><div class="on"><svg class="i"><use href="#book"/></svg>Jurnal</div><div><svg class="i"><use href="#pattern"/></svg>Pola</div><div class="plus"><svg class="i"><use href="#plus"/></svg></div><div><svg class="i"><use href="#chat"/></svg>Companion</div><div><svg class="i"><use href="#user"/></svg>Profil</div></div></div><figcaption>3. Beranda</figcaption></figure>
 
-<!-- 3. EDITOR -->
-<figure data-s="editor"><div class="phone" style="background:var(--card)">
-  <div class="status"><span>21.10</span><i></i></div>
-  <div class="pad">
-    <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span class="muted" style="font-size:12.5px">Tersimpan</span><div class="pill">Terbitkan</div></div>
-    <h1 style="font-size:23px;margin-top:10px">Sabtu malam</h1>
-    <p class="muted" style="font-size:12.5px;margin:2px 0 14px">5 Desember 2026</p>
-    <div class="paper">
-      <p><b style="color:var(--rose-ink)">Yang menguras:</b> klien minta ganti arah padahal besok tenggat.</p>
-      <p style="margin-top:10px"><b style="color:var(--green-ink)">Yang ngebantu:</b> HP kutaruh di luar kamar<span class="caret"></span></p>
-    </div>
-  </div>
-  <div class="tray">
-    <p class="lbl">Soal apa?</p>
-    <div class="chips"><span class="topic on">klien</span><span class="topic on">tidur</span><span class="topic">HP</span><span class="topic">keluarga</span><span class="topic">+ baru</span></div>
-    <p class="lbl">Tambah baris</p>
-    <div class="chips"><span class="chip c">Yang aku syukuri</span><span class="chip v">Yang muter di kepala</span></div>
-    <div class="kb">
-      <div><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div>
-      <div><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span></div>
-      <div><span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span></div>
-      <div><span>,</span><span class="w"></span><span>.</span></div>
-    </div>
-  </div>
-</div><figcaption>4. Menulis</figcaption></figure>
+<figure data-s="editor"><div class="phone" style="background:var(--card)"><div class="status"><span>21.10</span><i></i></div><div class="pad">
+  <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span class="muted" style="font-size:12.5px">Tersimpan</span><div class="pill">Terbitkan</div></div>
+  <h1 style="font-size:22px;margin-top:10px;color:#9AA6C4;font-weight:600">Judul (boleh kosong)</h1>
+  <p class="muted" style="font-size:12.5px;margin:2px 0 14px">Ditulis 5 Desember 2026</p>
+  <div class="paper">
+    <p>Tadi tiba-tiba keinget jalan pulang lewat belakang sekolah. Dulu selalu mampir beli es, terus pura-pura lupa jam.</p>
+    <p style="margin-top:10px">Hari ini nggak ada apa-apa. Cuma keinget aja<span class="caret"></span></p>
+  </div></div>
+  <div class="tray" style="padding-top:10px">
+    <div class="row" style="padding:0 14px 10px"><div class="tool">Butuh pemantik?</div><div class="tool">+ Topik</div></div>
+    <div class="kb"><div><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div><div><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span></div><div><span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span></div><div><span>,</span><span class="w"></span><span>.</span></div></div>
+  </div></div><figcaption>4. Menulis bebas</figcaption></figure>
 
-<!-- 4. PATTERN -->
-<figure data-s="pattern"><div class="phone">
-  <div class="status"><span>21.12</span><i></i></div>
-  <div class="pad">
-    <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span class="chip r">Yang menguras</span><span style="width:40px"></span></div>
-    <h1 style="margin:6px 0 4px;font-size:25px">Paling sering soal <em style="color:var(--rose-ink)">klien</em></h1>
-    <p class="muted" style="font-size:13px">9 tulisan dalam 4 minggu, tidak pernah di akhir pekan.</p>
-    <div class="card" style="padding:12px 14px;margin-top:12px">
-      <div class="grid">
-        <small>S</small><small>S</small><small>R</small><small>K</small><small>J</small><small>S</small><small>M</small>
-        <i>9</i><i class="hit">10</i><i>11</i><i class="hit">12</i><i>13</i><i class="wrote">14</i><i>15</i>
-        <i>16</i><i class="hit">17</i><i>18</i><i class="hit">19</i><i>20</i><i class="wrote">21</i><i>22</i>
-        <i class="hit">23</i><i>24</i><i>25</i><i class="hit">26</i><i>27</i><i class="wrote">28</i><i>29</i>
-        <i class="hit">30</i><i class="wrote">1</i><i class="hit">2</i><i class="wrote">3</i><i class="hit">4</i><i>5</i><i class="next">6</i>
-      </div>
-    </div>
-    <div class="card" style="padding:12px 14px;margin-top:10px">
-      <h2>Muncul bersama</h2>
-      <div class="bar">klien<u><b style="width:78%"></b></u><em>7/9</em></div>
-      <div class="bar">tidur<u><b style="width:56%"></b></u><em>5/9</em></div>
-      <div class="bar">HP<u><b style="width:33%"></b></u><em>3/9</em></div>
-    </div>
-    <div class="card" style="padding:8px 14px;margin-top:10px">
-      <div class="quote"><time>4 Des</time><p>Revisi klien yang datang malam-malam.</p></div>
-      <div class="quote"><time>30 Nov</time><p>Menunda brief, takut hasilnya kurang.</p></div>
-      <div class="quote"><time>26 Nov</time><p>Balasan klien kubuka jam satu pagi.</p></div>
-    </div>
-    <div class="btn" style="margin-top:14px">Tanya kenapa ini berulang</div>
-    <p class="muted" style="text-align:center;font-size:11.5px;margin-top:7px">Hitungan di atas dibuat di HP-mu.</p>
+<figure data-s="theme"><div class="phone" style=""><div class="status"><span>21.12</span><i></i></div><div class="pad">
+  <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span class="chip v">Tema</span><div class="round"><svg class="i"><use href="#more"/></svg></div></div>
+  <h1 style="margin:6px 0 4px;font-size:25px"><em style="color:var(--violet-ink)">Masa SMA</em> sering kamu datangi lagi</h1>
+  <p class="muted" style="font-size:13px">Kamu menulis soal ini pada tiga Sabtu berturut-turut.</p>
+  <div class="card" style="padding:12px 14px;margin-top:12px">
+    <h2 style="margin-bottom:8px">Hari kamu menulisnya</h2><div class="grid"><small>S</small><small>S</small><small>R</small><small>K</small><small>J</small><small>S</small><small>M</small><i class="">9</i><i class="wrote">10</i><i class="">11</i><i class="wrote">12</i><i class="">13</i><i class="hit" style="background:var(--violet)">14</i><i class="">15</i><i class="">16</i><i class="wrote">17</i><i class="">18</i><i class="wrote">19</i><i class="">20</i><i class="hit" style="background:var(--violet)">21</i><i class="">22</i><i class="wrote">23</i><i class="">24</i><i class="">25</i><i class="wrote">26</i><i class="">27</i><i class="hit" style="background:var(--violet)">28</i><i class="">29</i><i class="wrote">30</i><i class="wrote">1</i><i class="wrote">2</i><i class="wrote">3</i><i class="wrote">4</i><i class="">5</i><i class="next">6</i></div></div>
+  <div class="card" style="padding:8px 14px;margin-top:10px">
+    <div class="quote"><time style="color:var(--violet-ink)">28 Nov</time><p>Dulu aku paling berani ngomong di kelas.</p></div>
+    <div class="quote"><time style="color:var(--violet-ink)">21 Nov</time><p>Ibu selalu nunggu di teras kalau aku telat.</p></div>
+    <div class="quote"><time style="color:var(--violet-ink)">14 Nov</time><p>Keinget kantin dan es teh seribuan.</p></div>
   </div>
-</div><figcaption>5. Pola</figcaption></figure>
+  <div class="card" style="padding:12px 14px;margin-top:10px"><h2>Muncul bersama</h2>
+    <div class="bar">Ibu<u><b style="width:66%;background:var(--violet)"></b></u><em>2/3</em></div></div>
+  <div class="btn" style="margin-top:14px">Tanya kenapa ini kembali</div>
+  <p class="muted" style="text-align:center;font-size:11.5px;margin-top:8px">Bukan tema yang pas? Ganti nama, gabungkan, atau hapus dari menu di atas.</p>
+</div></div><figcaption>5. Satu tema</figcaption></figure>
 
-<!-- 5. QUICK TAG OLD WRITING -->
-<figure data-s="tag"><div class="phone">
-  <div class="status"><span>21.04</span><i></i></div>
-  <div class="pad">
-    <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span style="font-weight:700">Tulisan lama</span><span class="muted" style="font-weight:600">3 / 12</span></div>
-    <div class="prog"><b></b></div>
-    <div class="card" style="padding:16px;margin-top:14px">
-      <p class="muted" style="font-size:12.5px;font-weight:600">14 September 2026</p>
-      <p class="paper" style="font-size:15px;margin-top:6px">Lagi-lagi aku begadang gara-gara revisi. Paginya kepala berat, dan aku menunda balas email sampai sore.</p>
-    </div>
-    <h2 style="margin:20px 0 10px">Ini lebih ke yang mana?</h2>
-    <div class="pick"><div class="r on">Yang menguras</div><div class="g">Yang ngebantu</div><div class="c">Yang aku syukuri</div><div class="v">Yang muter di kepala</div></div>
-    <h2 style="margin:20px 0 10px">Soal apa?</h2>
-    <div class="wrap"><span class="topic on">klien</span><span class="topic on">tidur</span><span class="topic">HP</span><span class="topic">keluarga</span><span class="topic">uang</span><span class="topic">+ baru</span></div>
+<figure data-s="paste"><div class="phone" style=""><div class="status"><span>21.04</span><i></i></div><div class="pad">
+  <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span style="font-weight:700">Tulisan lama</span><span style="width:40px"></span></div>
+  <h1 style="font-size:24px;margin:8px 0 6px">Bawa yang sudah<br>pernah kamu tulis</h1>
+  <p class="muted" style="font-size:13px">Dari catatan HP, chat ke diri sendiri, atau buku yang kamu ketik ulang.</p>
+  <div class="field" style="margin-top:14px;height:240px"><p class="paper" style="font-size:14.5px">Lagi-lagi aku begadang gara-gara revisi. Paginya kepala berat, dan aku menunda balas email sampai sore.<span class="caret"></span></p></div>
+  <h2 style="margin:18px 0 8px">Kira-kira kapan kamu menulisnya?</h2>
+  <div class="field row" style="justify-content:space-between"><strong>September 2026</strong><svg class="i" style="color:var(--cobalt)"><use href="#cal"/></svg></div>
+  <p class="muted" style="font-size:12px;margin-top:8px">Tanggal menulis, bukan tanggal kejadiannya.</p>
+</div>
+<div style="position:absolute;left:18px;right:18px;bottom:20px">
+  <div class="btn">Simpan, lalu tempel lagi</div>
+  <p style="text-align:center;margin-top:12px;font-weight:600;color:var(--muted)">Sudah cukup</p>
+</div></div><figcaption>6. Tempel tulisan lama</figcaption></figure>
+
+<figure data-s="pola"><div class="phone" style=""><div class="status"><span>21.15</span><i></i></div><div class="pad">
+  <div class="top"><h1 style="font-size:25px">Pola</h1><div class="round"><svg class="i"><use href="#bell"/></svg></div></div>
+  <h2 style="margin-top:6px">Tema</h2>
+  <div class="card" style="padding:11px 14px;margin-top:8px"><div class="row" style="justify-content:space-between;margin-bottom:7px"><strong>Revisi klien</strong><span class="muted" style="font-size:12px">7 tulisan</span></div><div class="strip rose" data-hit="1,8,10,14,17,21,25" data-next></div></div>
+  <div class="card" style="padding:11px 14px;margin-top:8px"><div class="row" style="justify-content:space-between;margin-bottom:7px"><strong>Susah tidur</strong><span class="muted" style="font-size:12px">5 tulisan</span></div><div class="strip cyan" data-hit="8,14,17,24,25" data-next></div></div>
+  <div class="card" style="padding:11px 14px;margin-top:8px"><div class="row" style="justify-content:space-between;margin-bottom:7px"><strong>Masa SMA</strong><span class="muted" style="font-size:12px">3 tulisan</span></div><div class="strip violet" data-hit="5,12,19" data-next></div></div>
+  <div class="card" style="padding:11px 14px;margin-top:8px"><div class="row" style="justify-content:space-between;margin-bottom:7px"><strong>HP sebelum tidur</strong><span class="muted" style="font-size:12px">3 tulisan</span></div><div class="strip green" data-hit="14,17,21" data-next></div></div>
+  <div class="row" style="justify-content:space-between;margin-top:16px"><h2>Insight</h2><span style="color:var(--cobalt);font-weight:700;font-size:13px">Buat insight</span></div>
+  <div class="card" style="padding:13px 14px;margin-top:8px">
+    <div class="row" style="justify-content:space-between"><span class="conf">Keyakinan sedang</span><span class="muted" style="font-size:12px">4 Des</span></div>
+    <h3 style="font-size:15.5px;margin-top:8px">Revisi malam, tidur mundur</h3>
+    <p class="muted" style="font-size:12.5px;margin-top:3px">Tiga catatan menyebut revisi yang datang malam, lalu tidur yang tertunda.</p>
+    <p class="muted" style="font-size:12px;margin-top:8px">3 sumber</p>
   </div>
-  <div style="position:absolute;left:18px;right:18px;bottom:20px">
-    <div class="btn">Berikutnya <svg class="i"><use href="#arrow"/></svg></div>
-    <p style="text-align:center;margin-top:12px;font-weight:600;color:var(--muted)">Lewati, cukup sampai sini</p>
+</div><div class="nav"><div><svg class="i"><use href="#book"/></svg>Jurnal</div><div class="on"><svg class="i"><use href="#pattern"/></svg>Pola</div><div class="plus"><svg class="i"><use href="#plus"/></svg></div><div><svg class="i"><use href="#chat"/></svg>Companion</div><div><svg class="i"><use href="#user"/></svg>Profil</div></div></div><figcaption>7. Tab Pola</figcaption></figure>
+
+<figure data-s="insight"><div class="phone" style=""><div class="status"><span>21.16</span><i></i></div><div class="pad">
+  <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span class="muted" style="font-size:13px">Insight</span><span style="width:40px"></span></div>
+  <h1 style="font-size:24px;margin:6px 0 8px">Revisi malam,<br>tidur mundur</h1>
+  <div class="row"><span class="conf">Keyakinan sedang</span><span class="muted" style="font-size:12.5px">23 Nov – 4 Des</span></div>
+  <p style="margin-top:12px">Saat revisi klien datang malam, kamu sering menulis bahwa tidurmu ikut mundur.</p>
+  <div class="card" style="padding:12px 14px;margin-top:12px"><h2>Sumber</h2>
+    <div class="quote"><time style="color:var(--cobalt)">23 Nov</time><p>Balas revisi sampai lewat tengah malam.</p></div>
+    <div class="quote"><time style="color:var(--cobalt)">26 Nov</time><p>Balasan klien kubuka jam satu pagi.</p></div>
+    <div class="quote"><time style="color:var(--cobalt)">4 Des</time><p>Revisi klien yang datang malam-malam.</p></div>
   </div>
-</div><figcaption>6. Menandai tulisan lama</figcaption></figure>
+  <div class="card" style="padding:12px 14px;margin-top:10px"><h2>Tafsiran</h2>
+    <p style="font-size:13px;margin-top:4px">Mungkin yang berat bukan revisinya, tetapi rasa harus langsung membalas. Ini tafsiran, bukan fakta.</p></div>
+  <div class="card" style="padding:12px 14px;margin-top:10px"><h2>Untuk dipikirkan</h2>
+    <p style="font-size:13px;margin-top:4px">Apa yang terjadi kalau balasannya menunggu pagi?</p></div>
+  <div class="fb"><div>Sesuai</div><div>Koreksi</div><div>Tolak</div></div>
+  <div class="btn line" style="margin-top:10px">Bahas dengan Companion</div>
+</div></div><figcaption>8. Detail insight</figcaption></figure>
+
+<figure data-s="entry"><div class="phone" style=""><div class="status"><span>21.18</span><i></i></div><div class="pad">
+  <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><div class="row"><div class="round"><svg class="i"><use href="#edit"/></svg></div><div class="round"><svg class="i"><use href="#more"/></svg></div></div></div>
+  <h1 style="font-size:24px;margin-top:10px">Jalan belakang sekolah</h1>
+  <p class="muted" style="font-size:12.5px;margin-top:4px">Ditulis Sabtu, 28 November 2026</p>
+  <div class="paper" style="margin-top:16px">
+    <p>Tiba-tiba keinget jalan pulang lewat belakang sekolah.</p>
+    <p style="margin-top:12px">Dulu aku paling berani ngomong di kelas. Sekarang mau bilang tidak ke klien saja mikir seharian.</p>
+  </div>
+  <h2 style="margin:24px 0 8px">Tema</h2>
+  <div class="wrap"><span class="topic on">Masa SMA</span><span class="topic on">Revisi klien</span><span class="topic">+ topik</span></div>
+  <p class="muted" style="font-size:12px;margin-top:8px">Ketuk tema untuk melepasnya.</p>
+  <div class="btn line" style="margin-top:24px">Analisis jurnal ini</div>
+  <div class="btn" style="margin-top:10px">Bahas dengan Companion</div>
+</div></div><figcaption>9. Detail jurnal</figcaption></figure>
+
+<figure data-s="companion"><div class="phone" style=""><div class="status"><span>21.20</span><i></i></div><div class="pad">
+  <div class="top"><h1 style="font-size:25px">Companion</h1><div class="round"><svg class="i"><use href="#plus"/></svg></div></div>
+  <div class="bubble me">Kenapa belakangan aku sering keinget SMA?</div>
+  <div class="bubble ai">Dari tiga tulisanmu, ingatan itu muncul bersama cerita soal berani bicara. Ini tafsiran, jadi cek apakah terasa pas.</div>
+  <div class="card" style="padding:11px 14px;margin-top:8px;max-width:82%">
+    <p class="muted" style="font-size:12px;font-weight:700">Sumber jurnal</p>
+    <h3 style="font-size:13.5px;margin-top:3px">Jalan belakang sekolah</h3>
+    <p class="muted" style="font-size:12px">Ditulis 28 Nov 2026</p>
+  </div>
+  <div class="row" style="margin-top:10px"><span class="muted" style="font-size:12.5px">Membantu?</span><div class="topic">Ya</div><div class="topic">Tidak</div></div>
+</div>
+<div class="composer"><span>Tulis pesan…</span><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div><div class="nav"><div><svg class="i"><use href="#book"/></svg>Jurnal</div><div><svg class="i"><use href="#pattern"/></svg>Pola</div><div class="plus"><svg class="i"><use href="#plus"/></svg></div><div class="on"><svg class="i"><use href="#chat"/></svg>Companion</div><div><svg class="i"><use href="#user"/></svg>Profil</div></div></div><figcaption>10. Companion</figcaption></figure>
+
+<figure data-s="profile"><div class="phone" style=""><div class="status"><span>21.22</span><i></i></div><div class="pad">
+  <div class="top"><h1 style="font-size:25px">Profil</h1></div>
+  <div class="me-card"><div class="avatar">R</div><div><h3 style="font-size:17px">Raka</h3><p style="color:#AEBBE6;font-size:12.5px">raka@contoh.test · terverifikasi</p></div></div>
+  <p class="sec">Preferensi</p>
+  <div class="card group"><div class="item"><div class="ic"><svg class="i"><use href="#user"/></svg></div><span>Bahasa</span><em>Indonesia</em><svg class="i chev"><use href="#chev"/></svg></div><div class="item"><div class="ic"><svg class="i"><use href="#cal"/></svg></div><span>Zona waktu</span><em>Asia/Jakarta</em><svg class="i chev"><use href="#chev"/></svg></div><div class="item"><div class="ic"><svg class="i"><use href="#chat"/></svg></div><span>Gaya komunikasi</span><em>Adaptif</em><svg class="i chev"><use href="#chev"/></svg></div></div>
+  <p class="sec">Kebiasaan dan keamanan</p>
+  <div class="card group"><div class="item"><div class="ic"><svg class="i"><use href="#bell"/></svg></div><span>Pengingat harian</span><em>21.00</em><svg class="i chev"><use href="#chev"/></svg></div><div class="item"><div class="ic"><svg class="i"><use href="#lock"/></svg></div><span>Kunci aplikasi</span><em>Aktif</em><svg class="i chev"><use href="#chev"/></svg></div></div>
+  <p class="sec">Ruang refleksimu</p>
+  <div class="card group"><div class="item"><div class="ic"><svg class="i"><use href="#book"/></svg></div><span>Memory</span><svg class="i chev"><use href="#chev"/></svg></div><div class="item"><div class="ic"><svg class="i"><use href="#lock"/></svg></div><span>Privasi</span><svg class="i chev"><use href="#chev"/></svg></div><div class="item"><div class="ic"><svg class="i"><use href="#phone"/></svg></div><span>Sesi dan perangkat</span><svg class="i chev"><use href="#chev"/></svg></div></div>
+  <p class="sec">Data dan paket</p>
+  <div class="card group"><div class="item"><div class="ic"><svg class="i"><use href="#more"/></svg></div><span>Paket</span><em>Gratis</em><svg class="i chev"><use href="#chev"/></svg></div><div class="item"><div class="ic"><svg class="i"><use href="#arrow"/></svg></div><span>Export data</span><svg class="i chev"><use href="#chev"/></svg></div><div class="item"><div class="ic"><svg class="i"><use href="#lock"/></svg></div><span>Privasi dan penghapusan</span><svg class="i chev"><use href="#chev"/></svg></div></div>
+</div><div class="nav"><div><svg class="i"><use href="#book"/></svg>Jurnal</div><div><svg class="i"><use href="#pattern"/></svg>Pola</div><div class="plus"><svg class="i"><use href="#plus"/></svg></div><div><svg class="i"><use href="#chat"/></svg>Companion</div><div class="on"><svg class="i"><use href="#user"/></svg>Profil</div></div></div><figcaption>11. Profil</figcaption></figure>
+
+<figure data-s="search"><div class="phone" style=""><div class="status"><span>21.24</span><i></i></div><div class="pad">
+  <div class="top"><div class="round"><svg class="i"><use href="#back"/></svg></div><span style="font-weight:700">Cari</span><span style="width:40px"></span></div>
+  <div class="search" style="margin-top:6px"><svg class="i" style="color:var(--cobalt)"><use href="#search"/></svg><span>sekolah</span></div>
+  <div class="chips" style="margin-top:12px"><span class="topic on">Semua</span><span class="topic">Terbit</span><span class="topic">Draf</span><span class="topic">Rentang tanggal</span></div>
+  <p class="sec" style="margin-top:14px">Tema</p>
+  <div class="wrap" style="margin-top:8px"><span class="topic">Revisi klien</span><span class="topic">Susah tidur</span><span class="topic">Masa SMA</span><span class="topic">HP sebelum tidur</span></div>
+  <p class="sec" style="margin-top:16px">2 tulisan</p>
+  <div class="card entry"><div class="date"><strong>28</strong><span>Nov</span></div><div class="t"><h3>Jalan belakang sekolah</h3><p>…pulang lewat belakang <mark>sekolah</mark>.</p><div class="tags"><small style="margin:0">Masa SMA · Revisi klien</small></div></div></div>
+  <div class="card entry"><div class="date"><strong>14</strong><span>Nov</span></div><div class="t"><h3>Es teh seribuan</h3><p>Kantin <mark>sekolah</mark> dan es teh seribuan.</p><div class="tags"><small style="margin:0">Masa SMA</small></div></div></div>
+</div></div><figcaption>12. Cari dan saring</figcaption></figure>
 
 </div>
 <script>
+document.querySelectorAll('.strip').forEach(s => {
+  const hit = s.dataset.hit.split(',').map(Number);
+  for (let d = 0; d < 28; d++) {
+    const cell = document.createElement('i');
+    if (hit.includes(d)) cell.className = 'on';
+    if (d === 27 && 'next' in s.dataset) cell.className = 'next';
+    s.append(cell);
+  }
+});
 const s = new URLSearchParams(location.search).get('s');
 if (s) { document.body.classList.add('single'); document.querySelector(`[data-s="${s}"]`).classList.add('on'); }
 // Shrink the phones to fit a narrow window.
