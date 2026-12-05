@@ -10,9 +10,12 @@ import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/offline_notice.dart';
+import 'companion_draft.dart';
 import 'companion_markdown.dart';
 import 'companion_models.dart';
 import 'companion_repository.dart';
+import 'crisis_call.dart';
+import '../../shared/widgets/soft_icon_button.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -44,6 +47,17 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   void initState() {
     super.initState();
     Future.microtask(_bootstrap);
+    Future.microtask(_takeDraft);
+  }
+
+  /// Fills the composer with what another screen suggested. Anything already
+  /// typed is left alone.
+  void _takeDraft() {
+    if (!mounted) return;
+    final draft = ref.read(companionDraftProvider);
+    if (draft == null) return;
+    ref.read(companionDraftProvider.notifier).clear();
+    if (_inputController.text.trim().isEmpty) _inputController.text = draft;
   }
 
   @override
@@ -387,10 +401,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    ref.listen(companionDraftProvider, (_, next) {
+      if (next != null) Future.microtask(_takeDraft);
+    });
     return Scaffold(
       body: SafeArea(
+        // The bottom inset is the floating navigation bar.
         top: false,
-        bottom: false,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : Column(
@@ -463,7 +480,8 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         if (_selected != null)
           PopupMenuButton<String>(
             tooltip: 'Opsi percakapan',
-            icon: const Icon(Icons.more_vert, color: Colors.white),
+            style: SoftIconButton.style,
+            icon: const Icon(AppIcons.more),
             onSelected: (value) {
               if (value == 'rename') {
                 _renameSelected();
@@ -476,10 +494,11 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               PopupMenuItem(value: 'delete', child: Text('Hapus percakapan')),
             ],
           ),
-        IconButton(
+        const SizedBox(width: 4),
+        SoftIconButton(
+          icon: AppIcons.plus,
           tooltip: 'Percakapan baru',
           onPressed: _loading ? null : _newConversation,
-          icon: const Icon(AppIcons.addComment),
         ),
       ],
     );
@@ -512,11 +531,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
 
   Widget _buildComposer(ThemeData theme) {
     return Container(
-      decoration: const BoxDecoration(
+      margin: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.outlineSoft)),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: AppShadows.soft,
       ),
-      padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -533,7 +554,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                   _pendingContent = null;
                 }
               },
-              decoration: const InputDecoration(hintText: 'Tulis pesan...'),
+              decoration: const InputDecoration(
+                hintText: 'Tulis pesan...',
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
             ),
           ),
           const SizedBox(width: 4),
@@ -589,25 +616,29 @@ class _Bubble extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 300),
       padding: const EdgeInsets.fromLTRB(15, 12, 15, 11),
       decoration: BoxDecoration(
-        color: isUser ? AppColors.primaryContainer : AppColors.surface,
-        border: isUser ? null : Border.all(color: AppColors.outlineSoft),
+        color: isUser ? AppColors.primary : AppColors.surface,
         borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(14),
-          topRight: const Radius.circular(14),
-          bottomLeft: Radius.circular(isUser ? 14 : 4),
-          bottomRight: Radius.circular(isUser ? 4 : 14),
+          topLeft: const Radius.circular(20),
+          topRight: const Radius.circular(20),
+          bottomLeft: Radius.circular(isUser ? 20 : 6),
+          bottomRight: Radius.circular(isUser ? 6 : 20),
         ),
       ),
       child: isUser
           ? SelectableText(
               message.content,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                height: 1.55,
+                color: Colors.white,
+              ),
             )
           : CompanionMarkdownText(
               text: message.content,
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
             ),
     );
+
+    final callable = isUser ? const <String>[] : crisisNumbers(message.content);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -628,6 +659,7 @@ class _Bubble extends StatelessWidget {
             ),
           ),
           bubble,
+          if (callable.isNotEmpty) CrisisCallButtons(numbers: callable),
           if (!isUser && message.sources.isNotEmpty)
             _SourcesCard(sources: message.sources),
           if (!isUser)
@@ -756,8 +788,8 @@ class _SourcesCard extends StatelessWidget {
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.outlineSoft),
       ),
       child: Column(
@@ -900,7 +932,7 @@ class _MessageFeedbackState extends ConsumerState<_MessageFeedback> {
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.outlineSoft),
       ),
       child: Column(
@@ -1006,7 +1038,7 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const prompts = [
-      'Apa yang paling terasa hari ini?',
+      'Apa yang sering muncul di tulisanku?',
       'Temani aku merapikan pikiran.',
       'Aku ingin menenangkan diri sebentar.',
     ];

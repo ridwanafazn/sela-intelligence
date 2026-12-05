@@ -1,6 +1,18 @@
 # Session Handoff
 
-Last updated: 2026-12-02 (conversation rename; mobile 1.4.3; OpenAPI 1.9.0)
+Last updated: 2026-12-05 (release 0.3.0; mobile 1.5.0; OpenAPI 1.10.0)
+
+## 2026-12-05: release 0.3.0
+
+| Part | State |
+|---|---|
+| Release | `main`, tag `v0.3.0`, schema 26; deploy per `deploy/vps/README.md` |
+| Themes, second safety layer, theme backfill | Live; safety classifier on |
+| Swagger | `https://api.191.222.34.92.sslip.io/docs/` |
+| `theme_extraction/v2` | Branch `feat/theme-extraction-v2`, not merged, not active (missed its held-out bar) |
+| Known issues | `CHANGELOG.md` under 0.3.0; full list in the mobile repo, `docs/testing/backlog-a35-2026-12-05.md` |
+
+The sections below are the 2026-12-02 state and are kept as history.
 
 ## Current state
 
@@ -243,9 +255,9 @@ The product vision review changed the MVP scope. Decisions are recorded in
   pending.
 - Frameworks and Life Priority remain internal guidance, not user-facing labels
   or scores.
-- Companion and insight prompt v2 are active. Deterministic safety,
-  prompt-injection, and behavior gates pass; live model quality evaluation
-  remains manual.
+- Companion v3, insight v3, journal analysis v2, and memory extraction v3 are
+  active in the repository (2026-12-05, not deployed by this change).
+  Deterministic tests pass; live model quality evaluation has not been run.
 - Insight feedback remains confirm/correct/reject. "Explore further" goes
   through Companion.
 - Sensitive memory requires explicit, revocable consent; the default remains

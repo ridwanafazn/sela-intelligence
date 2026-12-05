@@ -1,172 +1,150 @@
-import '../../shared/widgets/sela_mark.dart';
-
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../shared/widgets/gradient_button.dart';
+import '../../app/theme/app_icons.dart';
+import '../../core/device/device_store.dart';
+import '../../shared/widgets/sela_mark.dart';
+import '../../shared/widgets/sela_ui.dart';
+import '../themes/theme_models.dart';
+import '../themes/theme_widgets.dart';
 
-import 'package:sela/app/theme/app_icons.dart';
-
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
-  static const _stops = [
-    (
-      'Tulis apa adanya',
-      'Isi jurnal tidak ditampilkan ke publik dan tidak masuk ke log aplikasi.',
-    ),
-    (
-      'Polanya kelihatan',
-      'Setiap insight menunjukkan sumber dan tingkat keyakinan.',
-    ),
-    (
-      'Kamu yang memutuskan',
-      'Tafsiran AI bisa kamu benarkan, koreksi, atau tolak.',
-    ),
-  ];
+  /// Sends someone who has old writing to the paste screen once they are in.
+  Future<void> _startWithOldWriting(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref
+          .read(deviceStoreProvider)
+          .write(DeviceStore.startWithPasteKey, '1');
+    } catch (_) {
+      // The shortcut is a convenience; signing up works without it.
+    }
+    if (context.mounted) context.go('/privacy');
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        body: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            Container(
-              color: AppColors.primary,
-              padding: EdgeInsets.fromLTRB(
-                24,
-                MediaQuery.paddingOf(context).top + 28,
-                24,
-                28,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      const SelaMark(size: 44, color: Colors.white),
-                      const SizedBox(width: 4),
-                      Text(
-                        'SELA',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          letterSpacing: 4,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
+                  const SelaMark(size: 34),
+                  const SizedBox(width: 6),
                   Text(
-                    'Sudah banyak menulis. Sekarang lihat polanya.',
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'SELA adalah jurnal pribadi yang menghubungkan catatanmu.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: AppColors.onPrimaryMuted,
+                    'SELA',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      letterSpacing: 3,
                     ),
                   ),
                 ],
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-              child: Column(
-                children: [
-                  for (var i = 0; i < _stops.length; i++)
-                    _Stop(
-                      title: _stops[i].$1,
-                      body: _stops[i].$2,
-                      last: i == _stops.length - 1,
-                    ),
-                ],
+              const SizedBox(height: 14),
+              AccentHeading(
+                'Tulis apa saja.\nLihat apa yang\n*terus kembali*.',
+                style: theme.textTheme.displaySmall,
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-              child: Column(
-                children: [
-                  GradientButton(
-                    label: 'Mulai',
-                    icon: AppIcons.arrowRight,
-                    onPressed: () => context.go('/privacy'),
-                  ),
-                  const SizedBox(height: 4),
-                  TextButton(
-                    onPressed: () => context.go('/login'),
-                    child: const Text('Sudah punya akun? Masuk'),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'SELA bukan pengganti bantuan profesional. '
-                    'Bantuan krisis selalu tersedia tanpa biaya.',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
+              const SizedBox(height: 8),
+              Text(
+                'Kejadian hari ini, cerita lama, atau hal yang cuma lewat.',
+                style: theme.textTheme.bodySmall,
               ),
-            ),
-          ],
+              const SizedBox(height: 14),
+              const _Example(),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 50)),
+                iconAlignment: IconAlignment.end,
+                onPressed: () => context.go('/privacy'),
+                icon: const Icon(AppIcons.arrowRight, size: 18),
+                label: const Text('Mulai menulis'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 50),
+                ),
+                onPressed: () => _startWithOldWriting(context, ref),
+                child: const Text('Aku sudah punya tulisan lama'),
+              ),
+              TextButton(
+                onPressed: () => context.go('/login'),
+                child: const Text('Sudah punya akun? Masuk'),
+              ),
+              Text(
+                'SELA bukan pengganti bantuan profesional. '
+                'Bantuan krisis selalu gratis.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// One station on the thread that runs down the page.
-class _Stop extends StatelessWidget {
-  const _Stop({required this.title, required this.body, required this.last});
-
-  final String title;
-  final String body;
-  final bool last;
+/// What the home card looks like after a few weeks. Labelled as an example,
+/// with invented entries.
+class _Example extends StatelessWidget {
+  const _Example();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Column(
-            children: [
-              Container(
-                width: 16,
-                height: 16,
-                margin: const EdgeInsets.only(top: 2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.primary, width: 4),
+    final window = ThemeWindow(DateTime.now());
+    List<ThemeMark> marks(List<int> daysAgo) => [
+      for (final ago in daysAgo)
+        ThemeMark(
+          journalId: '',
+          date: DateUtils.addDaysToDate(window.today, -ago),
+        ),
+    ];
+    // The last three Saturdays, today included when it is one.
+    final sinceSaturday = (window.today.weekday - DateTime.saturday) % 7;
+    final rows = [
+      ('Revisi klien', '7 tulisan', marks(const [1, 3, 6, 10, 13, 17, 20])),
+      ('Susah tidur', '5 tulisan', marks(const [1, 2, 8, 11, 17])),
+      (
+        'Masa SMA',
+        '3 tulisan · tiap Sabtu',
+        marks([sinceSaturday, sinceSaturday + 7, sinceSaturday + 14]),
+      ),
+    ];
+    return PatternCard(
+      children: [
+        const PatternHead('Contoh', '4 minggu'),
+        for (var i = 0; i < rows.length; i++)
+          PatternRow(
+            name: rows[i].$1,
+            detail: rows[i].$2,
+            marks: rows[i].$3,
+            window: window,
+            hue: ThemeHue.at(i),
+          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final label in [window.startLabel, 'hari ini'])
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.onDeepFaint,
                 ),
               ),
-              if (!last)
-                Expanded(child: Container(width: 3, color: AppColors.primary)),
-            ],
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: last ? 0 : 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(body, style: theme.textTheme.bodySmall),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

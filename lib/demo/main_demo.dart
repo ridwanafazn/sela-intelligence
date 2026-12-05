@@ -4,7 +4,8 @@
 //   flutter build web -t lib/demo/main_demo.dart
 //
 // Switches: --dart-define=LOGGED_OUT=true, --dart-define=SKIP_SPLASH=true,
-// --dart-define=TEXT_SCALE=1.3, --dart-define=LOCKED=true (PIN 2580)
+// --dart-define=TEXT_SCALE=1.3, --dart-define=LOCKED=true (PIN 2580),
+// --dart-define=DAY_ONE=true (one entry, themes not yet allowed)
 // --dart-define=NATIVE=true keeps the phone's real notifications and secure
 // settings, for testing them on an emulator.
 import 'dart:convert';
@@ -32,6 +33,7 @@ import '../features/journal/offline_journal_repository.dart';
 import '../features/memory/memory_repository.dart';
 import '../features/profile/account_repository.dart';
 import '../features/search/search_repository.dart';
+import '../features/themes/theme_repository.dart';
 import 'demo_data.dart';
 
 const _loggedOut = bool.fromEnvironment('LOGGED_OUT');
@@ -39,6 +41,7 @@ const _skipSplash = bool.fromEnvironment('SKIP_SPLASH');
 const _textScale = String.fromEnvironment('TEXT_SCALE');
 const _locked = bool.fromEnvironment('LOCKED');
 const _native = bool.fromEnvironment('NATIVE');
+const _dayOne = bool.fromEnvironment('DAY_ONE');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +61,7 @@ Future<void> main() async {
   }
   // As main.dart does, so scheduled notifications know their icon.
   if (_native) await createNotificationService().initialize();
-  final journals = DemoJournalRepository();
+  final journals = DemoJournalRepository(dayOne: _dayOne);
 
   Widget app = ProviderScope(
     overrides: [
@@ -81,7 +84,12 @@ Future<void> main() async {
       companionRepositoryProvider.overrideWithValue(DemoCompanionRepository()),
       memoryRepositoryProvider.overrideWithValue(DemoMemoryRepository()),
       searchRepositoryProvider.overrideWithValue(DemoSearchRepository()),
-      accountRepositoryProvider.overrideWithValue(DemoAccountRepository()),
+      accountRepositoryProvider.overrideWithValue(
+        DemoAccountRepository(themesAllowed: !_dayOne),
+      ),
+      themeRepositoryProvider.overrideWithValue(
+        DemoThemeRepository(journals, empty: _dayOne),
+      ),
       journalAnalysisRepositoryProvider.overrideWithValue(
         DemoAnalysisRepository(),
       ),

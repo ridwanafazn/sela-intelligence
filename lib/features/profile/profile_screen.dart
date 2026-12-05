@@ -11,7 +11,6 @@ import '../../core/api/api_exception.dart';
 import '../../core/export/export_download.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/soft_card.dart';
-import '../../shared/widgets/status_chip.dart';
 import 'account_models.dart';
 import 'account_repository.dart';
 import '../security/app_lock.dart';
@@ -237,74 +236,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ? const SafeArea(child: Center(child: Text('Profil tidak tersedia.')))
           : Column(
               children: [
-                PageHeader(
-                  title: 'Profil',
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: AppColors.skyTint,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            _initial(me.profile.displayName, me.user.email),
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              color: AppColors.primaryDeep,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                me.profile.displayName?.trim().isNotEmpty ==
-                                        true
-                                    ? me.profile.displayName!
-                                    : 'Tanpa nama',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                me.user.email,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.88),
-                                ),
-                              ),
-                              const SizedBox(height: 7),
-                              StatusChip(
-                                label: me.user.emailVerified
-                                    ? 'Email terverifikasi'
-                                    : 'Email belum diverifikasi',
-                                color: AppColors.primaryDeep,
-                                background: Colors.white,
-                                icon: me.user.emailVerified
-                                    ? AppIcons.verified
-                                    : AppIcons.error,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                const PageHeader(title: 'Profil'),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                    padding: EdgeInsets.fromLTRB(
+                      18,
+                      4,
+                      18,
+                      MediaQuery.paddingOf(context).bottom + 16,
+                    ),
                     children: [
+                      _Identity(
+                        name: me.profile.displayName?.trim().isNotEmpty == true
+                            ? me.profile.displayName!
+                            : 'Tanpa nama',
+                        initial: _initial(
+                          me.profile.displayName,
+                          me.user.email,
+                        ),
+                        email: me.user.email,
+                        verified: me.user.emailVerified,
+                      ),
                       if (!me.user.emailVerified) ...[
                         const SizedBox(height: 14),
                         SoftCard(
@@ -610,6 +562,72 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         );
       }
     }
+  }
+}
+
+/// Who is signed in.
+class _Identity extends StatelessWidget {
+  const _Identity({
+    required this.name,
+    required this.initial,
+    required this.email,
+    required this.verified,
+  });
+
+  final String name;
+  final String initial;
+  final String email;
+  final bool verified;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.deep,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppShadows.soft,
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: AppColors.primary,
+            child: Text(
+              initial,
+              style: text.titleLarge?.copyWith(color: Colors.white),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleLarge?.copyWith(color: Colors.white),
+                ),
+                Text(
+                  email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(color: AppColors.onDeepMuted),
+                ),
+                Text(
+                  verified ? 'Email terverifikasi' : 'Email belum diverifikasi',
+                  style: text.labelSmall?.copyWith(
+                    color: AppColors.onDeepMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

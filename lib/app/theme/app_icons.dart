@@ -52,6 +52,7 @@ abstract final class AppIcons {
   static const medal = Symbols.workspace_premium_rounded;
   static const briefcase = Symbols.work_rounded;
   static const phone = Symbols.smartphone_rounded;
+  static const call = Symbols.call_rounded;
   static const verified = Symbols.verified_rounded;
   static const history = Symbols.update_rounded;
   static const shield = Symbols.shield_rounded;
@@ -78,4 +79,5 @@ abstract final class AppIcons {
   static const pencil = Symbols.edit_rounded;
   static const caretDown = Symbols.expand_more_rounded;
   static const arrowUpRight = Symbols.arrow_outward_rounded;
+  static const more = Symbols.more_horiz_rounded;
 }

@@ -28,8 +28,11 @@ class FakeAccountRepository implements AccountRepository {
   Future<PrivacyPreferences> updatePrivacy({
     String? aiContextMode,
     bool? memoryExtractionEnabled,
+    bool? themeExtractionEnabled,
   }) async {
     preferences = PrivacyPreferences(
+      themeExtractionEnabled:
+          themeExtractionEnabled ?? preferences.themeExtractionEnabled,
       aiContextMode: aiContextMode ?? preferences.aiContextMode,
       memoryExtractionEnabled:
           memoryExtractionEnabled ?? preferences.memoryExtractionEnabled,

@@ -13,6 +13,8 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Pages scroll behind the floating bar and pad themselves clear of it.
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: SoftNavigationBar(
         currentIndex: navigationShell.currentIndex,
@@ -22,6 +24,7 @@ class HomeShell extends StatelessWidget {
             initialLocation: index == navigationShell.currentIndex,
           );
         },
+        onWrite: () => context.push('/journal/new'),
         items: const [
           SoftNavItem(
             icon: AppIcons.journal,
@@ -31,7 +34,7 @@ class HomeShell extends StatelessWidget {
           SoftNavItem(
             icon: AppIcons.insights,
             selectedIcon: AppIcons.insightsSelected,
-            label: 'Insight',
+            label: 'Pola',
           ),
           SoftNavItem(
             icon: AppIcons.chat,

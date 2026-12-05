@@ -6,10 +6,12 @@ import 'package:intl/intl.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
-import '../../shared/widgets/dawn_background.dart';
+import '../../shared/widgets/gradient_button.dart';
+import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
+import '../companion/companion_draft.dart';
 import 'insight_models.dart';
 import 'insight_repository.dart';
 
@@ -199,173 +201,145 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
     }
   }
 
+  void _discuss(InsightDetail insight) {
+    ref
+        .read(companionDraftProvider.notifier)
+        .suggest('Aku mau bahas insight "${insight.title}".');
+    context.go('/companion');
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final insight = _insight;
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DawnBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Row(
-                  children: [
-                    SoftIconButton(
-                      icon: AppIcons.arrowBack,
-                      tooltip: 'Kembali',
-                      onPressed: () => context.pop(),
-                    ),
-                    const Spacer(),
-                    if (insight != null)
-                      SoftIconButton(
-                        icon: AppIcons.delete,
-                        tooltip: 'Hapus',
-                        danger: true,
-                        onPressed: _working ? null : _delete,
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: _loading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _error != null
-                    ? Center(
-                        child: SoftCard(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(_error!, textAlign: TextAlign.center),
-                              const SizedBox(height: 12),
-                              OutlinedButton(
-                                onPressed: _load,
-                                child: const Text('Coba lagi'),
-                              ),
-                            ],
-                          ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            TopBar(
+              onBack: () => context.pop(),
+              center: const Text('Insight'),
+              actions: [
+                if (insight == null)
+                  const SizedBox(width: 48)
+                else
+                  SoftIconButton(
+                    icon: AppIcons.delete,
+                    tooltip: 'Hapus',
+                    danger: true,
+                    onPressed: _working ? null : _delete,
+                  ),
+              ],
+            ),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? Center(
+                      child: SoftCard(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(_error!, textAlign: TextAlign.center),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: _load,
+                              child: const Text('Coba lagi'),
+                            ),
+                          ],
                         ),
-                      )
-                    : insight == null
-                    ? const Center(child: Text('Insight tidak ditemukan.'))
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
-                        children: [
-                          Text(
-                            insight.title,
-                            style: theme.textTheme.headlineMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _periodLabel(insight),
-                            style: theme.textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 10),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: StatusChip(
+                      ),
+                    )
+                  : insight == null
+                  ? const Center(child: Text('Insight tidak ditemukan.'))
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+                      children: [
+                        Text(
+                          insight.title,
+                          style: theme.textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            StatusChip(
                               label: _confidenceLabel(insight.confidenceLabel),
-                              icon: AppIcons.insightsSelected,
                               color: _confidenceColor(insight.confidenceLabel),
                               background: _confidenceColor(
                                 insight.confidenceLabel,
                               ).withValues(alpha: 0.12),
                             ),
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            insight.summary,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              height: 1.6,
+                            Text(
+                              _periodLabel(insight),
+                              style: theme.textTheme.bodySmall,
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                          Text('Sumber', style: theme.textTheme.titleMedium),
-                          const SizedBox(height: 12),
-                          _EvidenceThread(insight.evidence),
-                          const SizedBox(height: 20),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(insight.summary, style: theme.textTheme.bodyLarge),
+                        const SizedBox(height: 12),
+                        _Evidence(insight.evidence),
+                        if (insight.observation.trim().isNotEmpty)
                           _DetailSection(
                             title: 'Observasi',
                             body: insight.observation,
                           ),
+                        _DetailSection(
+                          title: 'Tafsiran',
+                          body: insight.interpretation,
+                          note: 'Ini tafsiran, bukan fakta.',
+                        ),
+                        if (insight.hypothesis != null)
                           _DetailSection(
-                            title: 'Interpretasi',
-                            body: insight.interpretation,
+                            title: 'Hipotesis',
+                            body: insight.hypothesis!,
                           ),
-                          if (insight.hypothesis != null)
-                            _DetailSection(
-                              title: 'Hipotesis',
-                              body: insight.hypothesis!,
-                            ),
-                          SoftCard(
-                            color: AppColors.violetSoft,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Pertanyaan untukmu',
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: AppColors.primary,
-                                  ),
+                        _DetailSection(
+                          title: 'Untuk dipikirkan',
+                          body: insight.reflectionQuestion,
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            for (final (label, action, status) in const [
+                              ('Sesuai', 'confirm', 'confirmed'),
+                              ('Koreksi', 'correct', 'corrected'),
+                              ('Tolak', 'reject', 'rejected'),
+                            ]) ...[
+                              if (action != 'confirm') const SizedBox(width: 8),
+                              Expanded(
+                                child: _FeedbackButton(
+                                  label: label,
+                                  chosen: insight.feedback.status == status,
+                                  onPressed: _working
+                                      ? null
+                                      : action == 'correct'
+                                      ? _correct
+                                      : () => _feedback(action),
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  insight.reflectionQuestion,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    height: 1.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          const SizedBox(height: 14),
-                          Text(
-                            'Bagaimana insight ini terasa?',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              OutlinedButton.icon(
-                                onPressed: _working
-                                    ? null
-                                    : () => _feedback('confirm'),
-                                icon: const Icon(AppIcons.check, size: 16),
-                                label: const Text('Sesuai'),
-                              ),
-                              OutlinedButton.icon(
-                                onPressed: _working ? null : _correct,
-                                icon: const Icon(AppIcons.edit, size: 16),
-                                label: const Text('Koreksi'),
-                              ),
-                              OutlinedButton.icon(
-                                onPressed: _working
-                                    ? null
-                                    : () => _feedback('reject'),
-                                icon: const Icon(AppIcons.close, size: 16),
-                                label: const Text('Tolak'),
                               ),
                             ],
-                          ),
-                          if (insight.feedback.status != 'none') ...[
-                            const SizedBox(height: 10),
-                            Text(
-                              'Tanggapan terakhir: ${_feedbackStatus(insight.feedback.status)}',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: AppColors.muted,
-                              ),
-                            ),
                           ],
+                        ),
+                        if (insight.feedback.status != 'none') ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            'Tanggapan terakhir: ${_feedbackStatus(insight.feedback.status)}',
+                            style: theme.textTheme.labelSmall,
+                          ),
                         ],
-                      ),
-              ),
-            ],
-          ),
+                        const SizedBox(height: 12),
+                        GradientButton(
+                          label: 'Bahas dengan Companion',
+                          onPressed: () => _discuss(insight),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -416,9 +390,9 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
   }
 }
 
-/// The writing behind an insight, oldest first, strung on one line.
-class _EvidenceThread extends StatelessWidget {
-  const _EvidenceThread(this.evidence);
+/// The writing behind an insight, oldest first.
+class _Evidence extends StatelessWidget {
+  const _Evidence(this.evidence);
 
   final List<InsightEvidence> evidence;
 
@@ -431,110 +405,133 @@ class _EvidenceThread extends StatelessWidget {
           b.sourceDate ?? DateTime(9999),
         ),
       );
-    return Column(
-      children: [
-        for (final (index, item) in items.indexed)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 14,
-                  child: Column(
+    return SoftCard(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
+            child: Text('Sumber', style: theme.textTheme.titleMedium),
+          ),
+          for (final item in items)
+            InkWell(
+              onTap: item.sourceType == 'journal' && !item.sourceDeleted
+                  ? () => context.push('/journal/${item.sourceId}')
+                  : null,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 3),
-                      Container(
-                        width: 14,
-                        height: 14,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.surface,
-                          border: Border.all(
-                            color: item.sourceDeleted
-                                ? AppColors.outline
-                                : AppColors.primary,
-                            width: 3.5,
+                      SizedBox(
+                        width: MediaQuery.textScalerOf(context).scale(66),
+                        child: Text(
+                          item.sourceType == 'memory'
+                              ? 'Memory'
+                              : item.sourceType == 'message'
+                              ? 'Percakapan'
+                              : item.sourceDate == null
+                              ? 'Jurnal'
+                              : DateFormat(
+                                  'd MMM',
+                                  'id_ID',
+                                ).format(item.sourceDate!),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      if (index < items.length - 1)
-                        Expanded(
-                          child: Container(
-                            width: 2,
-                            color: AppColors.primaryContainer,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          [
-                            if (item.sourceDate != null)
-                              DateFormat(
-                                'EEEE, d MMM',
-                                'id_ID',
-                              ).format(item.sourceDate!),
-                            if (item.sourceType == 'memory') 'Memory',
-                            if (item.sourceType == 'message') 'Percakapan',
-                            if (item.sourceDate == null &&
-                                item.sourceType == 'journal')
-                              'Jurnal',
-                          ].join(' \u00b7 '),
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
+                      Expanded(
+                        child: Text(
                           item.sourceDeleted
                               ? 'Sumber telah dihapus.'
                               : item.note,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            height: 1.5,
                             color: item.sourceDeleted ? AppColors.muted : null,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
 
 class _DetailSection extends StatelessWidget {
-  const _DetailSection({required this.title, required this.body});
+  const _DetailSection({required this.title, required this.body, this.note});
 
   final String title;
   final String body;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: theme.textTheme.labelLarge?.copyWith(color: AppColors.muted),
-          ),
-          const SizedBox(height: 6),
-          Text(body, style: theme.textTheme.bodyMedium?.copyWith(height: 1.6)),
-        ],
+      padding: const EdgeInsets.only(top: 10),
+      child: SoftCard(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(body, style: theme.textTheme.bodyMedium),
+            if (note != null) ...[
+              const SizedBox(height: 4),
+              Text(note!, style: theme.textTheme.labelSmall),
+            ],
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// None is chosen until the user chooses.
+class _FeedbackButton extends StatelessWidget {
+  const _FeedbackButton({
+    required this.label,
+    required this.chosen,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    const padding = EdgeInsets.symmetric(horizontal: 6);
+    final child = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return Semantics(
+      selected: chosen,
+      child: chosen
+          ? FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.deep,
+                padding: padding,
+              ),
+              onPressed: onPressed,
+              child: child,
+            )
+          : OutlinedButton(
+              style: OutlinedButton.styleFrom(padding: padding),
+              onPressed: onPressed,
+              child: child,
+            ),
     );
   }
 }

@@ -136,9 +136,6 @@ void main() {
       message: 'Authentication is required.',
       statusCode: 401,
     );
-    expect(
-      expiredSession.userMessage,
-      'Sesimu berakhir. Silakan masuk lagi.',
-    );
+    expect(expiredSession.userMessage, 'Sesimu berakhir. Silakan masuk lagi.');
   });
 }

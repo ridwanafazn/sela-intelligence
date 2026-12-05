@@ -204,7 +204,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                     ),
                   ),
                 ],
-                const Spacer(),
                 if (authenticated)
                   TextButton.icon(
                     onPressed: () async {

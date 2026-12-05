@@ -9,6 +9,7 @@ import 'package:sela/app/theme/app_icons.dart';
 import 'package:sela/app/theme/app_theme.dart';
 import 'package:sela/features/companion/companion_models.dart';
 import 'package:sela/features/companion/companion_repository.dart';
+import 'package:sela/features/companion/crisis_call.dart';
 import 'package:sela/features/companion/companion_screen.dart';
 import 'package:sela/features/memory/memory_detail_screen.dart';
 import 'package:sela/features/memory/memory_list_screen.dart';
@@ -122,11 +123,21 @@ class _FakeMemoryRepository implements MemoryRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<_FakeCompanionRepository> _pumpCompanion(WidgetTester tester) async {
+Future<_FakeCompanionRepository> _pumpCompanion(
+  WidgetTester tester, {
+  List<String>? dialled,
+}) async {
   final repository = _FakeCompanionRepository();
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [companionRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        companionRepositoryProvider.overrideWithValue(repository),
+        if (dialled != null)
+          dialProvider.overrideWithValue((number) async {
+            dialled.add(number);
+            return true;
+          }),
+      ],
       child: MaterialApp(theme: AppTheme.light, home: const CompanionScreen()),
     ),
   );
@@ -204,6 +215,52 @@ void main() {
       find.textContaining('ada urutan yang berulang', findRichText: true),
       findsOneWidget,
     );
+  });
+
+  test('only a reply that points to help offers a call', () {
+    expect(crisisNumbers('hubungi layanan darurat sekarang: 112 atau 119.'), [
+      '112',
+      '119',
+    ]);
+    expect(
+      crisisNumbers('SEJIWA: 119 ekstensi 8. Kalau bahaya, **119** atau IGD.'),
+      ['119'],
+    );
+    expect(crisisNumbers('Kamu sudah di halaman 119.'), isEmpty);
+    expect(crisisNumbers('Dana darurat Rp 119.000 atau 1.112.'), isEmpty);
+  });
+
+  testWidgets('a crisis number in a reply can be tapped to dial', (
+    tester,
+  ) async {
+    final dialled = <String>[];
+    final repository = await _pumpCompanion(tester, dialled: dialled);
+
+    repository.pending!.complete(
+      SendResult(
+        userMessage: CompanionMessage(
+          id: 'u1',
+          role: 'user',
+          content: 'Kenapa aku menunda?',
+          createdAt: _now,
+        ),
+        assistantMessage: CompanionMessage(
+          id: 'a1',
+          role: 'assistant',
+          content: 'Hubungi layanan darurat sekarang: 112 atau 119.',
+          createdAt: _now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Telepon 119'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Telepon 119'));
+    await tester.pump();
+
+    expect(find.text('Telepon 112'), findsOneWidget);
+    expect(dialled, ['119']);
   });
 
   testWidgets('companion restores the question when sending fails', (

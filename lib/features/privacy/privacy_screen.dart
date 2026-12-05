@@ -10,6 +10,7 @@ import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../profile/account_models.dart';
+import '../journal/journal_revision.dart';
 import '../profile/account_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
@@ -33,6 +34,9 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
   String _mode = 'journals_and_memories';
   bool _memoryExtraction = true;
 
+  /// Null on a server without themes, which hides the switch.
+  bool? _themeExtraction;
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +57,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
         _preferences = preferences;
         _mode = preferences.aiContextMode;
         _memoryExtraction = preferences.memoryExtractionEnabled;
+        _themeExtraction = preferences.themeExtractionEnabled;
       });
     } on ApiException catch (error) {
       if (mounted) {
@@ -77,6 +82,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
           .updatePrivacy(
             aiContextMode: _mode,
             memoryExtractionEnabled: _memoryExtraction,
+            themeExtractionEnabled: _themeExtraction,
           );
       if (!mounted) {
         return;
@@ -85,7 +91,10 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
         _preferences = preferences;
         _mode = preferences.aiContextMode;
         _memoryExtraction = preferences.memoryExtractionEnabled;
+        _themeExtraction = preferences.themeExtractionEnabled;
       });
+      // The home card shows or hides its theme question from these.
+      ref.read(journalRevisionProvider.notifier).bump();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Pengaturan privasi disimpan.')),
       );
@@ -366,6 +375,43 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                               ],
                             ),
                           ),
+                          if (_themeExtraction != null) ...[
+                            const SizedBox(height: 14),
+                            SoftCard(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Tema dibaca AI',
+                                          style: theme.textTheme.titleMedium,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'AI membaca tulisan terbit untuk memberi nama temanya. Saat dinyalakan, paling banyak 30 tulisan terbaru yang belum bertema ikut dibaca. Tidak berjalan jika Konteks AI diatur tanpa konteks. Mematikannya tidak menghapus tema yang sudah ada.',
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: AppColors.muted,
+                                                height: 1.45,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Switch.adaptive(
+                                    value: _themeExtraction!,
+                                    onChanged: (value) => setState(
+                                      () => _themeExtraction = value,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                           if (preferences != null) ...[
                             const SizedBox(height: 14),
                             SoftCard(

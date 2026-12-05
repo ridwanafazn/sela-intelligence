@@ -1,15 +1,21 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/providers.dart';
-import '../../shared/widgets/dawn_background.dart';
+import '../../shared/widgets/soft_icon_button.dart';
+import '../themes/theme_models.dart';
+import '../themes/theme_repository.dart';
+import '../themes/theme_widgets.dart';
 import 'journal_models.dart';
+import 'journal_revision.dart';
 import 'journal_templates.dart';
 import 'offline_journal_repository.dart';
 
@@ -56,13 +62,20 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   bool _pendingPop = false;
   bool _allowPop = false;
   String? _pendingStatus;
+  List<ThemeRef> _topics = const [];
+
+  /// True once something was written, so other screens read it again.
+  bool _changed = false;
+  late final JournalRevision _revision;
 
   @override
   void initState() {
     super.initState();
+    _revision = ref.read(journalRevisionProvider.notifier);
     final entry = widget.entry;
     if (entry != null) {
       _applyEntry(entry);
+      Future.microtask(_loadTopics);
     } else if ((widget.entryId ?? '').isNotEmpty) {
       _loading = true;
       Future.microtask(_loadEntry);
@@ -80,6 +93,8 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
 
   @override
   void dispose() {
+    // After this frame: providers cannot change while the tree is unmounting.
+    if (_changed) Future.microtask(_revision.bump);
     _debounce?.cancel();
     _titleController.dispose();
     _contentController.dispose();
@@ -109,6 +124,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         return;
       }
       setState(() => _applyEntry(entry));
+      unawaited(_loadTopics());
     } on ApiException catch (error) {
       if (!mounted) {
         return;
@@ -224,6 +240,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         _entry = updated;
       }
 
+      _changed = true;
       _lastSavedAt = DateTime.now();
       _saveState = _SaveState.saved;
       _dirty = !_matchesDraft(
@@ -322,6 +339,91 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       _onChanged(next);
     }
     _contentFocus.requestFocus();
+  }
+
+  /// Topics are extra: a server without them leaves the page as it is.
+  Future<void> _loadTopics() async {
+    final entry = _entry;
+    if (!mounted || entry == null || entry.pendingSync) return;
+    try {
+      final topics = await ref
+          .read(themeRepositoryProvider)
+          .forJournal(entry.remoteId ?? entry.id);
+      if (mounted) setState(() => _topics = topics);
+    } catch (_) {}
+  }
+
+  void _say(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// A topic belongs to a saved entry, so the page is saved first.
+  Future<void> _addTopic() async {
+    if (!JournalTemplate.hasOwnWords(_contentController.text)) {
+      _say('Tulis dulu satu kalimat, baru beri topik.');
+      return;
+    }
+    if (_saving) {
+      _say('Tunggu sebentar, sedang menyimpan.');
+      return;
+    }
+    if (_entry == null || _dirty) {
+      if (!await _persist(status: _autosaveStatus)) return;
+    }
+    if (!mounted) return;
+    final entry = _entry!;
+    if (entry.pendingSync) {
+      _say('Topik bisa ditambahkan setelah tulisan tersinkron.');
+      return;
+    }
+    final name = await askThemeName(
+      context,
+      title: 'Beri topik',
+      action: 'Tambah',
+    );
+    if (name == null || !mounted) return;
+    try {
+      await ref
+          .read(themeRepositoryProvider)
+          .add(entry.remoteId ?? entry.id, name);
+      _changed = true;
+      await _loadTopics();
+    } on ApiException catch (error) {
+      if (mounted) _say(error.userMessage);
+    }
+  }
+
+  Future<void> _showTemplates() async {
+    final used = JournalTemplate.usedIn(_contentController.text);
+    final picked = await showModalBottomSheet<JournalTemplate>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final template in JournalTemplate.all)
+                ListTile(
+                  leading: CircleAvatar(
+                    radius: 6,
+                    backgroundColor: template.color,
+                  ),
+                  title: Text(template.label),
+                  trailing: used.contains(template)
+                      ? const Icon(AppIcons.check, size: 18)
+                      : null,
+                  onTap: () => Navigator.of(sheet).pop(template),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null && mounted) _useTemplate(picked);
   }
 
   Future<void> _confirmDiscard() async {
@@ -484,6 +586,11 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     return _dirty ? AppIcons.edit : AppIcons.cloudCheck;
   }
 
+  String get _writtenOn => DateFormat(
+    'd MMMM yyyy',
+    'id_ID',
+  ).format(DateTime.tryParse(_entry?.entryDate ?? '') ?? DateTime.now());
+
   Future<void> _handleBack() async {
     if (_dirty || _saving) {
       await _confirmDiscard();
@@ -507,24 +614,24 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         await _confirmDiscard();
       },
       child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: DawnBackground(
+        backgroundColor: AppColors.surface,
+        body: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark,
           child: SafeArea(
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
                   child: Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(AppIcons.arrowBack),
+                      SoftIconButton(
+                        icon: AppIcons.arrowBack,
                         tooltip: 'Kembali',
                         onPressed: _handleBack,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
+                        child: Center(
                           child: _SaveStatus(
                             icon: _saveIcon,
                             label: _saveLabel,
@@ -532,7 +639,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       _PublishButton(
                         enabled: !_saving && !_loading && !_conflict,
                         onPressed: _publish,
@@ -578,7 +685,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                   color: AppColors.ink,
                                 ),
                                 decoration: const InputDecoration(
-                                  hintText: 'Judul opsional',
+                                  hintText: 'Judul (boleh kosong)',
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none,
@@ -588,7 +695,12 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                   contentPadding: EdgeInsets.zero,
                                 ),
                               ),
-                              const Divider(height: 25),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Ditulis $_writtenOn',
+                                style: theme.textTheme.labelSmall,
+                              ),
+                              const SizedBox(height: 14),
                               if (_error != null)
                                 Container(
                                   width: double.infinity,
@@ -621,7 +733,9 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                 child: TextField(
                                   controller: _contentController,
                                   focusNode: _contentFocus,
-                                  autofocus: widget.templateId != null,
+                                  autofocus:
+                                      widget.entry == null &&
+                                      widget.entryId == null,
                                   expands: true,
                                   maxLines: null,
                                   minLines: null,
@@ -635,8 +749,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                                     color: AppColors.ink,
                                   ),
                                   decoration: const InputDecoration(
-                                    hintText:
-                                        'Apa yang ingin kamu catat hari ini?',
+                                    hintText: 'Tulis apa saja.',
                                     border: InputBorder.none,
                                     enabledBorder: InputBorder.none,
                                     focusedBorder: InputBorder.none,
@@ -652,12 +765,12 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                         ),
                 ),
                 if (!_loading && !_loadFailed)
-                  ListenableBuilder(
-                    listenable: _contentController,
-                    builder: (context, _) => _TemplateBar(
-                      used: JournalTemplate.usedIn(_contentController.text),
-                      onPick: _useTemplate,
-                    ),
+                  _Tray(
+                    topics: _topics,
+                    onTemplates: _showTemplates,
+                    onTopic: ref.watch(themeSupportProvider).value == true
+                        ? _addTopic
+                        : null,
                   ),
               ],
             ),
@@ -677,46 +790,47 @@ class _TemplateTextController extends TextEditingController {
   }) => JournalTemplate.span(text, style);
 }
 
-/// The four opening lines, within thumb reach above the keyboard.
-class _TemplateBar extends StatelessWidget {
-  const _TemplateBar({required this.used, required this.onPick});
+/// Openers and topics, within thumb reach above the keyboard.
+class _Tray extends StatelessWidget {
+  const _Tray({
+    required this.topics,
+    required this.onTemplates,
+    required this.onTopic,
+  });
 
-  final List<JournalTemplate> used;
-  final ValueChanged<JournalTemplate> onPick;
+  final List<ThemeRef> topics;
+  final VoidCallback onTemplates;
+
+  /// Null where topics are not available.
+  final VoidCallback? onTopic;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.outlineSoft)),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Row(
+    final style = TextButton.styleFrom(
+      backgroundColor: AppColors.background,
+      foregroundColor: AppColors.ink,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 2,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            for (final template in JournalTemplate.all)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ActionChip(
-                  avatar: Icon(
-                    used.contains(template) ? AppIcons.check : AppIcons.plus,
-                    size: 16,
-                    color: template.color,
-                  ),
-                  label: Text(template.label),
-                  labelStyle: TextStyle(
-                    fontFamily: 'Figtree',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: template.color,
-                  ),
-                  backgroundColor: template.tint,
-                  side: BorderSide.none,
-                  onPressed: () => onPick(template),
-                ),
+            TextButton(
+              style: style,
+              onPressed: onTemplates,
+              child: const Text('Butuh pemantik?'),
+            ),
+            if (onTopic != null)
+              TextButton(
+                style: style,
+                onPressed: onTopic,
+                child: const Text('+ Topik'),
               ),
+            for (final topic in topics) Chip(label: Text(topic.name)),
           ],
         ),
       ),

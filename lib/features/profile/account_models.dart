@@ -7,9 +7,13 @@ class PrivacyPreferences {
     required this.termsVersion,
     required this.privacyVersion,
     required this.updatedAt,
+    this.themeExtractionEnabled,
   });
 
   final String aiContextMode;
+
+  /// Null when the server does not have themes yet.
+  final bool? themeExtractionEnabled;
   final bool memoryExtractionEnabled;
   final bool sensitiveMemoryGranted;
   final bool adultConfirmed;
@@ -19,6 +23,7 @@ class PrivacyPreferences {
 
   factory PrivacyPreferences.fromJson(Map<String, dynamic> json) {
     return PrivacyPreferences(
+      themeExtractionEnabled: json['theme_extraction_enabled'] as bool?,
       aiContextMode:
           json['ai_context_mode'] as String? ?? 'journals_and_memories',
       memoryExtractionEnabled:

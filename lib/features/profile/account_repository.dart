@@ -13,6 +13,7 @@ abstract class AccountRepository {
   Future<PrivacyPreferences> updatePrivacy({
     String? aiContextMode,
     bool? memoryExtractionEnabled,
+    bool? themeExtractionEnabled,
   });
 
   Future<PrivacyPreferences> acceptConsents({
@@ -41,6 +42,7 @@ class HttpAccountRepository implements AccountRepository {
   Future<PrivacyPreferences> updatePrivacy({
     String? aiContextMode,
     bool? memoryExtractionEnabled,
+    bool? themeExtractionEnabled,
   }) async {
     final data = <String, dynamic>{};
     if (aiContextMode != null) {
@@ -48,6 +50,9 @@ class HttpAccountRepository implements AccountRepository {
     }
     if (memoryExtractionEnabled != null) {
       data['memory_extraction_enabled'] = memoryExtractionEnabled;
+    }
+    if (themeExtractionEnabled != null) {
+      data['theme_extraction_enabled'] = themeExtractionEnabled;
     }
     final response = await _api.put('/me/privacy', data: data);
     return PrivacyPreferences.fromJson(dataMap(response));

@@ -41,16 +41,13 @@ class AppTheme {
       fontFamily: 'Figtree',
     );
 
-    final button = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(10),
-    );
-    // 40 dp to the eye, 48 dp to the finger.
+    const button = StadiumBorder();
     const buttonText = TextStyle(
       fontFamily: 'Figtree',
       fontSize: 14,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
     );
-    const buttonPadding = EdgeInsets.symmetric(horizontal: 16);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 20);
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.background,
@@ -59,13 +56,12 @@ class AppTheme {
       textTheme: _textTheme(base.textTheme),
       appBarTheme: const AppBarTheme(
         toolbarHeight: 54,
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.background,
         foregroundColor: AppColors.ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        shape: Border(bottom: BorderSide(color: AppColors.outlineSoft)),
         titleTextStyle: TextStyle(
           fontFamily: 'Figtree',
           fontSize: 16,
@@ -96,15 +92,15 @@ class AppTheme {
           color: AppColors.muted,
           fontSize: 12,
         ),
-        border: _inputBorder(AppColors.outline),
-        enabledBorder: _inputBorder(AppColors.outline),
+        border: _inputBorder(AppColors.outlineSoft),
+        enabledBorder: _inputBorder(AppColors.outlineSoft),
         focusedBorder: _inputBorder(AppColors.primary, width: 2),
         errorBorder: _inputBorder(AppColors.error),
         focusedErrorBorder: _inputBorder(AppColors.error, width: 2),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 40),
+          minimumSize: const Size(48, 44),
           padding: buttonPadding,
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
@@ -115,11 +111,13 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 40),
+          minimumSize: const Size(48, 44),
           padding: buttonPadding,
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.ink,
           backgroundColor: AppColors.surface,
-          side: const BorderSide(color: AppColors.outline),
+          side: BorderSide.none,
+          elevation: 3,
+          shadowColor: AppShadows.color,
           textStyle: buttonText,
           shape: button,
         ),
@@ -146,6 +144,7 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         height: 64,
         backgroundColor: AppColors.surface,
+        // The app draws its own floating bar; this covers platform fallbacks.
         indicatorColor: AppColors.primaryContainer,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -178,13 +177,13 @@ class AppTheme {
           fontSize: 13,
           color: Colors.white,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       timePickerTheme: const TimePickerThemeData(
         backgroundColor: AppColors.surface,
@@ -196,27 +195,30 @@ class AppTheme {
         elevation: 0,
         modalElevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: AppColors.outline),
-        ),
+        elevation: 6,
+        shadowColor: AppShadows.color,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation: 3,
+        shadowColor: AppShadows.color,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.outlineSoft),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      // Material draws an off switch in the outline colour, which is too pale
+      // here to read as something that can be switched.
+      switchTheme: SwitchThemeData(
+        thumbColor: _whenOff(AppColors.muted),
+        trackColor: _whenOff(AppColors.surface),
+        trackOutlineColor: _whenOff(AppColors.muted),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.outlineSoft,
@@ -225,14 +227,19 @@ class AppTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: AppColors.surface,
-        selectedColor: AppColors.primaryContainer,
-        side: const BorderSide(color: AppColors.outline),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        labelStyle: const TextStyle(
+        selectedColor: AppColors.deep,
+        showCheckmark: false,
+        side: const BorderSide(color: AppColors.outlineSoft),
+        shape: const StadiumBorder(),
+        labelStyle: TextStyle(
           fontFamily: 'Figtree',
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: AppColors.ink,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? Colors.white
+                : AppColors.ink,
+          ),
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
@@ -250,9 +257,19 @@ class AppTheme {
     );
   }
 
+  /// [color] for an enabled, unselected control; Material's own otherwise.
+  static WidgetStateProperty<Color?> _whenOff(Color color) =>
+      WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ||
+                states.contains(WidgetState.disabled)
+            ? null
+            : color,
+      );
+
   static OutlineInputBorder _inputBorder(Color color, {double width = 1}) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(18),
       borderSide: BorderSide(color: color, width: width),
     );
   }
@@ -274,12 +291,12 @@ class AppTheme {
     );
 
     return base.copyWith(
-      displaySmall: style(26, 1.2, FontWeight.w700, spacing: -0.4),
-      headlineMedium: style(22, 1.25, FontWeight.w700, spacing: -0.3),
-      headlineSmall: style(20, 1.25, FontWeight.w700, spacing: -0.2),
-      titleLarge: style(17, 1.3, FontWeight.w600, spacing: -0.1),
-      titleMedium: style(15, 1.35, FontWeight.w600),
-      titleSmall: style(13, 1.35, FontWeight.w600),
+      displaySmall: style(30, 1.14, FontWeight.w700, spacing: -0.5),
+      headlineMedium: style(27, 1.14, FontWeight.w700, spacing: -0.4),
+      headlineSmall: style(20, 1.2, FontWeight.w700, spacing: -0.2),
+      titleLarge: style(17, 1.3, FontWeight.w700, spacing: -0.1),
+      titleMedium: style(15, 1.35, FontWeight.w700),
+      titleSmall: style(14, 1.35, FontWeight.w700),
       bodyLarge: style(15, 1.55, FontWeight.w400),
       bodyMedium: style(14, 1.5, FontWeight.w400),
       bodySmall: style(13, 1.45, FontWeight.w400, color: AppColors.muted),

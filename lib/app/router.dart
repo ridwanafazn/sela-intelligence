@@ -19,6 +19,7 @@ import '../features/journal/journal_detail_screen.dart';
 import '../features/journal/journal_editor_screen.dart';
 import '../features/journal/journal_list_screen.dart';
 import '../features/journal/journal_models.dart';
+import '../features/journal/journal_paste_screen.dart';
 import '../features/memory/memory_detail_screen.dart';
 import '../features/memory/memory_graph_screen.dart';
 import '../features/memory/memory_list_screen.dart';
@@ -30,6 +31,7 @@ import '../features/profile/profile_edit_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/shell/home_shell.dart';
+import '../features/themes/theme_detail_screen.dart';
 import 'splash_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -155,6 +157,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, state) => JournalEditorScreen(
           templateId: state.uri.queryParameters['template'],
+        ),
+      ),
+      GoRoute(
+        path: '/journal/paste',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const JournalPasteScreen(),
+      ),
+      GoRoute(
+        path: '/themes/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ThemeDetailScreen(
+          themeId: state.pathParameters['id'] ?? '',
+          colour: int.tryParse(state.uri.queryParameters['color'] ?? '') ?? 0,
         ),
       ),
       GoRoute(

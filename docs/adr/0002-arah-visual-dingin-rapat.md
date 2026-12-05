@@ -1,7 +1,7 @@
 # ADR-0002: Arah visual "terang, datar, kobalt"
 
-- Status: Diterapkan di kode. Dicek di web browser dan emulator Android; belum
-  dinilai pemilik produk dan belum dicek di HP.
+- Status: Digantikan oleh `0003-beranda-pola-kembali.md` (2026-12-05). Pemilik
+  produk menilai tampilannya lebih buruk daripada versi yang dirilis.
 - Tanggal: 2026-12-04
 
 ## Konteks

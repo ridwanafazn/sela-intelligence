@@ -15,9 +15,10 @@ replacement for professional care.
 
 ## Primary modules
 
-1. Journal — write, draft, publish, revisit.
+1. Journal — write, draft, publish, revisit, paste older writing.
 2. Companion — a continuous reflective conversation.
-3. Insights — asynchronous, evidence-backed reflections.
+3. Pola — recurring themes the user can correct, plus asynchronous,
+   evidence-backed insights.
 4. Profile — identity, preferences, memory, privacy, account deletion.
 
 ## Audience and context
@@ -28,17 +29,26 @@ replacement for professional care.
 - Emotional context can be sensitive. The interface must never feel clinical,
   intrusive, or judgmental.
 
+## The problem to solve
+
+"I have written a lot, but I cannot see the pattern." Home answers it with the
+themes that keep coming back, each tied to the user's own entries.
+
 ## Visual character
 
-**Terang, datar, kobalt.** Light, cool, flat, and compact: a cobalt header on
-the main tabs, four writing colours with a job, a thread of stations that shows
-entries connecting, and Figtree. No gradients, gloss, shadows, streaks, scores,
-or gamification. See `DESIGN.md`.
+Light, cool, compact, and lively through colour that means something: one navy
+pattern card, four theme colours, date tiles, and Figtree. No gradients, gloss,
+blur, streaks, scores, or gamification. See `DESIGN.md`.
 
 ## Writing and habit
 
-- Four optional one-line openers: Yang menguras, Yang ngebantu, Yang aku
-  syukuri, Yang muter di kepala.
+- An entry need not be about today: an old memory or a passing thought counts.
+  Writing starts blank; title, topic, and opener are optional.
+- Four optional one-line openers behind "Butuh pemantik?": Yang menguras, Yang
+  ngebantu, Yang aku syukuri, Yang muter di kepala.
+- Older writing can be pasted in with the date it was written.
+- Themes are read by AI only after the user allows it, and every theme can be
+  corrected by hand.
 - Optional daily reminder and a PIN app lock, both kept on the phone.
 
 ## Product principles

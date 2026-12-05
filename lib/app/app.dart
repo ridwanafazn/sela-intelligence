@@ -64,6 +64,12 @@ class _SelaAppState extends ConsumerState<SelaApp> with WidgetsBindingObserver {
         ref.invalidate(appLockProvider);
         ref.invalidate(dailyReminderProvider);
       }
+      // The server refuses sync until the email is verified, so the error from
+      // that first attempt stays on screen unless sync runs again.
+      if (previous?.me?.user.emailVerified == false &&
+          next.me?.user.emailVerified == true) {
+        unawaited(ref.read(syncControllerProvider.notifier).syncNow());
+      }
     });
 
     return MaterialApp.router(

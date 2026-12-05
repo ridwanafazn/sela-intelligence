@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:sela/app/app.dart';
 import 'package:sela/app/theme/app_theme.dart';
 import 'package:sela/core/auth/token_store.dart';
 import 'package:sela/core/providers.dart';
 import 'package:sela/features/journal/journal_editor_screen.dart';
 import 'package:sela/features/journal/offline_journal_repository.dart';
+import 'package:sela/features/themes/theme_repository.dart';
 
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_journal_repository.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('id_ID'));
+
   testWidgets('unauthenticated boot lands on the welcome screen', (
     tester,
   ) async {
@@ -30,14 +34,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SELA'), findsOneWidget);
-    expect(find.text('Mulai'), findsOneWidget);
+    expect(find.text('Mulai menulis'), findsOneWidget);
   });
 
   testWidgets('editor autosaves a draft after two seconds', (tester) async {
     final repository = FakeJournalRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [journalRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(repository),
+          themeSupportProvider.overrideWith((ref) async => false),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           home: const JournalEditorScreen(),
@@ -63,7 +70,10 @@ void main() {
     final repository = FakeJournalRepository();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [journalRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(repository),
+          themeSupportProvider.overrideWith((ref) async => false),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           home: const JournalEditorScreen(templateId: 'menguras'),
@@ -78,7 +88,10 @@ void main() {
     await tester.pump();
     expect(repository.createCalls, 0);
 
+    await tester.tap(find.text('Butuh pemantik?'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Yang ngebantu'));
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 2));
     expect(field.controller!.text, 'Yang menguras:\nYang ngebantu: ');
     expect(repository.createCalls, 0);

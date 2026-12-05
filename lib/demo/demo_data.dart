@@ -19,12 +19,17 @@ import '../features/profile/account_models.dart';
 import '../features/profile/account_repository.dart';
 import '../features/search/search_models.dart';
 import '../features/search/search_repository.dart';
+import '../features/themes/theme_models.dart';
+import '../features/themes/theme_repository.dart';
 
 final _now = DateTime.now();
 DateTime _ago(int days) => DateTime(_now.year, _now.month, _now.day - days, 21);
 String _iso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
-JournalEntry _entry(
+// Entry dates count back from yesterday, so the newest one reads as recent.
+DateTime _day(int daysAgo) => _ago(daysAgo + 1);
+
+JournalEntry _written(
   String id,
   int daysAgo,
   String title,
@@ -34,53 +39,221 @@ JournalEntry _entry(
   id: id,
   title: title,
   content: content,
-  entryDate: _iso(_ago(daysAgo)),
+  entryDate: _iso(_day(daysAgo)),
   status: status,
   version: 1,
-  createdAt: _ago(daysAgo),
-  updatedAt: _ago(daysAgo),
+  createdAt: _day(daysAgo),
+  updatedAt: _day(daysAgo),
 );
 
 final demoEntries = <JournalEntry>[
-  _entry(
+  _written(
     'e1',
     0,
     'Pekan ini berbeda sedikit',
-    'Yang menguras: revisi klien yang datang malam-malam.\n'
-        'Yang ngebantu: jeda sepuluh menit sebelum membuka HP.\n\n'
-        'Aku masih lelah dan belum tahu semua jawabannya, tapi aku lebih cepat '
-        'sadar saat mulai menghindar.',
+    'Revisi klien yang datang malam-malam.\n\n'
+        'Aku balas satu per satu, lalu susah tidur. Bedanya, kali ini aku '
+        'sadar lebih cepat.',
   ),
-  _entry(
+  _written(
     'e2',
-    2,
+    1,
     'Belum rapi',
-    'Yang muter di kepala: kamar masih berantakan, tidurku belum teratur.\n\n'
-        'Kebiasaan lama masih ada, tapi dua email klien akhirnya terbalas.',
+    'Kamar masih berantakan, tidurku juga.\n\n'
+        'Dua email klien akhirnya terbalas.',
   ),
-  _entry(
+  _written(
+    'e14',
+    2,
+    'Hari biasa',
+    'Hari ini nggak ada apa-apa. Cuma pengin mencatat.',
+  ),
+  _written(
     'e3',
     4,
     'Menunda lagi',
-    'Yang menguras: brief baru.\n\nAku sadar aku menghindarinya. Rasanya sama '
-        'seperti email klien kemarin: takut hasilnya tidak cukup, lalu '
+    'Yang menguras: brief baru.\n\nAku scroll dulu sampai lupa waktu, lalu '
         'menyalahkan diri. Akhirnya filenya tetap kubuka.',
   ),
-  _entry(
+  _written(
+    'e6',
+    6,
+    'Jalan belakang sekolah',
+    'Tiba-tiba keinget jalan pulang lewat belakang sekolah.\n\n'
+        'Dulu aku paling berani ngomong di kelas. Sekarang mau bilang tidak ke '
+        'klien saja mikir seharian.',
+  ),
+  _written(
     'e4',
     8,
     'Jam satu lagi',
-    'Yang aku syukuri: obrolan sama Ibu.\n\nSelesai teleponan aku tetap '
-        'scroll sampai jam satu.',
+    'Balasan klien kubuka jam satu pagi.\n\nSetelah itu tetap scroll.',
   ),
-  _entry(
+  _written(
     'e5',
-    11,
+    9,
     'Rencana Senin',
     'Mau mulai dari satu tugas',
     status: 'draft',
   ),
+  _written('e15', 10, 'Catatan pendek', 'Cuma mau bilang hari ini hujan lama.'),
+  _written(
+    'e7',
+    11,
+    'Lewat tengah malam',
+    'Balas revisi sampai lewat tengah malam.',
+  ),
+  _written(
+    'e8',
+    13,
+    'Teras rumah',
+    'Ibu selalu nunggu di teras kalau aku telat.',
+  ),
+  _written('e9', 15, 'Revisi ketiga', 'Revisi ketiga untuk poster yang sama.'),
+  _written(
+    'e10',
+    17,
+    'Kepala penuh',
+    'Revisi datang sore, tidurku mundur lagi.',
+  ),
+  _written('e11', 20, 'Es teh seribuan', 'Kantin sekolah dan es teh seribuan.'),
+  _written('e12', 22, 'Rencana kecil', 'Mau coba jalan pagi sekali saja.'),
+  _written('e13', 24, 'Minggu yang padat', 'Dua klien minta revisi bersamaan.'),
 ];
+
+const _demoThemeNames = {
+  't1': 'Revisi klien',
+  't2': 'Susah tidur',
+  't3': 'Masa SMA',
+  't4': 'HP sebelum tidur',
+  't5': 'Ibu',
+};
+
+const _demoThemeLinks = {
+  'e1': ['t1', 't2'],
+  'e2': ['t2'],
+  'e3': ['t1', 't4'],
+  'e6': ['t3', 't5'],
+  'e4': ['t1', 't2', 't4'],
+  'e7': ['t1', 't2', 't4'],
+  'e8': ['t3', 't5'],
+  'e9': ['t1'],
+  'e10': ['t1', 't2'],
+  'e11': ['t3'],
+  'e13': ['t1'],
+};
+
+/// Themes held in memory. [journals] decides which entries still count.
+class DemoThemeRepository implements ThemeRepository {
+  DemoThemeRepository(this.journals, {bool empty = false})
+    : _names = Map.of(_demoThemeNames),
+      _links = {
+        if (!empty)
+          for (final link in _demoThemeLinks.entries) link.key: [...link.value],
+      };
+
+  final DemoJournalRepository journals;
+  final Map<String, String> _names;
+  final Map<String, List<String>> _links;
+
+  Future<List<JournalEntry>> _published() async => [
+    for (final entry in (await journals.list()).items)
+      if (!entry.isDraft) entry,
+  ];
+
+  @override
+  Future<ThemeOverview> overview({DateTime? from, DateTime? to}) async {
+    final entries = [
+      for (final entry in await _published())
+        if ((from == null || entry.entryDate.compareTo(_iso(from)) >= 0) &&
+            (to == null || entry.entryDate.compareTo(_iso(to)) <= 0))
+          entry,
+    ];
+    final themes = <ThemeSummary>[];
+    for (final theme in _names.entries) {
+      final marks = [
+        for (final entry in entries)
+          if (_links[entry.id]?.contains(theme.key) ?? false)
+            ThemeMark(
+              journalId: entry.id,
+              date: DateTime.parse(entry.entryDate),
+            ),
+      ];
+      if (marks.isEmpty) continue;
+      themes.add(
+        ThemeSummary(
+          id: theme.key,
+          name: theme.value,
+          entryCount: marks.length,
+          lastDate: marks.first.date,
+          entries: marks,
+        ),
+      );
+    }
+    themes.sort((a, b) {
+      final byCount = b.entryCount.compareTo(a.entryCount);
+      return byCount != 0 ? byCount : b.lastDate.compareTo(a.lastDate);
+    });
+    return ThemeOverview(journalCount: entries.length, themes: themes);
+  }
+
+  @override
+  Future<ThemeDetail> get(String id) async {
+    final entries = [
+      for (final entry in await _published())
+        if (_links[entry.id]?.contains(id) ?? false)
+          ThemeEntry(
+            journalId: entry.id,
+            date: DateTime.parse(entry.entryDate),
+            title: entry.title,
+            excerpt: entry.excerpt,
+            themes: await forJournal(entry.id),
+          ),
+    ];
+    return ThemeDetail(id: id, name: _names[id] ?? '', entries: entries);
+  }
+
+  @override
+  Future<List<ThemeRef>> forJournal(String journalId) async => [
+    for (final id in _links[journalId] ?? const <String>[])
+      if (_names[id] != null) ThemeRef(id: id, name: _names[id]!),
+  ];
+
+  @override
+  Future<void> add(String journalId, String name) async {
+    final existing = _names.entries
+        .where((theme) => theme.value.toLowerCase() == name.toLowerCase())
+        .firstOrNull;
+    final id = existing?.key ?? 'u${_names.length + 1}';
+    _names.putIfAbsent(id, () => name);
+    final links = _links.putIfAbsent(journalId, () => []);
+    if (!links.contains(id)) links.add(id);
+  }
+
+  @override
+  Future<void> remove(String journalId, String themeId) async {
+    _links[journalId]?.remove(themeId);
+  }
+
+  @override
+  Future<void> rename(String id, String name) async => _names[id] = name;
+
+  @override
+  Future<void> merge(String id, String intoId) async {
+    for (final links in _links.values) {
+      if (links.remove(id) && !links.contains(intoId)) links.add(intoId);
+    }
+    _names.remove(id);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    _names.remove(id);
+    for (final links in _links.values) {
+      links.remove(id);
+    }
+  }
+}
 
 class DemoAuthRepository implements AuthRepository {
   Me _me = Me(
@@ -164,7 +337,11 @@ class DemoAuthRepository implements AuthRepository {
 }
 
 class DemoJournalRepository implements JournalRepository {
-  final List<JournalEntry> _items = [...demoEntries];
+  /// [dayOne] starts with a single entry, as a new account would.
+  DemoJournalRepository({bool dayOne = false})
+    : _items = dayOne ? [demoEntries.first] : [...demoEntries];
+
+  final List<JournalEntry> _items;
 
   @override
   Future<JournalPage> list({
@@ -246,11 +423,10 @@ class DemoJournalRepository implements JournalRepository {
       );
 }
 
-const _insightTitle = 'Sadar lebih cepat, meski belum berhenti';
+const _insightTitle = 'Revisi malam, tidur mundur';
 const _insightSummary =
-    'Dalam tiga catatan pekan ini, kamu menggambarkan pola yang sama: takut '
-    'hasilnya tidak cukup, lalu menunda, lalu menyalahkan diri. Bedanya, kamu '
-    'makin cepat menyadarinya.';
+    'Saat revisi klien datang malam, kamu sering menulis bahwa tidurmu ikut '
+    'mundur.';
 
 class DemoInsightRepository implements InsightRepository {
   InsightFeedback _feedback = const InsightFeedback(
@@ -267,7 +443,7 @@ class DemoInsightRepository implements InsightRepository {
     confidence: 0.6,
     confidenceLabel: 'moderate',
     suggestedDirection: 'accept',
-    periodStart: _iso(_ago(6)),
+    periodStart: _iso(_day(11)),
     periodEnd: _iso(_now),
     generationType: 'on_demand',
     evidenceCount: 3,
@@ -280,31 +456,31 @@ class DemoInsightRepository implements InsightRepository {
     title: _insightTitle,
     summary: _insightSummary,
     observation:
-        'Penundaan muncul di tiga catatan, setiap kali ada tugas dari klien.',
+        'Tiga catatan menyebut revisi yang datang malam, lalu tidur yang '
+        'tertunda.',
     interpretation:
-        'Kemungkinan yang kamu hindari bukan tugasnya, melainkan penilaian atas '
-        'hasilnya.',
-    hypothesis: 'Jeda sepuluh menit mungkin membantu kamu kembali lebih cepat.',
+        'Mungkin yang berat bukan revisinya, tetapi rasa harus langsung '
+        'membalas.',
+    hypothesis: 'Balasan yang menunggu pagi mungkin tidak mengubah hasilnya.',
     confidence: 0.6,
     confidenceLabel: 'moderate',
-    reflectionQuestion:
-        'Di momen apa jeda sepuluh menit paling mungkin kamu coba?',
+    reflectionQuestion: 'Apa yang terjadi kalau balasannya menunggu pagi?',
     suggestedDirection: 'accept',
-    periodStart: _iso(_ago(6)),
+    periodStart: _iso(_day(11)),
     periodEnd: _iso(_now),
     generationType: 'on_demand',
     evidence: [
       for (final (id, day, note) in [
-        ('e3', 4, 'Menunda brief, lalu tetap membuka file dan menulis.'),
-        ('e2', 2, 'Kebiasaan lama masih ada, tapi dua email klien terbalas.'),
-        ('e1', 0, 'Lebih cepat sadar, dan mengusulkan jeda sepuluh menit.'),
+        ('e7', 11, 'Balas revisi sampai lewat tengah malam.'),
+        ('e4', 8, 'Balasan klien kubuka jam satu pagi.'),
+        ('e1', 0, 'Revisi klien yang datang malam-malam.'),
       ])
         InsightEvidence(
           id: 'ev-$id',
           sourceType: 'journal',
           sourceId: id,
           note: note,
-          sourceDate: _ago(day),
+          sourceDate: _day(day),
           sourceDeleted: false,
         ),
     ],
@@ -391,7 +567,7 @@ class DemoInsightRepository implements InsightRepository {
 class DemoCompanionRepository implements CompanionRepository {
   final _conversation = Conversation(
     id: 'c1',
-    title: 'Soal menunda',
+    title: 'Soal masa SMA',
     createdAt: _ago(1),
     updatedAt: _ago(1),
   );
@@ -399,23 +575,22 @@ class DemoCompanionRepository implements CompanionRepository {
     CompanionMessage(
       id: 'm1',
       role: 'user',
-      content: 'Kapan biasanya aku mulai menunda?',
+      content: 'Kenapa belakangan aku sering keinget SMA?',
       createdAt: _ago(1),
     ),
     CompanionMessage(
       id: 'm2',
       role: 'assistant',
       content:
-          'Dari catatanmu, penundaan muncul saat ada tugas klien yang hasilnya '
-          'akan dinilai. Ini tafsiran dari tiga catatan, jadi cek lagi apakah '
-          'terasa pas.',
+          'Dari tiga tulisanmu, ingatan itu muncul bersama cerita soal berani '
+          'bicara. Ini tafsiran, jadi cek apakah terasa pas.',
       createdAt: _ago(1),
       sources: [
         CompanionSource(
-          journalId: 'e3',
-          date: _ago(4),
-          title: 'Menunda lagi',
-          snippet: 'Takut hasilnya tidak cukup, lalu menyalahkan diri.',
+          journalId: 'e6',
+          date: _day(6),
+          title: 'Jalan belakang sekolah',
+          snippet: 'Dulu aku paling berani ngomong di kelas.',
         ),
       ],
     ),
@@ -590,7 +765,12 @@ class DemoSearchRepository implements SearchRepository {
 }
 
 class DemoAccountRepository implements AccountRepository {
-  PrivacyPreferences _privacy = PrivacyPreferences(
+  DemoAccountRepository({this.themesAllowed = true});
+
+  final bool themesAllowed;
+
+  late PrivacyPreferences _privacy = PrivacyPreferences(
+    themeExtractionEnabled: themesAllowed,
     aiContextMode: 'journals_and_memories',
     memoryExtractionEnabled: true,
     sensitiveMemoryGranted: false,
@@ -606,7 +786,10 @@ class DemoAccountRepository implements AccountRepository {
   Future<PrivacyPreferences> updatePrivacy({
     String? aiContextMode,
     bool? memoryExtractionEnabled,
+    bool? themeExtractionEnabled,
   }) async => _privacy = PrivacyPreferences(
+    themeExtractionEnabled:
+        themeExtractionEnabled ?? _privacy.themeExtractionEnabled,
     aiContextMode: aiContextMode ?? _privacy.aiContextMode,
     memoryExtractionEnabled:
         memoryExtractionEnabled ?? _privacy.memoryExtractionEnabled,

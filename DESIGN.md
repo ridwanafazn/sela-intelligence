@@ -1,33 +1,35 @@
 # SELA - Design System
 
-## Direction: terang, datar, kobalt
+## Direction: what keeps coming back
 
-SELA is light, cool, flat, and compact. One cobalt field carries the top of each
-main screen, four line colours carry meaning in the writing itself, and the
-user's own entries are the main visual. Decision history:
-`docs/adr/0002-arah-visual-dingin-rapat.md`.
+SELA is light, cool, compact, and flat in colour. The home screen leads with the
+themes that return in the user's own writing; everything else supports that.
+Reference mockups: `docs/design-v3/`. Decision history:
+`docs/adr/0003-beranda-pola-kembali.md`.
 
 This is an **Operate** surface. Familiar navigation and controls come first.
 
 Hard rules from the product owner:
 
 - Light mode only for now.
-- No gradients, no gloss, no blur, no shadows, no orbs.
+- No gradients, no gloss, no blur, no orbs.
 - Cool, never warm. Compact, never zoomed or chunky.
+- Lively through colour that means something, not through effects.
 - Figtree only.
 
 ## Signature
 
-1. **Cobalt header.** Main tabs open on a flat cobalt block (`PageHeader`) with
-   white text. Detail screens stay on the light ground.
-2. **The thread.** Stations on a line: the week line on home, the three steps on
-   welcome, and the dated sources of an insight. It shows that entries connect.
-3. **Line colours.** Each writing template owns one colour, used on its tile,
-   its opening line in the editor and detail, and the dots in the journal list.
-4. **The forming mark.** The splash draws the logo (1.8 s). Geometry matches
+1. **The pattern card.** One deep navy card on home: each recurring theme with
+   its count, last date, and a strip of 28 days.
+2. **Theme colours.** Rose, cyan, violet, green. A theme takes its colour from
+   its place in the list, so neighbours never match.
+3. **Accent phrase.** A screen heading may write one phrase in cobalt or in the
+   theme's colour (`AccentHeading`).
+4. **Date tile.** Entries are listed by a 46 x 52 tile with day and month.
+5. **The forming mark.** The splash draws the logo (1.8 s). Geometry matches
    `tool/generate_app_icon.py`.
 
-No streak counts, scores, or progress shaming on the week line.
+No streak counts, scores, or progress shaming. An empty day is only an empty box.
 
 ## Colour tokens
 
@@ -35,29 +37,29 @@ Source: `lib/app/theme/app_colors.dart`.
 
 | Token | Hex | Use |
 |---|---|---|
-| `background` | `#F4F7FD` | Page ground |
-| `surface` | `#FFFFFF` | Cards, bars, inputs |
-| `surfaceAlt` | `#EAF0FB` | Quiet fills |
-| `primary` | `#1A47D1` | Header field, actions, selection |
-| `primaryDeep` | `#0E2A86` | Text on tinted blue |
-| `primaryContainer` | `#DCE6FF` | Selected and tinted blocks |
-| `onPrimaryMuted` | `#CBD8FF` | Secondary text on cobalt |
-| `ink` | `#0E1A38` | Text |
-| `muted` | `#4D5977` | Secondary text |
-| `outline` / `outlineSoft` | `#D3DCEF` / `#E3E9F6` | Borders, hairlines |
-| `success` | `#08704A` | Saved |
+| `background` | `#EFF3FA` | Page ground |
+| `surface` | `#FFFFFF` | Cards, bars, inputs, the editor page |
+| `surfaceAlt` | `#E6ECF8` | Quiet fills |
+| `primary` | `#2449D8` | Actions, selection, accent phrase |
+| `primaryContainer` | `#E1E8FB` | Tinted blocks |
+| `deep` / `deep2` | `#16224D` / `#222F61` | Pattern card, identity card, selected chips |
+| `onDeepMuted` | `#AEBBE6` | Secondary text on navy |
+| `ink` | `#101A36` | Text |
+| `muted` | `#5C6783` | Secondary text, switch when off |
+| `outline` / `outlineSoft` | `#D3DCEF` / `#E3E9F4` | Borders, hairlines |
+| `success` | `#07704C` | Saved |
 | `warning` | `#855100` | Warnings |
-| `error` / `errorSoft` | `#BC2347` / `#FCE5EB` | Errors, destructive |
+| `error` / `errorSoft` | `#B01E52` / `#FDE7EE` | Errors, destructive |
 
-| Template | Ink | Tint |
-|---|---|---|
-| Yang menguras | `#B51E55` | `#FCE4ED` |
-| Yang ngebantu | `#08704A` | `#DDF3E9` |
-| Yang aku syukuri | `#00677F` | `#DAF0F6` |
-| Yang muter di kepala | `#5436AE` | `#EBE6FB` |
+| Theme hue (`ThemeHue`) | Fill (day boxes) | Ink (name) | Tint |
+|---|---|---|---|
+| Rose | `#F0527E` | `#B01E52` | `#FDE7EE` |
+| Cyan | `#22B8D6` | `#036578` | `#DEF3F8` |
+| Violet | `#8B6CF0` | `#5233B0` | `#ECE7FD` |
+| Green | `#22BD87` | `#07704C` | `#DFF5EC` |
 
-Body and label text meet 4.5:1. Colour is never the only signal: templates keep
-their words, states keep their labels.
+Body and label text meet 4.5:1. Colour is never the only signal: a theme always
+carries its name and count.
 
 ## Type
 
@@ -66,42 +68,67 @@ Figtree static cuts from <https://github.com/erikdkennedy/figtree> (OFL):
 
 | Role | Size / weight |
 |---|---|
-| Display | 26 / 700 |
-| Headline | 22 and 20 / 700 |
-| Screen title | 17 / 600 |
-| Section title | 15 / 600 |
-| Journal text | 16.5, line height 1.7 |
+| Display | 30 / 700 |
+| Screen heading | 27 / 700 |
+| Headline | 20 / 700 |
+| Title | 17, 15, 14 / 700 |
 | Body | 15 and 14 |
 | Meta | 13 and 12 |
 
-## Shape and size
+## Shape, size, and lift
 
 | Component | Value (dp) |
 |---|---|
-| Button | 40 visible, 48 touch, radius 10 |
-| Input | radius 10, white, 1 px outline |
-| Card | radius 12, 1 px hairline, no shadow |
-| Dialog and sheet | radius 14 |
-| Chip | radius 8 |
-| App bar | 54, white, bottom hairline |
-| Navigation bar | 64, docked, labels 11 |
+| Primary button | pill, 50 high |
+| Other buttons | pill, 44 high, 48 touch |
+| Round icon button | 40 visible, 48 touch, white |
+| Card | radius 20; navy hero 24; padding 14 |
+| Input | radius 18, white, 1 px outline |
+| Chip | pill; selected is navy with white text |
+| Dialog and sheet | radius 24 |
+| Navigation | floating pill, 64 high: two tabs, write button, two tabs |
 
-No nested cards, no coloured side bars on cards, no small label above a heading.
+One soft, navy-tinted shadow (`AppShadows`) lifts white cards, round buttons,
+menus, and the navigation off the ground. Tinted and navy blocks carry no shadow.
+No coloured side bars on cards, no small label above a heading.
+
+## Screens
+
+| Screen | Leads with |
+|---|---|
+| Jurnal (home) | Greeting, calendar and search, pattern card, ask card, draft, recent entries |
+| Pola (route `/insights`) | Themes with their four weeks, then insights |
+| Companion | Conversation; cobalt user bubbles; floating composer |
+| Profil | Navy identity card, then settings groups |
+| Theme detail | Accent heading, four-week grid, dated excerpts, "Muncul bersama" |
+| Entry detail | Title, date, text, topics, analysis, "Bahas dengan Companion" |
+| Editor | White page; openers behind "Butuh pemantik?" |
+| Tempel tulisan lama | Paste box and the date it was written |
+| Cari | One field, status and date chips, theme chips, other results |
 
 ## Layout and behaviour
 
 | Law of UX | Where |
 |---|---|
-| Hick | Filters hide behind "Saring"; one search entry |
-| Fitts | "Tulis" button bottom right; template chips above the keyboard |
-| Jakob | Standard docked Material navigation bar |
-| Miller (chunking) | Entries grouped by "Minggu ini", "Minggu lalu", month |
+| Hick | Filters live in Cari; openers sit behind one control |
+| Fitts | The write button is in the middle of the navigation |
+| Miller (chunking) | Entries grouped by week and month |
 | Zeigarnik | "Lanjutkan draf" on home |
 
-- A template only types its opening line. Entries stay plain text and need
-  nothing from the server. A page holding only opening lines is not saved.
-- Journal detail reads title, date, text, then the analysis action.
-- Insight detail puts the dated sources right after the summary.
+- Writing starts blank. A title, a topic, and an opener are all optional.
+- An entry's date is when it was written, not when the story happened. Pasted old
+  writing is not saved until the user picks that date.
+- Themes appear from three published entries. Before that home says so plainly.
+- Every AI theme can be renamed, merged, deleted, or removed from one entry, and
+  the removal is offered back ("Urungkan").
+- "Bahas dengan Companion" fills the composer; the user decides to send.
+- A server without themes hides the theme surfaces and shows no error.
+
+## Consent
+
+AI reads themes only after the user allows it, from the home card or Privasi.
+The card says existing entries are read too, at most the newest 30. Sensitive
+themes stay off screen without sensitive-memory consent.
 
 ## Motion
 
@@ -112,7 +139,7 @@ No nested cards, no coloured side bars on cards, no small label above a heading.
 
 White mark on a flat cobalt field, generated by `tool/generate_app_icon.py`
 (adaptive and legacy Android assets). The native launch screen is plain
-`#F6F7FB`, the same ground the splash draws on.
+`#F6F7FB`.
 
 ## Privacy surfaces
 
@@ -129,19 +156,20 @@ White mark on a flat cobalt field, generated by `tool/generate_app_icon.py`
 
 - Indonesian, plain and direct. Address the user as "kamu"; the user's own voice
   uses "aku". See `docs/adr/0001-sapaan-dan-bahasa-ui.md`.
-- Controls name their action: "Tulis jurnal", "Terbitkan", "Simpan draf".
+- Controls name their action: "Terbitkan", "Betulkan", "Tempel tulisan lamamu".
 - AI output is an interpretation, never a fact.
 - Crisis resources are always free and never buried.
 
 ## Accessibility
 
 - 48x48 dp touch targets.
-- Body contrast >= 4.5:1; large text >= 3:1.
+- Body contrast >= 4.5:1; large text and controls >= 3:1.
 - Semantic labels for icon-only actions.
-- Layouts hold at text scale 1.3.
+- Layouts hold at text scale 1.3. Navigation labels stop growing at 1.15 and
+  shrink to fit their tab.
 
 ## Not yet redrawn
 
-- Memory graph, calendar, and settings screens took the new tokens but no new
-  layout.
+- Memory, memory graph, calendar, and settings screens took the new tokens but no
+  new layout.
 - Dark mode.

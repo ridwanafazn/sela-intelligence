@@ -1,25 +1,34 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_icons.dart';
 import '../../core/api/api_exception.dart';
+import '../../core/device/device_store.dart';
 import '../../core/offline/local_store_provider.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/gradient_button.dart';
-import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/sela_mark.dart';
+import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
+import '../../shared/widgets/soft_icon_button.dart';
+import '../profile/account_models.dart';
+import '../profile/account_repository.dart';
+import '../themes/home_pattern.dart';
+import '../themes/theme_models.dart';
+import '../themes/theme_repository.dart';
+import '../themes/theme_widgets.dart';
 import 'journal_models.dart';
-import 'journal_templates.dart';
+import 'journal_revision.dart';
 import 'offline_journal_repository.dart';
 import 'sync_controller.dart';
 import 'widgets_home.dart';
-
-import 'package:sela/app/theme/app_icons.dart';
 
 class JournalListScreen extends ConsumerStatefulWidget {
   const JournalListScreen({super.key});
@@ -29,35 +38,48 @@ class JournalListScreen extends ConsumerStatefulWidget {
 }
 
 class _JournalListScreenState extends ConsumerState<JournalListScreen> {
-  final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   final List<JournalEntry> _items = [];
   String? _cursor;
   bool _hasMore = true;
   bool _loading = false;
   bool _loadingMore = false;
+  bool _reloadAfter = false;
   String? _error;
-  String _query = '';
-  String? _statusFilter;
-  DateTimeRange? _dateRange;
-  bool _showFilters = false;
 
-  /// The newest unfiltered entries, so filtering never redraws the week.
-  List<JournalEntry> _recent = const [];
-
-  bool get _filtering =>
-      _query.isNotEmpty || _statusFilter != null || _dateRange != null;
+  /// Null until loaded, and stays null when it cannot be: no card then, rather
+  /// than one that claims nothing returns.
+  ThemeOverview? _overview;
+  PrivacyPreferences? _privacy;
+  bool _askDismissed = true;
+  bool _allowing = false;
+  ThemeWindow _window = ThemeWindow(DateTime.now());
+  Timer? _themePoll;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    Future.microtask(() => _load(reset: true));
+    Future.microtask(() {
+      _load(reset: true);
+      _loadThemes();
+      _openPasteIfAsked();
+    });
+  }
+
+  /// Set on the welcome screen by someone who came with old writing.
+  Future<void> _openPasteIfAsked() async {
+    try {
+      final device = ref.read(deviceStoreProvider);
+      if (await device.read(DeviceStore.startWithPasteKey) == null) return;
+      await device.delete(DeviceStore.startWithPasteKey);
+      if (mounted) await context.push('/journal/paste');
+    } catch (_) {}
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _themePoll?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -72,8 +94,38 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     _load(reset: false);
   }
 
+  Future<void> _refresh() async {
+    await Future.wait([_load(reset: true), _loadThemes()]);
+  }
+
+  Future<void> _refreshAfterChange() async {
+    await _refresh();
+    _followThemes();
+  }
+
+  /// The server reads themes after it has answered, so look again for a while
+  /// rather than leave the card as it was.
+  void _followThemes() {
+    _themePoll?.cancel();
+    if (!mounted || _privacy?.themeExtractionEnabled != true) return;
+    var looks = 0;
+    _themePoll = Timer.periodic(const Duration(seconds: 4), (timer) async {
+      if (++looks >= 30) timer.cancel();
+      await _loadThemes();
+      final overview = _overview;
+      // Only the 30 newest entries are read when themes are first allowed.
+      if (overview != null &&
+          overview.namesByJournal.length >=
+              math.min(overview.journalCount, 30)) {
+        timer.cancel();
+      }
+    });
+  }
+
   Future<void> _load({required bool reset}) async {
     if (_loading || _loadingMore) {
+      // A change landed while loading; read again once this one is done.
+      if (reset) _reloadAfter = true;
       return;
     }
     setState(() {
@@ -88,13 +140,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     try {
       final page = await ref
           .read(journalRepositoryProvider)
-          .list(
-            cursor: reset ? null : _cursor,
-            query: _query,
-            status: _statusFilter,
-            from: _formatDate(_dateRange?.start),
-            to: _formatDate(_dateRange?.end),
-          );
+          .list(cursor: reset ? null : _cursor);
       if (!mounted) {
         return;
       }
@@ -108,7 +154,6 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
         }
         _cursor = page.nextCursor;
         _hasMore = page.hasMore;
-        if (!_filtering) _recent = List.of(_items);
       });
     } on ApiException catch (error) {
       if (!mounted) {
@@ -129,50 +174,90 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
           _loading = false;
           _loadingMore = false;
         });
+        if (_reloadAfter) {
+          _reloadAfter = false;
+          unawaited(_load(reset: true));
+        }
       }
     }
   }
 
-  String? _formatDate(DateTime? value) {
-    if (value == null) {
-      return null;
-    }
-    return DateFormat('yyyy-MM-dd').format(value);
+  /// Themes are extra: any failure leaves the journal list as it is.
+  Future<void> _loadThemes() async {
+    final window = ThemeWindow(DateTime.now());
+    ThemeOverview? overview;
+    PrivacyPreferences? privacy;
+    String? dismissed;
+    try {
+      overview = await ref
+          .read(themeRepositoryProvider)
+          .overview(from: window.start, to: window.today);
+    } catch (_) {}
+    try {
+      privacy = await ref.read(accountRepositoryProvider).privacy();
+    } catch (_) {}
+    try {
+      dismissed = await ref
+          .read(deviceStoreProvider)
+          .read(DeviceStore.themeAskKey);
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _window = window;
+      // A failed reload keeps what was already shown.
+      if (overview != null) _overview = overview.supported ? overview : null;
+      _privacy = privacy ?? _privacy;
+      _askDismissed = dismissed != null;
+    });
   }
 
-  Future<void> _pickDateRange() async {
-    final now = DateTime.now();
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: now,
-      initialDateRange: _dateRange,
-      helpText: 'Pilih rentang tanggal',
-      saveText: 'Terapkan',
-    );
-    if (range == null || !mounted) {
-      return;
+  Future<void> _allowThemes() async {
+    setState(() => _allowing = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final privacy = await ref
+          .read(accountRepositoryProvider)
+          .updatePrivacy(themeExtractionEnabled: true);
+      if (!mounted) return;
+      setState(() => _privacy = privacy);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Diizinkan. Temanya muncul setelah tulisanmu selesai dibaca.',
+          ),
+        ),
+      );
+      await _loadThemes();
+      _followThemes();
+    } on ApiException catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.userMessage)));
+    } finally {
+      if (mounted) setState(() => _allowing = false);
     }
-    setState(() => _dateRange = range);
-    await _load(reset: true);
   }
 
-  Future<void> _openEditor([JournalTemplate? template]) async {
-    final changed = await context.push<bool>(
-      template == null
-          ? '/journal/new'
-          : '/journal/new?template=${template.id}',
-    );
-    if (changed == true) {
-      await _load(reset: true);
+  /// "Own topics" closes the question and opens the newest entry, where topics
+  /// are added.
+  Future<void> _addOwnTopics() async {
+    await ref.read(deviceStoreProvider).write(DeviceStore.themeAskKey, '1');
+    if (!mounted) return;
+    setState(() => _askDismissed = true);
+    final entry = _items.where((item) => !item.isDraft).firstOrNull;
+    if (entry != null) {
+      await _openDetail(entry);
     }
+  }
+
+  Future<void> _openEditor() async {
+    await context.push('/journal/new');
   }
 
   Future<void> _openDetail(JournalEntry entry) async {
-    final changed = await context.push<bool>('/journal/${entry.id}');
-    if (changed == true) {
-      await _load(reset: true);
-    }
+    await context.push('/journal/${entry.id}');
+  }
+
+  Future<void> _openTheme(ThemeSummary theme, int colour) async {
+    await context.push('/themes/${theme.id}?color=$colour');
   }
 
   String get _greeting {
@@ -198,89 +283,162 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
           !next.syncing &&
           next.pending == 0 &&
           next.error == null) {
-        _load(reset: true);
+        _refresh();
       }
     });
-    final draft = _recent.where((entry) => entry.isDraft).firstOrNull;
+    ref.listen(journalRevisionProvider, (_, _) => _refreshAfterChange());
+
+    final overview = _overview;
+    final privacy = _privacy;
+    final draft = _items.where((entry) => entry.isDraft).firstOrNull;
+    final young = overview != null && overview.journalCount < patternThreshold;
+    final ready = overview != null && HomePattern.ready(overview);
+    final canAsk =
+        overview != null &&
+        overview.journalCount > 0 &&
+        !_askDismissed &&
+        privacy?.themeExtractionEnabled == false &&
+        privacy?.aiContextMode != 'none';
+
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'tulis',
-        tooltip: 'Tulis jurnal',
-        onPressed: _openEditor,
-        icon: const Icon(AppIcons.pencil),
-        label: const Text('Tulis'),
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => _load(reset: true),
-        child: CustomScrollView(
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(child: _buildHeader(theme)),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              sliver: SliverList.list(
-                children: [
-                  if (sync.offlineEnabled) ...[
-                    _buildSyncBanner(theme, sync),
-                    const SizedBox(height: 12),
-                  ],
-                  Text(
-                    'Mulai dari satu baris',
-                    style: theme.textTheme.titleMedium,
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: SafeArea(
+          bottom: false,
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: CustomScrollView(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+                  sliver: SliverList.list(
+                    children: [
+                      _buildTopRow(theme),
+                      const SizedBox(height: 4),
+                      AccentHeading(
+                        ready
+                            ? 'Yang *sering kembali*\ndi tulisanmu'
+                            : young
+                            ? 'Tulis dulu.\nSisanya *menyusul*.'
+                            : 'Apa yang\n*kembali* lagi?',
+                      ),
+                      const SizedBox(height: 14),
+                      if (sync.offlineEnabled) _buildSyncBanner(theme, sync),
+                      if (overview != null) ...[
+                        HomePattern(
+                          overview: overview,
+                          window: _window,
+                          writtenDays: [
+                            for (final entry in _items)
+                              if (!entry.isDraft)
+                                ThemeMark(
+                                  journalId: entry.id,
+                                  date: entryDay(entry),
+                                ),
+                          ],
+                          readByAi: privacy?.themeExtractionEnabled == true,
+                          onTheme: _openTheme,
+                          onFix: () => context.go('/insights'),
+                          consent: canAsk
+                              ? ThemeConsentCard(
+                                  busy: _allowing,
+                                  onAllow: _allowThemes,
+                                  onManual: _addOwnTopics,
+                                )
+                              : null,
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      if (young) ...[
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(48, 50),
+                          ),
+                          iconAlignment: IconAlignment.end,
+                          onPressed: () => context.push('/journal/paste'),
+                          icon: const Icon(AppIcons.arrowRight, size: 18),
+                          label: const Text('Tempel tulisan lamamu'),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      _buildAsk(theme),
+                      if (draft != null) ...[
+                        const SizedBox(height: 10),
+                        _buildDraft(theme, draft),
+                      ],
+                      const SizedBox(height: 8),
+                      const SectionTitle('Tulisan terakhir'),
+                      const SizedBox(height: 4),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  TemplatePicker(onPick: _openEditor),
-                  if (draft != null) ...[
-                    const SizedBox(height: 12),
-                    _buildDraft(theme, draft),
-                  ],
-                ],
-              ),
+                ),
+                ..._buildContent(theme),
+                // Clears the floating navigation bar.
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: MediaQuery.paddingOf(context).bottom + 12,
+                  ),
+                ),
+              ],
             ),
-            SliverToBoxAdapter(child: _buildListHeader(theme)),
-            if (_showFilters || _filtering)
-              SliverToBoxAdapter(child: _buildFilters()),
-            ..._buildContent(theme),
-            const SliverToBoxAdapter(child: SizedBox(height: 88)),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(ThemeData theme) {
+  Widget _buildTopRow(ThemeData theme) {
     final name = ref.watch(authControllerProvider).me?.profile.displayName;
     final who = name == null || name.trim().isEmpty ? '' : ', ${name.trim()}';
-    return PageHeader(
-      title: 'SELA',
-      actions: [
-        IconButton(
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            '$_greeting$who',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.muted,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        SoftIconButton(
+          icon: AppIcons.calendar,
           tooltip: 'Kalender jurnal',
           onPressed: () => context.push('/journal/calendar'),
-          icon: const Icon(AppIcons.calendar),
         ),
-        IconButton(
+        const SizedBox(width: 4),
+        SoftIconButton(
+          icon: AppIcons.search,
           tooltip: 'Cari semua',
           onPressed: () => context.push('/search'),
-          icon: const Icon(AppIcons.search),
         ),
       ],
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$_greeting$who. Apa yang paling nempel hari ini?',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                color: Colors.white,
+    );
+  }
+
+  Widget _buildAsk(ThemeData theme) {
+    return SoftCard(
+      onTap: _openEditor,
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Apa yang lewat di kepalamu?',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.muted,
               ),
             ),
-            const SizedBox(height: 18),
-            WeekLine(entries: _recent, today: DateTime.now()),
-          ],
-        ),
+          ),
+          const SizedBox(width: 12),
+          const CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.primary,
+            child: Icon(AppIcons.arrowRight, size: 20, color: Colors.white),
+          ),
+        ],
       ),
     );
   }
@@ -289,7 +447,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   Widget _buildDraft(ThemeData theme, JournalEntry draft) {
     return SoftCard(
       onTap: () => _openDetail(draft),
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       child: Row(
         children: [
           const Icon(AppIcons.pencil, color: AppColors.primary),
@@ -314,25 +472,16 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     );
   }
 
-  Widget _buildListHeader(ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 8, 4),
-      child: Row(
-        children: [
-          Expanded(child: Text('Jurnal', style: theme.textTheme.titleLarge)),
-          TextButton.icon(
-            onPressed: () => setState(() => _showFilters = !_showFilters),
-            icon: const Icon(AppIcons.tune, size: 18),
-            label: Text(_showFilters ? 'Tutup filter' : 'Saring'),
-          ),
-        ],
-      ),
-    );
+  Widget _buildSyncBanner(ThemeData theme, SyncState sync) {
+    final card = _syncCard(theme, sync);
+    return card == null
+        ? const SizedBox.shrink()
+        : Padding(padding: const EdgeInsets.only(bottom: 12), child: card);
   }
 
-  Widget _buildSyncBanner(ThemeData theme, SyncState sync) {
+  Widget? _syncCard(ThemeData theme, SyncState sync) {
     if (!sync.initialized) {
-      return const SizedBox.shrink();
+      return null;
     }
     if (sync.conflicts > 0) {
       return SoftCard(
@@ -433,7 +582,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
         ),
       );
     }
-    return const SizedBox.shrink();
+    return null;
   }
 
   Future<void> _showConflicts() async {
@@ -527,104 +676,6 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     );
   }
 
-  Widget _buildSearch() {
-    return TextField(
-      controller: _searchController,
-      textInputAction: TextInputAction.search,
-      onChanged: (_) => setState(() {}),
-      onSubmitted: (value) {
-        _query = value;
-        unawaited(_load(reset: true));
-      },
-      decoration: InputDecoration(
-        hintText: 'Cari jurnal...',
-        prefixIcon: const Icon(AppIcons.search, color: AppColors.muted),
-        suffixIcon: _searchController.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: 'Hapus pencarian',
-                onPressed: () {
-                  _searchController.clear();
-                  _query = '';
-                  setState(() {});
-                  unawaited(_load(reset: true));
-                },
-                icon: const Icon(AppIcons.close),
-              ),
-      ),
-    );
-  }
-
-  Widget _buildFilters() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _buildSearch(),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          child: Row(
-            children: [
-              ChoiceChip(
-                label: const Text('Semua'),
-                selected: _statusFilter == null,
-                onSelected: (_) {
-                  setState(() => _statusFilter = null);
-                  unawaited(_load(reset: true));
-                },
-              ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: const Text('Aktif'),
-                selected: _statusFilter == 'active',
-                onSelected: (_) {
-                  setState(() => _statusFilter = 'active');
-                  unawaited(_load(reset: true));
-                },
-              ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: const Text('Draf'),
-                selected: _statusFilter == 'draft',
-                onSelected: (_) {
-                  setState(() => _statusFilter = 'draft');
-                  unawaited(_load(reset: true));
-                },
-              ),
-              const SizedBox(width: 8),
-              ActionChip(
-                avatar: const Icon(
-                  AppIcons.calendar,
-                  size: 16,
-                  color: AppColors.primary,
-                ),
-                label: Text(
-                  _dateRange == null
-                      ? 'Tanggal'
-                      : '${DateFormat('d MMM', 'id_ID').format(_dateRange!.start)} – '
-                            '${DateFormat('d MMM', 'id_ID').format(_dateRange!.end)}',
-                ),
-                onPressed: _pickDateRange,
-              ),
-              if (_dateRange != null)
-                IconButton(
-                  tooltip: 'Hapus filter tanggal',
-                  onPressed: () {
-                    setState(() => _dateRange = null);
-                    unawaited(_load(reset: true));
-                  },
-                  icon: const Icon(AppIcons.close, size: 18),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   List<Widget> _buildContent(ThemeData theme) {
     if (_loading && _items.isEmpty) {
       return const [
@@ -673,7 +724,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     if (_items.isEmpty) {
       return [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
           sliver: SliverToBoxAdapter(
             child: SoftCard(
               padding: const EdgeInsets.all(20),
@@ -682,26 +733,23 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                   const SelaMark(size: 64),
                   const SizedBox(height: 12),
                   Text(
-                    _filtering
-                        ? 'Tidak ada yang cocok'
-                        : 'Mulai halaman pertama',
+                    'Halaman pertamamu masih kosong',
                     style: theme.textTheme.titleLarge,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _filtering ? 'Ubah kata kunci atau filter.' : 'Satu baris sudah cukup. Pilih templat di atas atau tulis bebas.',
+                    'Satu kalimat sudah cukup. Boleh soal hari ini, cerita '
+                    'lama, atau hal yang cuma lewat.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall,
                   ),
-                  if (!_filtering) ...[
-                    const SizedBox(height: 14),
-                    GradientButton(
-                      label: 'Tulis sekarang',
-                      icon: AppIcons.pencil,
-                      onPressed: _openEditor,
-                    ),
-                  ],
+                  const SizedBox(height: 14),
+                  GradientButton(
+                    label: 'Tulis sekarang',
+                    icon: AppIcons.pencil,
+                    onPressed: _openEditor,
+                  ),
                 ],
               ),
             ),
@@ -710,7 +758,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
       ];
     }
 
-    // Entries read in chunks: this week, last week, then by month.
+    // Older entries read in chunks: last week, then by month.
     final thisWeek = weekStart(DateTime.now());
     final lastWeek = DateUtils.addDaysToDate(thisWeek, -7);
     String group(JournalEntry entry) {
@@ -720,38 +768,53 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
       return DateFormat('MMMM yyyy', 'id_ID').format(day);
     }
 
+    final names = _overview?.namesByJournal;
     return [
-      SliverList.builder(
-        itemCount: _items.length + (_hasMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index >= _items.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        sliver: SliverList.builder(
+          itemCount: _items.length + (_hasMore ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index >= _items.length) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
-              ),
-            );
-          }
-          final entry = _items[index];
-          final heading = group(entry);
-          final first = index == 0 || group(_items[index - 1]) != heading;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (first)
+              );
+            }
+            final entry = _items[index];
+            final heading = group(entry);
+            final starts = index > 0 && group(_items[index - 1]) != heading;
+            // Themes are only known inside the window; older entries are left
+            // unlabelled rather than called themeless.
+            final known = !entryDay(entry).isBefore(_window.start);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (starts)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+                    child: Text(heading, style: theme.textTheme.labelSmall),
+                  ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-                  child: Text(heading, style: theme.textTheme.labelSmall),
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: EntryCard(
+                    entry: entry,
+                    themes: names == null || !known
+                        ? null
+                        : names[entry.id] ?? const [],
+                    onTap: () => _openDetail(entry),
+                  ),
                 ),
-              JournalRow(entry: entry, onTap: () => _openDetail(entry)),
-              const Divider(),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     ];
   }

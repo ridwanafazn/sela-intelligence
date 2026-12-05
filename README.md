@@ -54,12 +54,18 @@ Implemented in this repository:
   gradient, or gloss; adaptive Android icon and legacy mipmaps.
 - Portfolio screenshot set in `assets/portfolio/` using the synthetic Raka
   Pratama persona across five weeks, with weekly and monthly insights.
-- Light, flat, cobalt design system (`DESIGN.md`): Figtree static cuts,
-  Material Symbols Rounded, writing templates, daily reminder, and PIN app lock.
-  Checked in a web browser and an Android emulator, not yet on a phone.
-- 57 unit and widget tests for app lock, reminder, templates, auth, models, router boot, autosave, consent,
-  phase-2 screens, offline sync, read cache, memory graph, and Companion
-  citations.
+- v3.1 design (`DESIGN.md`, ADR-0003): Figtree static cuts, Material Symbols
+  Rounded, floating navigation, writing openers, daily reminder, and PIN app
+  lock. Released as 1.5.0 and tested by hand on a Galaxy A35; open findings are
+  in `docs/testing/backlog-a35-2026-12-05.md`.
+- Recurring themes on home and in Pola, theme detail with rename, merge, and
+  delete, topics on an entry, pasting older writing, and a theme consent switch.
+  Needs a server with schema 26, which the hosted backend runs; older servers
+  hide these without an error.
+- Call buttons under Companion replies that point to emergency numbers.
+- Unit and widget tests for themes, app lock, reminder, templates, auth, models,
+  router boot, autosave, consent, phase-2 screens, offline sync, read cache,
+  memory graph, and Companion citations.
 
 Not included yet:
 
@@ -91,8 +97,8 @@ Sync before changing API models or repositories:
 .\tool\sync_backend_docs.ps1
 ```
 
-Current backend baseline: OpenAPI `1.9.0`, schema `25`, Phase 4A and 4B
-complete. The active staging path is the hosted VPS with Neon, OpenRouter,
+Current baseline: app `1.5.0`, server `0.3.0`, OpenAPI `1.10.0`, schema `26`,
+all deployed. The active staging path is the hosted VPS with Neon, OpenRouter,
 Ollama, and Brevo; local Docker remains a fallback and GCP is deferred.
 
 Mobile Flutter specifications remain in `docs/flutter/`. Phase 2 implementation
@@ -118,8 +124,7 @@ See `docs/README.md` for the documentation map.
 
 ## Design direction
 
-**Terang, datar, kobalt.** Light mode, flat colour with a job, no gradients,
-gloss, or shadows. `DESIGN.md` holds the tokens, type, sizes, and rules;
+Light mode, cool and compact, colour with a job, no gradients, gloss, or blur. `DESIGN.md` holds the tokens, type, sizes, and rules;
 `PRODUCT.md` holds product truth and phase context.
 
 ## Run the backend locally
@@ -213,8 +218,10 @@ flutter build web -t lib/demo/main_demo.dart --dart-define=SKIP_SPLASH=true --no
 python -m http.server 8765 --bind 127.0.0.1 --directory build/web
 ```
 
-Switches: `LOGGED_OUT`, `SKIP_SPLASH`, `LOCKED` (PIN 2580), `TEXT_SCALE`
-(browser only; it drops the status bar inset on Android).
+Switches: `LOGGED_OUT`, `SKIP_SPLASH`, `LOCKED` (PIN 2580), `DAY_ONE` (one
+entry, themes not yet allowed), `TEXT_SCALE` (browser only; it drops the status
+bar inset on Android). The browser may keep the previous build; reload with
+Ctrl+Shift+R after rebuilding.
 
 ### On an Android emulator
 
@@ -260,6 +267,10 @@ The installed `.agents/` directory is gitignored; the lock file is committed.
 - Journal update and delete require `If-Match` with the last known version.
 - `429` responses carry `Retry-After`.
 - Insight requests return `202` and are polled through `/insight-jobs/{id}`.
+- `/themes` and `/journals/{id}/themes` answer `404` on servers older than
+  schema 26; the app treats that as "no themes".
+- `PUT /me/privacy` with `theme_extraction_enabled: true` also queues the newest
+  30 published entries without themes.
 
 ## Security
 

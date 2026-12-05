@@ -21,7 +21,7 @@ class GradientButton extends StatelessWidget {
       width: double.infinity,
       child: FilledButton(
         onPressed: loading ? null : onPressed,
-        style: FilledButton.styleFrom(minimumSize: const Size(48, 46)),
+        style: FilledButton.styleFrom(minimumSize: const Size(48, 50)),
         child: loading
             ? const SizedBox(
                 width: 18,

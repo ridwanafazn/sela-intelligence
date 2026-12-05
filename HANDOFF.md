@@ -1,6 +1,35 @@
 ﻿# SELA Mobile - Session Handoff
 
-Last updated: 2026-12-04 (Fase 2 in code, uncommitted; shipping app still 1.4.3)
+Last updated: 2026-12-05 (release 1.5.0; server 0.3.0)
+
+## 2026-12-05: release 1.5.0
+
+| Part | State |
+|---|---|
+| App | `main`, tag `v1.5.0` (versionCode 13), GitHub release with the signed APK |
+| Server | `sela-server` `v0.3.0` on the VPS, schema 26, OpenAPI 1.10.0 |
+| Swagger | `https://api.191.222.34.92.sslip.io/docs/` |
+| Device test | A35, 27 findings, none fixed: `docs/testing/backlog-a35-2026-12-05.md` |
+| Fix first | F28 (sign-out loses unsent entries), F18 (memory actions hit the old record) |
+
+The sections below describe the state before this release.
+
+## 2026-12-05: v3.1 built (themes)
+
+- The owner approved the v3.1 mockups. Built in the app on `redesign/v3`
+  (ADR-0003, `DESIGN.md`) and in `sela-server` on branch `themes/v1`
+  (migration 26, OpenAPI 1.10.0, prompt `theme_extraction/v1`). Nothing is
+  committed, pushed, or deployed.
+- `flutter analyze` clean, 64 tests pass. Server tests, including integration,
+  passed.
+- Checked in a web browser with synthetic data (`lib/demo/main_demo.dart`),
+  also at text scale 1.3. The demo APK (`build/release/SELA-Coba-v3.1.apk`,
+  "SELA Coba") was smoke-tested on an emulator. Not checked on a phone or
+  against a real server.
+- Open before release: evaluate theme extraction with a real model, deploy the
+  server, try the app against it, then decide the version number.
+- `docs/backend/` was synced from the uncommitted server working tree, so
+  `SYNC.md` names the commit under it, not the themes work itself.
 
 ## 2026-12-05: 1.4.4 and v3 direction
 
