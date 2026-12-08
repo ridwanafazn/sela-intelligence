@@ -26,7 +26,7 @@ Hard rules from the product owner:
 3. **Accent phrase.** A screen heading may write one phrase in cobalt or in the
    theme's colour (`AccentHeading`).
 4. **Date tile.** Entries are listed by a 46 x 52 tile with day and month.
-5. **The forming mark.** The splash draws the logo (1.8 s). Geometry matches
+5. **The forming mark.** The splash forms the comma: head, then tail (1.6 s). Geometry matches
    `tool/generate_app_icon.py`.
 
 No streak counts, scores, or progress shaming. An empty day is only an empty box.

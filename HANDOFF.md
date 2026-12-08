@@ -1,6 +1,21 @@
-﻿# SELA Mobile - Session Handoff
+# SELA Mobile - Session Handoff
 
-Last updated: 2026-12-05 (release 1.5.0; server 0.3.0)
+Last updated: 2026-12-08 (release 1.5.1; server 0.3.0)
+
+## 2026-12-08: release 1.5.1
+
+- New launcher icon: a white comma on cobalt (the owner picked it from three
+  directions in `docs/design-icon/`). Adaptive vector icon with a themed
+  (monochrome) layer, new notification icon, and a splash where the comma's
+  head appears and its tail sweeps in. Generator: `tool/generate_app_icon.py`.
+- In-app updates in Profil > Aplikasi (`lib/features/updates/`). Rehearsed on
+  the A35 twice with a 1.4.9 build pointed at v1.5.0, including leaving the app
+  during the download. How releases must be published:
+  `docs/release/apk-install.md`.
+- F28 and F18 app fixes ship in this release; the F18 server 409 is still not
+  deployed.
+- Users on 1.5.0 or older must download 1.5.1 by hand once; after that they
+  update from the app.
 
 ## 2026-12-05: release 1.5.0
 
@@ -10,7 +25,7 @@ Last updated: 2026-12-05 (release 1.5.0; server 0.3.0)
 | Server | `sela-server` `v0.3.0` on the VPS, schema 26, OpenAPI 1.10.0 |
 | Swagger | `https://api.191.222.34.92.sslip.io/docs/` |
 | Device test | A35, 27 findings, none fixed: `docs/testing/backlog-a35-2026-12-05.md` |
-| Fix first | F28 (sign-out loses unsent entries), F18 (memory actions hit the old record) |
+| Fix first | Done 2026-12-08: F28 (sign-out asks and sends first), F18 (app uses the corrected record's id; server 409 pending deploy). Next: F13, F24 |
 
 The sections below describe the state before this release.
 

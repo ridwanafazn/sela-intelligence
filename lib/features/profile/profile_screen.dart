@@ -11,11 +11,14 @@ import '../../core/api/api_exception.dart';
 import '../../core/export/export_download.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/soft_card.dart';
+import '../auth/sign_out.dart';
 import 'account_models.dart';
 import 'account_repository.dart';
 import '../security/app_lock.dart';
 import '../security/daily_reminder.dart';
 import '../security/habit_actions.dart';
+import '../updates/app_update.dart';
+import '../updates/update_sheet.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -375,10 +378,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ],
                       ),
+                      ..._appSection(),
                       const SizedBox(height: 12),
                       SoftCard(
-                        onTap: () =>
-                            ref.read(authControllerProvider.notifier).logout(),
+                        onTap: () => confirmSignOut(context, ref),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 13,
@@ -562,6 +565,42 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         );
       }
     }
+  }
+
+  /// Sideloaded Android builds update themselves from the GitHub release.
+  List<Widget> _appSection() {
+    final build = ref.watch(appBuildProvider).value;
+    if (build == null) return const [];
+    final latest = ref.watch(latestReleaseProvider).value;
+    final newer = latest != null && isNewer(latest.version, build.version);
+    final download = ref.watch(updateDownloadProvider);
+    final String value;
+    if (download?.phase == DownloadPhase.ready) {
+      value = 'Siap dipasang';
+    } else if (download?.phase == DownloadPhase.running) {
+      final progress = download!.progress;
+      value = progress == null
+          ? 'Mengunduh...'
+          : 'Mengunduh ${(progress * 100).round()}%';
+    } else if (newer) {
+      value = 'Versi ${latest.version} tersedia';
+    } else {
+      value = 'Versi ${build.version}';
+    }
+    return [
+      const SizedBox(height: 12),
+      _Section(
+        title: 'Aplikasi',
+        children: [
+          _InfoRow(
+            icon: AppIcons.history,
+            label: 'Pembaruan aplikasi',
+            value: value,
+            onTap: () => showUpdateSheet(context, build),
+          ),
+        ],
+      ),
+    ];
   }
 }
 

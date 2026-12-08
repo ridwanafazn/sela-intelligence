@@ -1,12 +1,29 @@
-﻿# SELA APK - Sideload Install
+# SELA APK - Sideload Install
 
-Build: `1.5.0+13` (`versionCode` 13)
-File: `build/app/outputs/flutter-apk/app-release.apk`
-SHA-256: `1D7F3B360B12C348ADD62281B3D15B0DB72612B1644AB4A2EDA46A1953C14D6A`
-Size: 78,248,403 bytes (about 74.6 MiB)
-Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.5.0/SELA-1.5.0.apk`
-APK `1.5.0+13` was installed over `1.4.3` on the Galaxy A35 on 2026-12-05
+Build: `1.5.1+14` (`versionCode` 14)
+File: `build/release/SELA-1.5.1.apk`
+SHA-256: `B0F05631B769FA7B53FBF978DB28CA666F070D251967180E03B59A329FD11EFF`
+Size: 78,522,819 bytes (about 74.9 MiB)
+Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.5.1/SELA-1.5.1.apk`
+Always the newest: `https://github.com/ridwanafazn/sela-intelligence/releases/latest/download/SELA.apk`
+APK `1.5.1+14` was installed over `1.5.0` on the Galaxy A35 on 2026-12-08
 (`adb install -r`, data kept).
+
+## In-app updates (from 1.5.1)
+
+Profil > Aplikasi > Pembaruan aplikasi reads the latest GitHub release of this
+repository, shows its notes as "Yang baru", and downloads the first `.apk`
+asset through Android's DownloadManager (it keeps going in the background and
+resumes). The file is checked against the size and SHA-256 GitHub reports,
+then handed to the system installer. So that this works:
+
+- Publish each release as a non-draft, non-prerelease with a `vX.Y.Z` tag.
+- Attach the APK signed with the SELA release key; the release notes body is
+  shown in the app, so write it for users, in Indonesian.
+- Also attach the same file as `SELA.apk`, for the stable website link above.
+
+To rehearse an update, build with an older `--build-name` and
+`--dart-define=UPDATE_FEED=tags/vX.Y.Z` (the default feed is `latest`).
 
 The older `build/dist/SELA-1.3.3-release.apk` predates the final icon and font
 update; do not distribute it.

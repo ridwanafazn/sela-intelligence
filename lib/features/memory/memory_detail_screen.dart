@@ -34,6 +34,13 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
   /// True once this memory changed here, so the list reloads on return.
   bool _changed = false;
 
+  /// The record on screen. A correction replaces the memory with a new one, so
+  /// later actions must use its id, not the id the screen was opened with.
+  String get _currentId {
+    final id = _memory?.id;
+    return id == null || id.isEmpty ? widget.memoryId : id;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -78,7 +85,7 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
       final updated = await ref
           .read(memoryRepositoryProvider)
           .feedback(
-            id: widget.memoryId,
+            id: _currentId,
             action: action,
             correctedContent: correctedContent,
           );
@@ -117,59 +124,10 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     if (memory == null) {
       return;
     }
-    final controller = TextEditingController(text: memory.content);
-    String? localError;
     final corrected = await showDialog<String>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: const Text('Koreksi memory'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Memory asli tetap disimpan sebagai riwayat. Versi baru akan menjadi memory aktif.',
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  hintText: 'Tulis memory yang benar...',
-                ),
-              ),
-              if (localError != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  localError!,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (controller.text.trim().isEmpty) {
-                  setState(() => localError = 'Isi konten memory.');
-                  return;
-                }
-                Navigator.pop(context, controller.text.trim());
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
-        ),
-      ),
+      builder: (context) => _CorrectMemoryDialog(initialText: memory.content),
     );
-    controller.dispose();
     if (corrected != null) {
       await _feedback('correct', correctedContent: corrected);
     }
@@ -200,7 +158,7 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     }
     setState(() => _working = true);
     try {
-      await ref.read(memoryRepositoryProvider).delete(widget.memoryId);
+      await ref.read(memoryRepositoryProvider).delete(_currentId);
       if (mounted) {
         context.pop(true);
       }
@@ -523,6 +481,78 @@ class _InfoRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Owns its text controller so it is disposed only after the dialog is gone.
+class _CorrectMemoryDialog extends StatefulWidget {
+  const _CorrectMemoryDialog({required this.initialText});
+
+  final String initialText;
+
+  @override
+  State<_CorrectMemoryDialog> createState() => _CorrectMemoryDialogState();
+}
+
+class _CorrectMemoryDialogState extends State<_CorrectMemoryDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialText,
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Koreksi memory'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Memory asli tetap disimpan sebagai riwayat. Versi baru akan menjadi memory aktif.',
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              hintText: 'Tulis memory yang benar...',
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _error!,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_controller.text.trim().isEmpty) {
+              setState(() => _error = 'Isi konten memory.');
+              return;
+            }
+            Navigator.pop(context, _controller.text.trim());
+          },
+          child: const Text('Simpan'),
+        ),
+      ],
     );
   }
 }

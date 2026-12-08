@@ -12,8 +12,8 @@ final splashDoneProvider = Provider<ValueNotifier<bool>>((ref) {
   return done;
 });
 
-/// The mark assembles itself: two slivers fly in, stand upright, then unfold
-/// into the two pages of the launcher icon, leaving the interval (sela).
+/// The mark forms: the comma's head appears, its tail sweeps down into place,
+/// then the name follows.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -26,7 +26,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   late final AnimationController _intro =
       AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1800),
+        duration: const Duration(milliseconds: 1600),
       )..addStatusListener((status) {
         if (status == AnimationStatus.completed) _finish();
       });
@@ -72,14 +72,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           child: AnimatedBuilder(
             animation: _intro,
             builder: (context, _) {
-              final word = _phase(0.62, 0.9, Curves.easeOutCubic);
+              final word = _phase(0.62, 0.92, Curves.easeOutCubic);
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SelaMark(
                     size: 148,
-                    travel: _phase(0.06, 0.46, Curves.easeOutCubic),
-                    unfold: _phase(0.40, 0.74, Curves.easeOutBack),
+                    head: _phase(0.04, 0.42, Curves.easeOutBack),
+                    tail: _phase(0.34, 0.74, Curves.easeOutBack),
                   ),
                   Opacity(
                     opacity: word,

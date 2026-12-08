@@ -1,94 +1,137 @@
 #!/usr/bin/env python3
 """Generate the SELA app icon set.
 
-Concept: two matte page-like fields separated by a deliberate interval (sela),
-in white on a flat cobalt field. No text, no gradient, no gloss, no dot.
+Concept: a comma, the mark where you stop for a moment and then keep writing.
+White on flat cobalt. No text, no gradient, no gloss.
+The geometry is shared with lib/shared/widgets/sela_mark.dart (1024 canvas).
 Reproduce with: python tool/generate_app_icon.py
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 BRAND = ROOT / "assets" / "branding"
 
-COBALT = (26, 71, 209, 255)  # AppColors.primary
+COBALT_HEX = "#2449D8"  # AppColors.primary
+COBALT = (0x24, 0x49, 0xD8, 255)
 WHITE = (255, 255, 255, 255)
 
+# The comma on the 1024 icon canvas: a round head and a tail that sweeps
+# down to the left. Keep in step with sela_mark.dart.
+HEAD = (512.0, 420.0)
+RADIUS = 140.0
+TAIL = [
+    # (start), control 1, control 2, end
+    ((652, 420), (652, 600), (600, 720), (452, 800)),
+    ((452, 800), (500, 740), (520, 680), (514, 560)),
+]
+
 MASTER = 1024
-SCALE = 2
-CANVAS = MASTER * SCALE
+SUPER = 4
 
 
-def _leaf_points(mirror: bool) -> list[tuple[int, int]]:
-    # Keep a deliberate but tighter central interval so the two forms read as
-    # one mark without a wide gap. The angled top/bottom edges keep it from
-    # reading as a pause icon.
-    points = [
-        (300, 356),
-        (476, 292),
-        (490, 340),
-        (490, 684),
-        (476, 732),
-        (300, 668),
-    ]
-    if mirror:
-        points = [(1024 - x, y) for x, y in points]
-    # Scale the mark around the icon center for a confident launcher presence.
-    return [(512 + (x - 512) * 1.22, 512 + (y - 512) * 1.22) for x, y in points]
+def _cubic(p0, p1, p2, p3, steps=96):
+    for i in range(steps + 1):
+        t = i / steps
+        u = 1 - t
+        yield (
+            u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
+            u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1],
+        )
 
 
-def draw_mark(size: int = CANVAS) -> Image.Image:
-    scale = size / 1024
-    mask = Image.new("L", (size, size), 0)
+def _tail_outline() -> list[tuple[float, float]]:
+    points = []
+    for segment in TAIL:
+        points.extend(_cubic(*segment))
+    # Back to the start along the head, through its lower right quarter.
+    cx, cy = HEAD
+    start = math.atan2(560 - cy, 514 - cx)
+    for i in range(1, 49):
+        a = start + (0 - start) * i / 48
+        points.append((cx + RADIUS * math.cos(a), cy + RADIUS * math.sin(a)))
+    return points
+
+
+def draw_mark(size: int, color=WHITE, scale: float = 1.0, offset=(0.0, 0.0)) -> Image.Image:
+    """The mark on a transparent square; canvas units are mapped by scale and offset."""
+    big = size * SUPER
+    k = big / 1024 * scale
+
+    def map_point(x, y):
+        return ((x + offset[0]) * k, (y + offset[1]) * k)
+
+    mask = Image.new("L", (big, big), 0)
     draw = ImageDraw.Draw(mask)
-    for mirror in (False, True):
-        points = [(int(x * scale), int(y * scale)) for x, y in _leaf_points(mirror)]
-        draw.polygon(points, fill=255)
-    # Slightly soften the straight polygon edges into matte, rounded corners.
-    mask = mask.filter(ImageFilter.GaussianBlur(int(12 * scale))).point(
-        lambda a: 255 if a > 110 else 0
-    )
-    mark = Image.new("RGBA", (size, size), WHITE)
+    cx, cy = map_point(*HEAD)
+    r = RADIUS * k
+    draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+    draw.polygon([map_point(x, y) for x, y in _tail_outline()], fill=255)
+    mask = mask.resize((size, size), Image.Resampling.LANCZOS)
+    mark = Image.new("RGBA", (size, size), color)
     mark.putalpha(mask)
     return mark
 
 
-def square_icon(mark: Image.Image, size: int) -> Image.Image:
-    icon = Image.new("RGBA", (size, size), COBALT)
-    icon.alpha_composite(mark.resize((size, size), Image.Resampling.LANCZOS))
-    return icon
+def _shape_mask(size: int, shape: str) -> Image.Image:
+    big = size * SUPER
+    mask = Image.new("L", (big, big), 0)
+    draw = ImageDraw.Draw(mask)
+    if shape == "round":
+        draw.ellipse((0, 0, big - 1, big - 1), fill=255)
+    elif shape == "rounded":
+        draw.rounded_rectangle((0, 0, big - 1, big - 1), radius=int(big * 0.22), fill=255)
+    else:
+        draw.rectangle((0, 0, big, big), fill=255)
+    return mask.resize((size, size), Image.Resampling.LANCZOS)
 
 
-def rounded_icon(mark: Image.Image, size: int, radius_ratio: float = 0.19) -> Image.Image:
-    icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        (0, 0, size - 1, size - 1),
-        radius=int(size * radius_ratio),
-        fill=255,
+def icon(size: int, shape: str = "square") -> Image.Image:
+    out = Image.new("RGBA", (size, size), COBALT)
+    out.alpha_composite(draw_mark(size))
+    out.putalpha(_shape_mask(size, shape))
+    return out
+
+
+def _svg_path(k: float, dx: float, dy: float) -> str:
+    """Vector path data for the whole comma, mapped by x * k + dx."""
+
+    def p(x, y):
+        return f"{x * k + dx:.3f},{y * k + dy:.3f}"
+
+    cx, cy = HEAD
+    r = RADIUS * k
+    (s, c1, c2, e), (_, d1, d2, f) = TAIL
+    return (
+        # Head as two half circles, then the tail.
+        f"M{p(cx - RADIUS, cy)}A{r:.3f},{r:.3f} 0 1,1 {p(cx + RADIUS, cy)}"
+        f"A{r:.3f},{r:.3f} 0 1,1 {p(cx - RADIUS, cy)}Z"
+        f"M{p(*s)}C{p(*c1)} {p(*c2)} {p(*e)}C{p(*d1)} {p(*d2)} {p(*f)}"
+        f"A{r:.3f},{r:.3f} 0 0,0 {p(*s)}Z"
     )
-    icon.paste(Image.new("RGBA", (size, size), COBALT), (0, 0), mask)
-    icon.alpha_composite(mark.resize((size, size), Image.Resampling.LANCZOS))
-    icon.putalpha(mask)
-    return icon
 
 
-def round_icon(mark: Image.Image, size: int) -> Image.Image:
-    icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
-    icon.paste(Image.new("RGBA", (size, size), COBALT), (0, 0), mask)
-    icon.alpha_composite(mark.resize((size, size), Image.Resampling.LANCZOS))
-    icon.putalpha(mask)
-    return icon
+def vector(width_dp: int, viewport: int, path: str, color: str) -> str:
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated by tool/generate_app_icon.py. Do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="{width_dp}dp"
+    android:height="{width_dp}dp"
+    android:viewportWidth="{viewport}"
+    android:viewportHeight="{viewport}">
+    <path
+        android:fillColor="{color}"
+        android:pathData="{path}" />
+</vector>
+"""
 
 
 def main() -> None:
-    mark = draw_mark()
     BRAND.mkdir(parents=True, exist_ok=True)
 
     for density, pixels in {
@@ -100,23 +143,38 @@ def main() -> None:
     }.items():
         folder = RES / f"mipmap-{density}"
         folder.mkdir(parents=True, exist_ok=True)
-        square_icon(mark, pixels).save(folder / "ic_launcher.png")
-        round_icon(mark, pixels).save(folder / "ic_launcher_round.png")
+        icon(pixels, "rounded").save(folder / "ic_launcher.png")
+        icon(pixels, "round").save(folder / "ic_launcher_round.png")
 
-    square_icon(mark, MASTER).save(BRAND / "sela_app_icon.png")
-    rounded_icon(mark, MASTER).save(BRAND / "sela_app_icon_rounded.png")
-    round_icon(mark, MASTER).save(BRAND / "sela_app_icon_round.png")
+    icon(MASTER).save(BRAND / "sela_app_icon.png")
+    icon(MASTER, "rounded").save(BRAND / "sela_app_icon_rounded.png")
+    icon(MASTER, "round").save(BRAND / "sela_app_icon_round.png")
 
-    # Adaptive foreground: transparent white mark, cobalt background in XML.
-    foreground = RES / "drawable-nodpi" / "ic_launcher_foreground.png"
-    foreground.parent.mkdir(parents=True, exist_ok=True)
-    mark.resize((432, 432), Image.Resampling.LANCZOS).save(foreground)
+    # Adaptive icon: 108 dp canvas, of which the launcher shows the middle 72.
+    # The 1024 icon canvas maps onto that middle, so the mark stays inside the
+    # 66 dp safe zone under any mask. The same shape serves as the themed
+    # (monochrome) layer, which Android tints itself.
+    drawable = RES / "drawable"
+    k = 72 / 1024
+    (drawable / "ic_launcher_foreground.xml").write_text(
+        vector(108, 108, _svg_path(k, 18, 18), "#FFFFFFFF"), encoding="utf-8"
+    )
+    (drawable / "ic_launcher_background.xml").write_text(
+        vector(108, 108, "M0,0h108v108h-108z", f"#FF{COBALT_HEX[1:]}"), encoding="utf-8"
+    )
 
-    old_vector = RES / "drawable" / "ic_launcher_foreground.xml"
-    if old_vector.exists():
-        old_vector.unlink()
+    # Notification icon: white only, the comma about 20 dp tall in 24.
+    k = 20 / 520
+    (drawable / "ic_stat_sela.xml").write_text(
+        vector(24, 24, _svg_path(k, 12 - 512 * k, 12 - 540 * k), "#FFFFFFFF"),
+        encoding="utf-8",
+    )
 
-    print("Generated SELA cobalt icon set.")
+    old_png = RES / "drawable-nodpi" / "ic_launcher_foreground.png"
+    if old_png.exists():
+        old_png.unlink()
+
+    print("Generated SELA comma icon set.")
 
 
 if __name__ == "__main__":
