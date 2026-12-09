@@ -5,15 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
+import 'memory_graph_controller.dart';
 import 'memory_labels.dart';
 import 'memory_models.dart';
-import 'memory_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -29,11 +27,7 @@ class MemoryGraphScreen extends ConsumerStatefulWidget {
 
 class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
   final TransformationController _controller = TransformationController();
-  List<MemoryItem> _items = const [];
-  Map<String, MemoryDetail> _details = const {};
-  bool _loading = true;
   bool _initializedView = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -41,60 +35,13 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final repository = ref.read(memoryRepositoryProvider);
-      final page = await repository.list(status: 'all', limit: 30);
-      final details = <String, MemoryDetail>{};
-      await Future.wait(
-        page.items.map((item) async {
-          try {
-            details[item.id] = await repository.get(item.id);
-          } catch (_) {
-            // A single detail failure must not hide the graph.
-          }
-        }),
-      );
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _items = page.items;
-        _details = details;
-      });
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat grafik memory.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final async = ref.watch(memoryGraphProvider);
+    final loading = async.isLoading;
+    final state = async.value ?? const MemoryGraphState();
+    final error = state.error;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(
@@ -120,34 +67,36 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
                     SoftIconButton(
                       icon: AppIcons.refresh,
                       tooltip: 'Muat ulang',
-                      onPressed: _load,
+                      onPressed: ref.read(memoryGraphProvider.notifier).reload,
                     ),
                   ],
                 ),
               ),
               Expanded(
-                child: _loading
+                child: loading
                     ? const Center(child: CircularProgressIndicator())
-                    : _error != null
+                    : error != null
                     ? Padding(
                         padding: const EdgeInsets.all(24),
                         child: EmptyState(
                           icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat grafik',
-                          message: _error!,
+                          message: error,
                           action: OutlinedButton(
-                            onPressed: _load,
+                            onPressed: ref
+                                .read(memoryGraphProvider.notifier)
+                                .reload,
                             child: const Text('Coba lagi'),
                           ),
                         ),
                       )
-                    : _items.isEmpty
+                    : state.items.isEmpty
                     ? const EmptyState(
                         icon: AppIcons.graph,
                         title: 'Belum ada memory',
                         message: 'Grafik akan muncul setelah SELA memiliki memory tentangmu.',
                       )
-                    : _buildGraph(theme),
+                    : _buildGraph(theme, state),
               ),
             ],
           ),
@@ -156,8 +105,8 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
     );
   }
 
-  Widget _buildGraph(ThemeData theme) {
-    final graph = _MemoryGraphLayout.build(_items, _details);
+  Widget _buildGraph(ThemeData theme, MemoryGraphState state) {
+    final graph = _MemoryGraphLayout.build(state.items, state.details);
     return Column(
       children: [
         Padding(
@@ -232,7 +181,7 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
                                 '/memories/${node.item.id}',
                               );
                               if (changed == true) {
-                                await _load();
+                                ref.read(memoryGraphProvider.notifier).reload();
                               }
                             },
                           ),
