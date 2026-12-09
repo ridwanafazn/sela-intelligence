@@ -135,6 +135,7 @@ class AuthController extends Notifier<AuthState> {
     await device.delete(DeviceStore.lockFailsKey);
     await device.delete(DeviceStore.reminderKey);
     await device.delete(DeviceStore.themeAskKey);
+    await device.delete(DeviceStore.trackerPendingKey);
   }
 
   void clearError() {

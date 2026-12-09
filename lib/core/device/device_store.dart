@@ -8,6 +8,7 @@ abstract class DeviceStore {
   static const reminderKey = 'sela.device.daily_reminder';
   static const themeAskKey = 'sela.device.theme_ask_dismissed';
   static const startWithPasteKey = 'sela.device.start_with_paste';
+  static const trackerPendingKey = 'sela.device.tracker_pending';
 
   Future<String?> read(String key);
   Future<void> write(String key, String value);

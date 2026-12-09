@@ -32,6 +32,9 @@ import '../features/profile/profile_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/shell/home_shell.dart';
 import '../features/themes/theme_detail_screen.dart';
+import '../features/trackers/tracker_create_screen.dart';
+import '../features/trackers/tracker_detail_screen.dart';
+import '../features/trackers/tracker_list_screen.dart';
 import 'splash_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -171,6 +174,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           themeId: state.pathParameters['id'] ?? '',
           colour: int.tryParse(state.uri.queryParameters['color'] ?? '') ?? 0,
         ),
+      ),
+      GoRoute(
+        path: '/trackers',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const TrackerListScreen(),
+      ),
+      GoRoute(
+        path: '/trackers/new',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const TrackerCreateScreen(),
+      ),
+      GoRoute(
+        path: '/trackers/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            TrackerDetailScreen(trackerId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: '/journal/calendar',

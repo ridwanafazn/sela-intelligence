@@ -80,4 +80,10 @@ abstract final class AppIcons {
   static const caretDown = Symbols.expand_more_rounded;
   static const arrowUpRight = Symbols.arrow_outward_rounded;
   static const more = Symbols.more_horiz_rounded;
+  static const tracker = Symbols.track_changes_rounded;
+  static const urge = Symbols.bolt_rounded;
+  static const restart = Symbols.restart_alt_rounded;
+  static const note = Symbols.sticky_note_2_rounded;
+  static const archive = Symbols.archive_rounded;
+  static const unarchive = Symbols.unarchive_rounded;
 }

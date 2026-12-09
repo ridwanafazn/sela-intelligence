@@ -1,6 +1,55 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-08 (release 1.5.1; server 0.3.0)
+Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
+
+## 2026-12-09: habit tracker, phase 0
+
+- Decision: a calm tracker with no badges, memes, or ranks (ADR-0004). Phases
+  0 to 5, 32 tasks. Phase 0 is spec and branches only; no code yet.
+- Branches: `feat/addiction-tracker` here, `feat/tracker` in `sela-server`
+  (spec: `docs/backend/44-tracker.md`). Both start from clean commits; the
+  uncommitted files that were already in each working tree came along and are
+  still uncommitted.
+- A35 backlog F13 (scroll to a new reply that has sources) and F24 (adult and
+  terms consent at sign-up) are deferred. F24 matters before public use.
+- Crisis numbers: 119 ext 8 verified; BNN 184 not yet. See ADR-0004.
+
+## 2026-12-09: habit tracker, phase 1 (server)
+
+- `sela-server` branch `feat/tracker`: migration 27, module `internal/modules/tracker`,
+  eight endpoints under `/trackers`, OpenAPI 1.11.0, export carries both tables.
+  Unit tests and the full integration suite pass. Nothing committed or deployed.
+- Mobile docs synced (`docs/backend/`, schema 27, OpenAPI 1.11.0). The AI
+  permission toggle is not in the server yet; it arrives in phase 3.
+- Server behaviour the app must handle: create and add-event return 201, or 200
+  when the client's own `id` was already stored (offline retry). A client id
+  owned by another user returns 409. Run figures are null for goal `reduce`.
+  Old servers answer 404 for `/trackers`: hide the feature, as for themes.
+- Day counts are whole 24-hour periods in UTC (`current_run_days`, `total_days`).
+  Phase 2 must count offline by the same rule, or show `current_run_started_at`.
+- Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
+  5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
+
+## 2026-12-09: habit tracker, phase 2 (mobile)
+
+- Branch `feat/addiction-tracker`, nothing committed yet. Code in
+  `lib/features/trackers/` (models, repository, `AsyncNotifier` controller, list,
+  create and detail screens), routes `/trackers`, `/trackers/new`, `/trackers/:id`.
+  Entry is one row, "Pelacak kebiasaan", in Profil > "Ruang refleksimu"; it hides
+  itself when the server answers 404. No Home card and no new tab, on purpose.
+- Offline: the GET cache gives offline reads, and the day count is computed on the
+  phone by the same UTC 24-hour rule. Events logged offline wait in `DeviceStore`
+  (`sela.device.tracker_pending`), show at once (a waiting slip restarts the count
+  and keeps the old record), and are sent on the next load. An event the server
+  rejects for good is dropped, not retried. Creating, editing and deleting a
+  tracker need a connection. Sign-out clears the queue.
+- Mutators wait for the first list load, so a slow list cannot overwrite them.
+- DESIGN.md has a new paragraph: the tracker is the one place with a plain day
+  count; no badges, ranks or memes; a slip is "mulai lagi"; the count can be hidden.
+- Demo: `DemoTrackerRepository` in `lib/demo/demo_data.dart` (three trackers).
+  Checked in the web demo at 390 px: list, detail, logging an urge.
+- Checks: `flutter analyze` clean; `flutter test` 104 pass (25 new).
+- Not done: the AI never reads trackers yet (phase 3). Not run on the A35.
 
 ## 2026-12-08: release 1.5.1
 

@@ -17,6 +17,7 @@ import 'account_repository.dart';
 import '../security/app_lock.dart';
 import '../security/daily_reminder.dart';
 import '../security/habit_actions.dart';
+import '../trackers/tracker_controller.dart';
 import '../updates/app_update.dart';
 import '../updates/update_sheet.dart';
 
@@ -344,6 +345,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             label: 'Memory',
                             onTap: () => _push('/memories'),
                           ),
+                          // A server from before trackers: no row, no error.
+                          if (ref.watch(trackersProvider).value?.supported !=
+                              false)
+                            _InfoRow(
+                              icon: AppIcons.tracker,
+                              label: 'Pelacak kebiasaan',
+                              onTap: () => _push('/trackers'),
+                            ),
                           _InfoRow(
                             icon: AppIcons.shield,
                             label: 'Privasi',

@@ -21,6 +21,8 @@ import '../features/search/search_models.dart';
 import '../features/search/search_repository.dart';
 import '../features/themes/theme_models.dart';
 import '../features/themes/theme_repository.dart';
+import '../features/trackers/tracker_models.dart';
+import '../features/trackers/tracker_repository.dart';
 
 final _now = DateTime.now();
 DateTime _ago(int days) => DateTime(_now.year, _now.month, _now.day - days, 21);
@@ -879,4 +881,217 @@ class DemoNotificationService implements NotificationService {
 
   @override
   Future<void> cancelDailyReminder() async {}
+}
+
+/// Three trackers with some history, kept in memory.
+class DemoTrackerRepository implements TrackerRepository {
+  DemoTrackerRepository() {
+    final now = DateTime.now().toUtc();
+    DateTime ago(int days, [int hours = 0]) =>
+        now.subtract(Duration(days: days, hours: hours));
+
+    _add(
+      id: 'demo-smoking',
+      kind: TrackerKind.smoking,
+      goal: TrackerGoal.quit,
+      started: ago(41),
+      events: [
+        (
+          TrackerEventKind.slip,
+          ago(12),
+          'Ikut teman nongkrong, lalu menyesal.',
+        ),
+        (TrackerEventKind.urge, ago(5), null),
+        (TrackerEventKind.urge, ago(2), 'Sehabis rapat yang panjang.'),
+      ],
+    );
+    _add(
+      id: 'demo-social',
+      kind: TrackerKind.socialMedia,
+      goal: TrackerGoal.reduce,
+      started: ago(20),
+      events: [
+        (TrackerEventKind.urge, ago(3), null),
+        (TrackerEventKind.urge, ago(1), 'Buka tanpa sadar sebelum tidur.'),
+      ],
+    );
+    _add(
+      id: 'demo-gaming',
+      kind: TrackerKind.gaming,
+      goal: TrackerGoal.reduce,
+      started: ago(9),
+      showDays: false,
+      events: const [],
+    );
+  }
+
+  final List<Tracker> _trackers = [];
+  final Map<String, List<TrackerEvent>> _events = {};
+
+  void _add({
+    required String id,
+    required TrackerKind kind,
+    required TrackerGoal goal,
+    required DateTime started,
+    required List<(TrackerEventKind, DateTime, String?)> events,
+    bool showDays = true,
+  }) {
+    _trackers.add(
+      Tracker(
+        id: id,
+        kind: kind,
+        name: null,
+        goal: goal,
+        showDays: showDays,
+        startedAt: started,
+        archivedAt: null,
+        summary: const TrackerSummary(),
+      ),
+    );
+    _events[id] = [
+      for (var i = 0; i < events.length; i++)
+        TrackerEvent(
+          id: '$id-$i',
+          trackerId: id,
+          kind: events[i].$1,
+          occurredAt: events[i].$2,
+          note: events[i].$3,
+        ),
+    ];
+    _refresh(id);
+  }
+
+  /// Rebuilds a tracker's figures from its events, as the server would.
+  void _refresh(String id) {
+    final index = _trackers.indexWhere((t) => t.id == id);
+    final tracker = _trackers[index];
+    final events = [..._events[id] ?? <TrackerEvent>[]]
+      ..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
+    final now = DateTime.now().toUtc();
+
+    DateTime run = tracker.startedAt;
+    var longest = 0;
+    var slips = 0;
+    var urges = 0;
+    DateTime? lastSlip;
+    for (final e in events) {
+      if (e.kind.beginsRun) {
+        longest = longest > wholeDays(run, e.occurredAt)
+            ? longest
+            : wholeDays(run, e.occurredAt);
+        run = e.occurredAt;
+      }
+      if (e.kind == TrackerEventKind.slip) {
+        slips++;
+        lastSlip = e.occurredAt;
+      }
+      if (e.kind == TrackerEventKind.urge &&
+          now.difference(e.occurredAt).inDays < 30) {
+        urges++;
+      }
+    }
+    final quit = tracker.goal == TrackerGoal.quit;
+    _trackers[index] = Tracker(
+      id: tracker.id,
+      kind: tracker.kind,
+      name: tracker.name,
+      goal: tracker.goal,
+      showDays: tracker.showDays,
+      startedAt: tracker.startedAt,
+      archivedAt: tracker.archivedAt,
+      summary: TrackerSummary(
+        currentRunStartedAt: quit ? run : null,
+        longestRunDays: quit ? longest : null,
+        totalDays: wholeDays(tracker.startedAt, now),
+        slipCount: slips,
+        slips60d: slips,
+        urges30d: urges,
+        lastSlipAt: lastSlip,
+      ),
+    );
+  }
+
+  @override
+  Future<TrackerList> list({bool includeArchived = false}) async =>
+      TrackerList(supported: true, trackers: [..._trackers]);
+
+  @override
+  Future<Tracker> get(String id) async =>
+      _trackers.firstWhere((t) => t.id == id);
+
+  @override
+  Future<Tracker> create({
+    required String id,
+    required TrackerKind kind,
+    required TrackerGoal goal,
+    String? name,
+    bool showDays = true,
+    DateTime? startedAt,
+  }) async {
+    _add(
+      id: id,
+      kind: kind,
+      goal: goal,
+      started: (startedAt ?? DateTime.now()).toUtc(),
+      showDays: showDays,
+      events: const [],
+    );
+    return get(id);
+  }
+
+  @override
+  Future<Tracker> update(
+    String id, {
+    String? name,
+    TrackerGoal? goal,
+    bool? showDays,
+    bool? archived,
+  }) async {
+    final index = _trackers.indexWhere((t) => t.id == id);
+    _trackers[index] = _trackers[index].copyWith(
+      name: name,
+      goal: goal,
+      showDays: showDays,
+    );
+    _refresh(id);
+    return _trackers[index];
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    _trackers.removeWhere((t) => t.id == id);
+    _events.remove(id);
+  }
+
+  @override
+  Future<List<TrackerEvent>> events(String id, {int limit = 50}) async =>
+      [...?_events[id]]..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+
+  @override
+  Future<void> addEvent(
+    String trackerId, {
+    required String id,
+    required TrackerEventKind kind,
+    required DateTime occurredAt,
+    String? note,
+  }) async {
+    final list = _events.putIfAbsent(trackerId, () => []);
+    if (list.any((e) => e.id == id)) return;
+    list.add(
+      TrackerEvent(
+        id: id,
+        trackerId: trackerId,
+        kind: kind,
+        occurredAt: occurredAt,
+        note: note,
+      ),
+    );
+    _refresh(trackerId);
+  }
+
+  @override
+  Future<void> deleteEvent(String trackerId, String eventId) async {
+    _events[trackerId]?.removeWhere((e) => e.id == eventId);
+    _refresh(trackerId);
+  }
 }

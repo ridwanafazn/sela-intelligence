@@ -34,6 +34,7 @@ import '../features/memory/memory_repository.dart';
 import '../features/profile/account_repository.dart';
 import '../features/search/search_repository.dart';
 import '../features/themes/theme_repository.dart';
+import '../features/trackers/tracker_repository.dart';
 import 'demo_data.dart';
 
 const _loggedOut = bool.fromEnvironment('LOGGED_OUT');
@@ -93,6 +94,7 @@ Future<void> main() async {
       journalAnalysisRepositoryProvider.overrideWithValue(
         DemoAnalysisRepository(),
       ),
+      trackerRepositoryProvider.overrideWithValue(DemoTrackerRepository()),
       if (!_native)
         notificationServiceProvider.overrideWithValue(
           DemoNotificationService(),
