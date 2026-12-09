@@ -60,6 +60,16 @@ android {
         }
     }
 
+    // No phone runs x86 or x86_64, and the SQLCipher package ships every ABI
+    // whatever `--target-platform` says (about 6 MB). Build releases with
+    // `--target-platform android-arm,android-arm64`, which drops Flutter's own
+    // x86_64 libraries (about 23 MB), and this drops the rest.
+    packaging {
+        jniLibs {
+            excludes += setOf("lib/x86/**", "lib/x86_64/**")
+        }
+    }
+
     buildTypes {
         release {
             // Use the local release keystore when present. Sideload builds fall
