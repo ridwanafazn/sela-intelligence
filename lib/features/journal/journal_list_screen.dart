@@ -644,7 +644,12 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
       return DateFormat('MMMM yyyy', 'id_ID').format(day);
     }
 
-    final names = ref.watch(homeThemesProvider).overview?.namesByJournal;
+    final names = ref
+        .watch(homeThemesProvider.select((state) => state.overview))
+        ?.namesByJournal;
+    final windowStart = ref.watch(
+      homeThemesProvider.select((state) => state.window.start),
+    );
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -668,8 +673,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
             final starts = index > 0 && group(_items[index - 1]) != heading;
             // Themes are only known inside the window; older entries are left
             // unlabelled rather than called themeless.
-            final known = !entryDay(entry)
-                .isBefore(ref.read(homeThemesProvider).window.start);
+            final known = !entryDay(entry).isBefore(windowStart);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

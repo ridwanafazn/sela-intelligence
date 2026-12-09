@@ -162,7 +162,11 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
                   child: Stack(
                     children: [
                       Positioned.fill(
-                        child: CustomPaint(painter: _GraphPainter(graph.edges)),
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: _GraphPainter(graph.edges),
+                          ),
+                        ),
                       ),
                       for (final hub in graph.hubs)
                         Positioned(

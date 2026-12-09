@@ -99,10 +99,12 @@ Network security config:
   `127.0.0.1`, the Android emulator host `10.0.2.2`, and loopback,
 - all other hosts require HTTPS.
 
-APK build (hosted VPS, current artifact):
+APK build (hosted VPS, current artifact). `--target-platform` leaves out the
+x86 libraries, which no phone needs (78.9 MB to 48.2 MB):
 
 ```powershell
 flutter build apk --release `
+  --target-platform android-arm,android-arm64 `
   --dart-define=APP_ENV=production `
   --dart-define=API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1
 ```

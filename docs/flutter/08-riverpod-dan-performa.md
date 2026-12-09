@@ -4,6 +4,9 @@ Dimulai 2026-12-09. Rilis berikutnya (1.6.4 atau lebih) **menunggu semua baris
 Riverpod di bawah berstatus selesai**. Tidak ada kenaikan versi, rilis, atau
 deploy sebelum itu.
 
+**Status 2026-12-09: semua 20 baris selesai.** Rilis tetap menunggu "ya" dari
+pemilik; belum ada kenaikan versi, tag, atau deploy.
+
 ## Definisi "Riverpod tuntas"
 
 Bukan jumlah `setState`. Memindahkan `TextEditingController`, fokus, scroll,
@@ -66,9 +69,9 @@ berarti:
 |---|---|---|
 | P1 | Ukur dasar di A35 (start dingin, memori) sebelum mengubah apa pun | selesai: start dingin 351 sampai 883 ms (5 kali, rata-rata sekitar 630 ms), PSS 129 MB. Jank belum diukur karena butuh aplikasi terbuka (PIN) |
 | P2 | APK: buang `x86_64`, bangun dengan `--target-platform android-arm,android-arm64` | selesai: 78,9 MB menjadi 48,2 MB (turun 39%). `abiFilters` saja tidak berfungsi (ditimpa plugin Flutter); yang bekerja adalah flag build ditambah `packaging.jniLibs.excludes` di `build.gradle.kts` |
-| P3 | `.select` di setiap watcher yang hanya membaca satu field | belum |
-| P4 | `const` dan lint terkait, `RepaintBoundary` dan `shouldRepaint` pada kanvas graf | belum |
-| P5 | Ukur ulang dan bandingkan | belum |
+| P3 | `.select` di setiap watcher yang hanya membaca satu field | selesai: daftar jurnal di beranda hanya dibangun ulang saat ringkasan tema atau jendelanya berubah. Watcher lain memakai hampir seluruh field-nya, jadi `.select` tidak menghemat apa pun di sana |
+| P4 | `const` dan lint terkait, `RepaintBoundary` dan `shouldRepaint` pada kanvas graf | selesai: `flutter analyze` bersih dengan lint `prefer_const`; kanvas graf dibungkus `RepaintBoundary`, `shouldRepaint` sudah membandingkan sisi. Layout graf tidak di-memo: ia hanya dihitung saat state berubah, bukan saat digeser |
+| P5 | Ukur ulang dan bandingkan | ukuran APK sudah (48,2 MB); start dingin dan memori **menunggu izin memasang build ini di A35** |
 | P6 | Server: tinjau query dan indeks pada endpoint panas | nanti (di luar tahap ini) |
 
 Di luar cakupan: memperbarui 23 paket yang punya versi lebih baru (perubahan

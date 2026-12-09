@@ -43,10 +43,9 @@ Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 6becee9 deploye
   keeps the tokens and shows the error on the welcome screen; the next launch
   retries. `GET /me` is also served from the read cache when offline, so the
   common offline launch stays signed in. Tests in `auth_controller_test.dart`.
-- Left on purpose: the Riverpod migration of companion, search, insights,
-  privacy and the editor (no visible change, high regression risk; do it per
-  screen when the screen is changed anyway), and the insight-from-trackers
-  decision (owner's call).
+- The insight-from-trackers decision is the owner's call. (The Riverpod
+  migration that was deferred here was done on 2026-12-09; see
+  `docs/flutter/08-riverpod-dan-performa.md`.)
 
 ## 2026-12-09: consent gate deployed
 
@@ -580,8 +579,11 @@ flutter build web --release `
   --dart-define=APP_ENV=development `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
 
-# Signed release APK for sideloading (hosted VPS staging)
+# Signed release APK for sideloading (hosted VPS staging).
+# --target-platform keeps out the x86 libraries (78.9 MB -> 48.2 MB); the
+# matching packaging exclude is in android/app/build.gradle.kts.
 flutter build apk --release `
+  --target-platform android-arm,android-arm64 `
   --dart-define=APP_ENV=production `
   --dart-define=API_BASE_URL=https://api.191.222.34.92.sslip.io/api/v1
 ```
