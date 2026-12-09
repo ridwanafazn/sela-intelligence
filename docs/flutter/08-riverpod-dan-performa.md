@@ -46,7 +46,7 @@ berarti:
 | 5 | Privasi (`privacy_screen`) | tidak lagi (`privacy_controller`, 6 tes) | selesai |
 | 6 | Memory: detail (`memory_detail_screen`) | tidak lagi (`memory_detail_controller`, 7 tes) | selesai |
 | 7 | Memory: graf (`memory_graph_screen`) | tidak lagi (`memory_graph_controller`, 3 tes) | selesai |
-| 8 | Tema: detail (`theme_detail_screen`) | ya (6 titik) | belum |
+| 8 | Tema: detail (`theme_detail_screen`) | tidak lagi (`theme_detail_controller`, 11 tes) | selesai |
 | 9 | Sesi dan perangkat (`sessions_screen`) | ya | belum |
 | 10 | Lupa password (`forgot_password_screen`) | ya | belum |
 | 11 | Profil (`profile_screen`, `profile_edit_screen`) | ya | belum |

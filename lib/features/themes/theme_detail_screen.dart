@@ -5,18 +5,12 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_icons.dart';
-import '../../core/api/api_exception.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
-import '../insights/insight_repository.dart';
-import '../insights/insight_wait.dart';
-import '../journal/journal_revision.dart';
-import '../journal/offline_journal_repository.dart';
-import '../journal/widgets_home.dart';
+import 'theme_detail_controller.dart';
 import 'theme_models.dart';
-import 'theme_repository.dart';
 import 'theme_widgets.dart';
 
 /// One theme: the days it was written about, what was written, what came up
@@ -34,58 +28,21 @@ class ThemeDetailScreen extends ConsumerStatefulWidget {
 class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
   static const _shown = 3;
 
-  ThemeDetail? _theme;
-  Set<DateTime> _writtenDays = const {};
-  String? _error;
   bool _showAll = false;
-  bool _asking = false;
   final _window = ThemeWindow(DateTime.now());
 
   ThemeHue get _hue => ThemeHue.at(widget.colour);
 
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-    Future.microtask(_loadWrittenDays);
-  }
+  ThemeDetailController get _controller =>
+      ref.read(themeDetailProvider(widget.themeId).notifier);
 
-  Future<void> _load() async {
-    setState(() => _error = null);
-    try {
-      final theme = await ref.read(themeRepositoryProvider).get(widget.themeId);
-      if (mounted) setState(() => _theme = theme);
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Tidak bisa memuat tema.');
-    }
-  }
-
-  /// Other days with writing, shaded behind the theme's own days.
-  Future<void> _loadWrittenDays() async {
-    try {
-      final page = await ref
-          .read(journalRepositoryProvider)
-          .list(
-            from: DateFormat('yyyy-MM-dd').format(_window.start),
-            to: DateFormat('yyyy-MM-dd').format(_window.today),
-            limit: 100,
-          );
-      if (mounted) {
-        setState(
-          () => _writtenDays = {for (final e in page.items) entryDay(e)},
-        );
-      }
-    } catch (_) {}
-  }
+  ThemeDetail? get _theme =>
+      ref.read(themeDetailProvider(widget.themeId)).value?.theme;
 
   void _say(String message) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
-
-  void _changed() => ref.read(journalRevisionProvider.notifier).bump();
 
   Future<void> _rename() async {
     final theme = _theme!;
@@ -95,71 +52,60 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
       initial: theme.name,
     );
     if (name == null || name == theme.name || !mounted) return;
-    try {
-      await ref.read(themeRepositoryProvider).rename(theme.id, name);
-      _changed();
-      await _load();
-    } on ApiException catch (error) {
-      if (mounted) {
-        _say(
-          error.isConflict
-              ? 'Nama itu sudah dipakai. Pakai Gabungkan untuk menyatukannya.'
-              : error.userMessage,
-        );
-      }
-    }
+    final error = await _controller.rename(name);
+    if (error != null && mounted) _say(error);
   }
 
   Future<void> _merge() async {
     final theme = _theme!;
-    try {
-      final overview = await ref.read(themeRepositoryProvider).overview();
-      if (!mounted) return;
-      final others = overview.themes
-          .where((other) => other.id != theme.id)
-          .toList(growable: false);
-      if (others.isEmpty) {
-        _say('Belum ada tema lain untuk digabung.');
-        return;
-      }
-      final target = await showModalBottomSheet<ThemeSummary>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (sheet) => SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(sheet).height * 0.7,
-            ),
-            child: ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-              children: [
-                ListTile(
-                  title: Text('Gabungkan "${theme.name}" ke tema'),
-                  subtitle: const Text(
-                    'Tulisannya pindah, nama ini tidak dipakai lagi.',
-                  ),
+    final targets = await _controller.mergeTargets();
+    if (!mounted) return;
+    if (targets.error != null) {
+      _say(targets.error!);
+      return;
+    }
+    final others = targets.others;
+    if (others.isEmpty) {
+      _say('Belum ada tema lain untuk digabung.');
+      return;
+    }
+    final target = await showModalBottomSheet<ThemeSummary>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheet).height * 0.7,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+            children: [
+              ListTile(
+                title: Text('Gabungkan "${theme.name}" ke tema'),
+                subtitle: const Text(
+                  'Tulisannya pindah, nama ini tidak dipakai lagi.',
                 ),
-                for (final other in others)
-                  ListTile(
-                    title: Text(other.name),
-                    trailing: Text('${other.entryCount} tulisan'),
-                    onTap: () => Navigator.of(sheet).pop(other),
-                  ),
-              ],
-            ),
+              ),
+              for (final other in others)
+                ListTile(
+                  title: Text(other.name),
+                  trailing: Text('${other.entryCount} tulisan'),
+                  onTap: () => Navigator.of(sheet).pop(other),
+                ),
+            ],
           ),
         ),
-      );
-      if (target == null || !mounted) return;
-      await ref.read(themeRepositoryProvider).merge(theme.id, target.id);
-      _changed();
-      if (mounted) {
-        context.pushReplacement('/themes/${target.id}?color=${widget.colour}');
-      }
-    } on ApiException catch (error) {
-      if (mounted) _say(error.userMessage);
+      ),
+    );
+    if (target == null || !mounted) return;
+    final error = await _controller.merge(target.id);
+    if (!mounted) return;
+    if (error != null) {
+      _say(error);
+    } else {
+      context.pushReplacement('/themes/${target.id}?color=${widget.colour}');
     }
   }
 
@@ -186,58 +132,39 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    try {
-      await ref.read(themeRepositoryProvider).delete(theme.id);
-      _changed();
-      if (mounted) context.pop();
-    } on ApiException catch (error) {
-      if (mounted) _say(error.userMessage);
+    final error = await _controller.delete();
+    if (!mounted) return;
+    if (error != null) {
+      _say(error);
+    } else {
+      context.pop();
     }
   }
 
   /// An insight about this theme, over the time it has been written about.
   Future<void> _ask() async {
-    final theme = _theme!;
-    final dates = theme.entries.map((entry) => entry.date).toList()..sort();
-    final yearAgo = DateUtils.addDaysToDate(_window.today, -365);
-    final start = dates.first.isBefore(yearAgo) ? yearAgo : dates.first;
-    setState(() => _asking = true);
-    try {
-      final repository = ref.read(insightRepositoryProvider);
-      final accepted = await repository.request(
-        period: 'custom',
-        startDate: DateFormat('yyyy-MM-dd').format(start),
-        endDate: DateFormat('yyyy-MM-dd').format(_window.today),
-        focus: 'Mengapa tema "${theme.name}" terus kembali di tulisanku?',
-      );
-      final job = await finishInsightJob(
-        repository,
-        accepted.jobId,
-        stop: () => !mounted,
-      );
-      if (!mounted) return;
-      if (job == null) {
-        _say('Insight masih diproses. Lihat di Pola sebentar lagi.');
-      } else if (job.insightId != null && job.outcome == 'insight_created') {
-        await context.push('/insights/${job.insightId}');
-      } else {
-        _say(insightOutcomeMessage(job));
-      }
-    } on ApiException catch (error) {
-      if (mounted) _say(error.userMessage);
-    } finally {
-      if (mounted) setState(() => _asking = false);
+    final result = await _controller.ask();
+    if (!mounted) return;
+    switch (result) {
+      case ThemeAskCreated(:final insightId):
+        await context.push('/insights/$insightId');
+      case ThemeAskMessage(:final message):
+        if (message.isNotEmpty) _say(message);
     }
   }
 
   Future<void> _openEntry(ThemeEntry entry) async {
     await context.push('/journal/${entry.journalId}');
-    if (mounted) await _load();
+    if (mounted) await _controller.reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = _theme;
+    final state =
+        ref.watch(themeDetailProvider(widget.themeId)).value ??
+        const ThemeDetailState();
+    final theme = state.theme;
+    final error = state.error;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -279,17 +206,17 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
               ],
             ),
             Expanded(
-              child: _error != null
+              child: error != null
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(_error!, textAlign: TextAlign.center),
+                            Text(error, textAlign: TextAlign.center),
                             const SizedBox(height: 12),
                             OutlinedButton(
-                              onPressed: _load,
+                              onPressed: _controller.reload,
                               child: const Text('Coba lagi'),
                             ),
                           ],
@@ -298,7 +225,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                     )
                   : theme == null
                   ? const Center(child: CircularProgressIndicator())
-                  : _body(context, theme),
+                  : _body(context, theme, state),
             ),
           ],
         ),
@@ -306,7 +233,11 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
     );
   }
 
-  Widget _body(BuildContext context, ThemeDetail theme) {
+  Widget _body(
+    BuildContext context,
+    ThemeDetail theme,
+    ThemeDetailState state,
+  ) {
     final text = Theme.of(context).textTheme;
     final entries = [...theme.entries]
       ..sort((a, b) => b.date.compareTo(a.date));
@@ -343,7 +274,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
               _MonthGrid(
                 window: _window,
                 hits: {for (final e in entries) DateUtils.dateOnly(e.date)},
-                written: _writtenDays,
+                written: state.writtenDays,
                 hue: _hue,
               ),
             ],
@@ -441,8 +372,8 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         if (count > 1) ...[
           const SizedBox(height: 14),
           GradientButton(
-            label: _asking ? 'Memproses...' : 'Tanya kenapa ini kembali',
-            onPressed: _asking ? null : _ask,
+            label: state.asking ? 'Memproses...' : 'Tanya kenapa ini kembali',
+            onPressed: state.asking ? null : _ask,
           ),
         ],
         const SizedBox(height: 8),
