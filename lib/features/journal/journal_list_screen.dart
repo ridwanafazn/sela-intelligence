@@ -24,9 +24,9 @@ import '../themes/home_pattern.dart';
 import '../themes/theme_models.dart';
 import '../themes/theme_repository.dart';
 import '../themes/theme_widgets.dart';
+import 'journal_list_controller.dart';
 import 'journal_models.dart';
 import 'journal_revision.dart';
-import 'offline_journal_repository.dart';
 import 'sync_controller.dart';
 import 'widgets_home.dart';
 
@@ -39,13 +39,25 @@ class JournalListScreen extends ConsumerStatefulWidget {
 
 class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   final _scrollController = ScrollController();
-  final List<JournalEntry> _items = [];
-  String? _cursor;
-  bool _hasMore = true;
-  bool _loading = false;
-  bool _loadingMore = false;
-  bool _reloadAfter = false;
-  String? _error;
+
+  // The entries and their paging belong to journalListProvider; build watches
+  // it, and these read the same value.
+  AsyncValue<JournalListState> get _list => ref.read(journalListProvider);
+  List<JournalEntry> get _items => _list.value?.items ?? const [];
+  bool get _hasMore => _list.value?.hasMore ?? true;
+  bool get _loading => _list.isLoading || (_list.value?.reloading ?? false);
+  String? get _error {
+    final list = _list;
+    if (list.hasError && !list.hasValue) {
+      final error = list.error;
+      return error is ApiException
+          ? error.userMessage
+          : 'Tidak bisa memuat jurnal.';
+    }
+    return list.value?.error;
+  }
+
+  Future<void> _reloadList() => ref.read(journalListProvider.notifier).reload();
 
   /// Null until loaded, and stays null when it cannot be: no card then, rather
   /// than one that claims nothing returns.
@@ -61,7 +73,6 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     super.initState();
     _scrollController.addListener(_onScroll);
     Future.microtask(() {
-      _load(reset: true);
       _loadThemes();
       _openPasteIfAsked();
     });
@@ -88,14 +99,11 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     if (_scrollController.position.extentAfter > 320) {
       return;
     }
-    if (_loading || _loadingMore || !_hasMore) {
-      return;
-    }
-    _load(reset: false);
+    unawaited(ref.read(journalListProvider.notifier).loadMore());
   }
 
   Future<void> _refresh() async {
-    await Future.wait([_load(reset: true), _loadThemes()]);
+    await Future.wait([_reloadList(), _loadThemes()]);
   }
 
   Future<void> _refreshAfterChange() async {
@@ -120,66 +128,6 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
         timer.cancel();
       }
     });
-  }
-
-  Future<void> _load({required bool reset}) async {
-    if (_loading || _loadingMore) {
-      // A change landed while loading; read again once this one is done.
-      if (reset) _reloadAfter = true;
-      return;
-    }
-    setState(() {
-      if (reset) {
-        _loading = true;
-        _error = null;
-      } else {
-        _loadingMore = true;
-      }
-    });
-
-    try {
-      final page = await ref
-          .read(journalRepositoryProvider)
-          .list(cursor: reset ? null : _cursor);
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        if (reset) {
-          _items
-            ..clear()
-            ..addAll(page.items);
-        } else {
-          _items.addAll(page.items);
-        }
-        _cursor = page.nextCursor;
-        _hasMore = page.hasMore;
-      });
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat jurnal.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _loadingMore = false;
-        });
-        if (_reloadAfter) {
-          _reloadAfter = false;
-          unawaited(_load(reset: true));
-        }
-      }
-    }
   }
 
   /// Themes are extra: any failure leaves the journal list as it is.
@@ -278,6 +226,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sync = ref.watch(syncControllerProvider);
+    ref.watch(journalListProvider);
     ref.listen(syncControllerProvider, (previous, next) {
       if (previous?.syncing == true &&
           !next.syncing &&
@@ -649,7 +598,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                                 await ref
                                     .read(syncControllerProvider.notifier)
                                     .resolveKeepServer(record.localId);
-                                await _load(reset: true);
+                                await _reloadList();
                               },
                               child: const Text('Pakai versi akun'),
                             ),
@@ -659,7 +608,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                                 await ref
                                     .read(syncControllerProvider.notifier)
                                     .resolveKeepLocal(record.localId);
-                                await _load(reset: true);
+                                await _reloadList();
                               },
                               child: const Text('Simpan sebagai baru'),
                             ),
@@ -709,7 +658,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                   ),
                   const SizedBox(height: 14),
                   OutlinedButton.icon(
-                    onPressed: () => _load(reset: true),
+                    onPressed: _reloadList,
                     icon: const Icon(AppIcons.refresh),
                     label: const Text('Coba lagi'),
                   ),

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/core/api/api_exception.dart';
-import 'package:sela/core/providers.dart';
 import 'package:sela/features/memory/memory_list_controller.dart';
 import 'package:sela/features/memory/memory_models.dart';
 import 'package:sela/features/memory/memory_repository.dart';
