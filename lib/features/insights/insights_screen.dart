@@ -5,8 +5,6 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_icons.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/page_header.dart';
@@ -14,14 +12,11 @@ import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
-import '../journal/journal_revision.dart';
 import '../themes/theme_models.dart';
-import '../themes/theme_repository.dart';
 import '../themes/theme_widgets.dart';
 import '../privacy/consent.dart';
 import 'insight_models.dart';
-import 'insight_repository.dart';
-import 'insight_wait.dart';
+import 'insights_controller.dart';
 
 /// The Pola tab: every theme with its days, then the insights.
 class InsightsScreen extends ConsumerStatefulWidget {
@@ -34,95 +29,11 @@ class InsightsScreen extends ConsumerStatefulWidget {
 class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   static const _themesShown = 5;
 
-  final List<InsightListItem> _items = [];
-  String _period = 'all';
-  String? _cursor;
-  bool _hasMore = true;
-  bool _loading = false;
-  bool _loadingMore = false;
-  bool _requesting = false;
-  String? _error;
-  String? _statusMessage;
-
-  /// Null where themes are not available, which hides that part.
-  ThemeOverview? _overview;
+  /// Only how much of the theme list is open; everything else is in
+  /// [insightsProvider].
   bool _allThemes = false;
 
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      _load(reset: true);
-      _loadThemes();
-    });
-  }
-
-  Future<void> _refresh() async {
-    await Future.wait([_load(reset: true), _loadThemes()]);
-  }
-
-  Future<void> _loadThemes() async {
-    ThemeOverview? overview;
-    try {
-      overview = await ref.read(themeRepositoryProvider).overview();
-    } catch (_) {}
-    if (mounted) {
-      setState(() => _overview = overview?.supported == true ? overview : null);
-    }
-  }
-
-  Future<void> _load({required bool reset}) async {
-    if (_loading || _loadingMore) {
-      return;
-    }
-    setState(() {
-      if (reset) {
-        _loading = true;
-        _error = null;
-      } else {
-        _loadingMore = true;
-      }
-    });
-    try {
-      final page = await ref
-          .read(insightRepositoryProvider)
-          .list(period: _period, cursor: reset ? null : _cursor);
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        if (reset) {
-          _items
-            ..clear()
-            ..addAll(page.items);
-        } else {
-          _items.addAll(page.items);
-        }
-        _cursor = page.nextCursor;
-        _hasMore = page.hasMore;
-      });
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat insight.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-          _loadingMore = false;
-        });
-      }
-    }
-  }
+  InsightsController get _controller => ref.read(insightsProvider.notifier);
 
   Future<void> _createInsight() async {
     final choice = await showDialog<String>(
@@ -175,69 +86,28 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       }
     }
 
-    setState(() {
-      _requesting = true;
-      _statusMessage = 'Menyiapkan insight...';
-    });
-
-    String? message;
-    var needsConsent = false;
-    try {
-      final repository = ref.read(insightRepositoryProvider);
-      final accepted = await repository.request(
-        period: choice,
-        startDate: range == null
-            ? null
-            : DateFormat('yyyy-MM-dd').format(range.start),
-        endDate: range == null
-            ? null
-            : DateFormat('yyyy-MM-dd').format(range.end),
-      );
-      if (!mounted) {
-        return;
-      }
-      setState(() => _statusMessage = 'Insight sedang diproses...');
-      final job = await finishInsightJob(
-        repository,
-        accepted.jobId,
-        stop: () => !mounted,
-      );
-      if (!mounted) {
-        return;
-      }
-      if (job == null) {
-        message = 'Insight masih diproses. Muat ulang sebentar lagi.';
-      } else if (job.status == 'completed') {
-        await _load(reset: true);
-        if (!mounted) {
-          return;
-        }
-        if (job.outcome == 'insight_created' && job.insightId != null) {
-          setState(() => _statusMessage = null);
-          await context.push('/insights/${job.insightId}');
-        } else {
-          message = insightOutcomeMessage(job);
-        }
-      } else {
-        message = insightOutcomeMessage(job);
-      }
-    } on ApiException catch (error) {
-      message = error.userMessage;
-      needsConsent = error.isConsentRequired;
-    } catch (_) {
-      message = 'Tidak bisa membuat insight.';
+    final result = await _controller.request(
+      period: choice,
+      startDate: range == null
+          ? null
+          : DateFormat('yyyy-MM-dd').format(range.start),
+      endDate: range == null
+          ? null
+          : DateFormat('yyyy-MM-dd').format(range.end),
+    );
+    if (!mounted) {
+      return;
     }
-    if (mounted) {
-      setState(() {
-        _requesting = false;
-        _statusMessage = message;
-      });
-      if (needsConsent) {
+    switch (result) {
+      case InsightCreated(:final insightId):
+        await context.push('/insights/$insightId');
+      case InsightNeedsConsent():
         final saved = await askConsent(context, ref);
         if (saved != null && mounted) {
-          setState(() => _statusMessage = 'Tersimpan. Minta insight lagi.');
+          _controller.saved();
         }
-      }
+      case InsightNotCreated():
+        break;
     }
   }
 
@@ -248,7 +118,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    ref.listen(journalRevisionProvider, (_, _) => _loadThemes());
+    final state =
+        ref.watch(insightsProvider).value ?? const InsightsState(loading: true);
     return Scaffold(
       body: Column(
         children: [
@@ -264,7 +135,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           ),
           Expanded(
             child: RefreshIndicator(
-              onRefresh: _refresh,
+              onRefresh: _controller.refresh,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
@@ -278,19 +149,19 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     feature: 'Insight',
                     message: 'Insight tersimpan tetap bisa dibaca. Membuat insight baru memerlukan koneksi.',
                   ),
-                  ..._themeSection(theme),
+                  ..._themeSection(theme, state.overview),
                   SectionTitle(
                     'Insight',
-                    action: _requesting ? 'Memproses...' : 'Buat insight',
-                    onAction: _requesting ? null : _createInsight,
+                    action: state.requesting ? 'Memproses...' : 'Buat insight',
+                    onAction: state.requesting ? null : _createInsight,
                   ),
-                  if (_statusMessage != null) ...[
+                  if (state.statusMessage != null) ...[
                     SoftCard(
                       padding: const EdgeInsets.all(14),
                       color: AppColors.accentSoft,
                       child: Row(
                         children: [
-                          if (_requesting)
+                          if (state.requesting)
                             const SizedBox(
                               width: 16,
                               height: 16,
@@ -305,7 +176,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              _statusMessage!,
+                              state.statusMessage!,
                               style: theme.textTheme.bodySmall,
                             ),
                           ),
@@ -324,57 +195,55 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       ])
                         ChoiceChip(
                           label: Text(option.$2),
-                          selected: _period == option.$1,
+                          selected: state.period == option.$1,
                           showCheckmark: false,
-                          onSelected: (_) {
-                            setState(() => _period = option.$1);
-                            _load(reset: true);
-                          },
+                          onSelected: (_) =>
+                              _controller.reload(period: option.$1),
                         ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  if (_loading)
+                  if (state.loading)
                     const Padding(
                       padding: EdgeInsets.only(top: 40),
                       child: Center(child: CircularProgressIndicator()),
                     )
-                  else if (_error != null)
+                  else if (state.error != null && state.items.isEmpty)
                     EmptyState(
                       icon: AppIcons.cloudOff,
                       title: 'Tidak bisa memuat insight',
-                      message: _error!,
+                      message: state.error!,
                       action: OutlinedButton(
-                        onPressed: () => _load(reset: true),
+                        onPressed: _controller.reload,
                         child: const Text('Coba lagi'),
                       ),
                     )
-                  else if (_items.isEmpty)
+                  else if (state.items.isEmpty)
                     const EmptyState(
                       icon: AppIcons.sparkle,
                       title: 'Belum ada insight',
                       message: 'Setelah beberapa jurnal, minta SELA merangkum pola yang muncul.',
                     )
                   else
-                    for (final item in _items)
+                    for (final item in state.items)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: _InsightCard(
                           item: item,
                           onTap: () async {
                             await context.push('/insights/${item.id}');
-                            await _load(reset: true);
+                            await _controller.reload();
                           },
                         ),
                       ),
-                  if (_hasMore && !_loading)
+                  if (state.hasMore && !state.loading)
                     Center(
                       child: TextButton(
-                        onPressed: _loadingMore
+                        onPressed: state.loadingMore
                             ? null
-                            : () => _load(reset: false),
+                            : _controller.loadMore,
                         child: Text(
-                          _loadingMore ? 'Memuat...' : 'Muat lebih banyak',
+                          state.loadingMore ? 'Memuat...' : 'Muat lebih banyak',
                         ),
                       ),
                     ),
@@ -387,8 +256,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     );
   }
 
-  List<Widget> _themeSection(ThemeData theme) {
-    final overview = _overview;
+  List<Widget> _themeSection(ThemeData theme, ThemeOverview? overview) {
     if (overview == null) return const [];
     final window = ThemeWindow(DateTime.now());
     final themes = overview.themes;

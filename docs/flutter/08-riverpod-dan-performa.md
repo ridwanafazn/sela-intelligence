@@ -1,0 +1,75 @@
+# Riverpod dan performa: definisi selesai, status, angka
+
+Dimulai 2026-12-09. Rilis berikutnya (1.6.4 atau lebih) **menunggu semua baris
+Riverpod di bawah berstatus selesai**. Tidak ada kenaikan versi, rilis, atau
+deploy sebelum itu.
+
+## Definisi "Riverpod tuntas"
+
+Bukan jumlah `setState`. Memindahkan `TextEditingController`, fokus, scroll,
+animasi, atau flag `_loading` satu tombol ke provider justru salah. Tuntas
+berarti:
+
+1. Tidak ada layar yang memanggil repositori langsung. Data dari server atau
+   penyimpanan lokal dan logika bisnisnya hidup di `Notifier` atau
+   `AsyncNotifier`.
+2. Provider yang menyimpan data per akun memakai `autoDispose` (atau
+   di-invalidate saat keluar atau ganti akun), dan yang per id memakai
+   `family`. Akun B tidak pernah melihat data akun A (aturan F29 dan komentar di
+   `journalListProvider`).
+3. `setState` hanya untuk keadaan UI lokal: controller teks, fokus, scroll,
+   animasi, pilihan sementara, flag satu tombol.
+4. Tiap layar yang dimigrasi punya tes unit untuk controller-nya (pola
+   `journal_list_controller_test`), dan tes widget lama tetap hijau tanpa diubah.
+5. Satu tes pergantian akun (A lalu B) membuktikan data A tidak bocor ke B.
+
+## Aturan kerja
+
+- Satu commit per layar, perilaku dan tampilan tidak berubah.
+- Urutan: layar kecil dan berisiko rendah dulu, Companion sesudahnya, editor
+  jurnal terakhir (autosave adalah jalur kehilangan data: teks draf tetap di
+  widget, `router_and_autosave_test` tetap hijau).
+- Companion wajib mempertahankan: kunci idempotensi saat kirim ulang,
+  `expireSession` pada 401, dialog `CONSENT_REQUIRED`, gulir ke awal balasan
+  baru (F13).
+- Tanpa kenaikan versi, rilis, atau deploy. Tanpa memasang build tak terbit di
+  HP pemilik tanpa izin.
+
+## Status per layar
+
+| # | Layar atau berkas | Memanggil repositori langsung sekarang | Status |
+|---|---|---|---|
+| 1 | Insight: daftar dan buat (`insights_screen`) | tidak lagi (`insights_controller`, 11 tes) | selesai |
+| 2 | Insight: detail (`insight_detail_screen`) | ya | belum |
+| 3 | Insight: jadwal (`insight_schedule_screen`) | ya | belum |
+| 4 | Pencarian (`search_screen`) | ya | belum |
+| 5 | Privasi (`privacy_screen`) | ya | belum |
+| 6 | Memory: detail (`memory_detail_screen`) | ya | belum |
+| 7 | Memory: graf (`memory_graph_screen`) | ya | belum |
+| 8 | Tema: detail (`theme_detail_screen`) | ya (6 titik) | belum |
+| 9 | Sesi dan perangkat (`sessions_screen`) | ya | belum |
+| 10 | Lupa password (`forgot_password_screen`) | ya | belum |
+| 11 | Profil (`profile_screen`, `profile_edit_screen`) | ya | belum |
+| 12 | Jurnal: detail (`journal_detail_screen`) | ya | belum |
+| 13 | Jurnal: analisis (`journal_analysis_screen`) | ya | belum |
+| 14 | Jurnal: kalender dan tempel (`journal_calendar_screen`, `journal_paste_screen`) | ya | belum |
+| 15 | Jurnal: beranda (`journal_list_screen`) | sebagian (controller sudah ada) | belum |
+| 16 | Companion (`companion_screen`) | ya | belum |
+| 17 | Jurnal: editor (`journal_editor_screen`) | ya | belum |
+| 18 | Daftar dan masuk (`register_screen`, `login_screen`) | lewat `authControllerProvider` | cek |
+| 19 | Pelacak (controller sudah ada) | tidak | selesai |
+| 20 | Daftar memory (controller sudah ada) | tidak | selesai |
+
+## Performa dan efisiensi
+
+| # | Pekerjaan | Status |
+|---|---|---|
+| P1 | Ukur dasar di A35 (start dingin, jank, memori) sebelum mengubah apa pun | belum |
+| P2 | APK: buang `x86_64`, bangun dengan `--target-platform android-arm,android-arm64` | belum |
+| P3 | `.select` di setiap watcher yang hanya membaca satu field | belum |
+| P4 | `const` dan lint terkait, `RepaintBoundary` dan `shouldRepaint` pada kanvas graf | belum |
+| P5 | Ukur ulang dan bandingkan | belum |
+| P6 | Server: tinjau query dan indeks pada endpoint panas | nanti (di luar tahap ini) |
+
+Di luar cakupan: memperbarui 23 paket yang punya versi lebih baru (perubahan
+terpisah yang berisiko).
