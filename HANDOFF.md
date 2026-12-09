@@ -1,6 +1,6 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-09 (release 1.6.2; server 85d7ab3 deployed, 6becee9 on main; F29 and F24 in code, not released)
+Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 85d7ab3 deployed, 6becee9 on main with the consent gate, not deployed)
 
 ## 2026-12-09: habit tracker, phase 0
 
@@ -30,7 +30,7 @@ Last updated: 2026-12-09 (release 1.6.2; server 85d7ab3 deployed, 6becee9 on mai
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
-## 2026-12-09: F29, F24 and the crisis-resource review (not released)
+## 2026-12-09: F29, F24 and the crisis-resource review (app released as 1.6.3, server gate not deployed)
 
 Decisions from the owner: minimum age **17**; the terms and privacy text is an
 interim plain-language summary written by Claude (versions stay `2026-11-21`,

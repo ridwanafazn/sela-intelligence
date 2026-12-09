@@ -4,7 +4,7 @@ Dibuat 2026-12-09. File ini untuk Anda review dan perbarui. Isi kolom **Status**
 dengan: `belum`, `berjalan`, `selesai`, atau `ditolak`. Isi **Tanggal** dan
 **Oleh** saat mengubah status.
 
-Rilis saat ini: v1.6.2 (beta tertutup). Server di VPS: `85d7ab3`. Di `main` sudah ada F29 dan F24 (belum dirilis, belum di-deploy).
+Rilis saat ini: v1.6.3 (beta tertutup, terbit 2026-12-09, berisi F29 dan F24). Server di VPS: `85d7ab3`. Pintu persetujuan di server (`6becee9`) belum di-deploy.
 
 ## A. Tinjauan sumber krisis (tugas 3)
 
@@ -35,7 +35,7 @@ diuji di browser dengan server lokal. Belum dirilis dan belum di-deploy.
 | B2 | Teks syarat dan privasi final | Versi sekarang `2026-11-21`. Perlu teks final dan idealnya ditinjau pihak hukum | selesai | 2026-12-09 | Anda | Teks sementara dari Claude sudah Anda cek dan setujui. Dialog masih bertuliskan "belum ditinjau pihak hukum" (ubah bila perlu) |
 | B3 | Blokir fitur AI di server tanpa persetujuan | Ya (disarankan), atau hanya di aplikasi | selesai | 2026-12-09 | Anda | Ya, di server |
 | B4 | Kode: tanya saat daftar, blokir di server | Dikerjakan Claude | selesai | 2026-12-09 | Claude | Daftar, kartu di beranda, dialog saat Companion ditolak. Insight dan analisis jurnal juga membuka dialog |
-| B5 | Nyalakan pintu di server (`REQUIRE_CONSENT_FOR_AI=true`) | Setelah aplikasi dengan F24 terpasang di HP. Butuh izin Anda untuk rilis 1.6.3 dan deploy | belum | | | |
+| B5 | Nyalakan pintu di server (`REQUIRE_CONSENT_FOR_AI=true`) | 1.6.3 sudah terbit. Tinggal: pasang di HP Anda, lalu minta Claude deploy server (butuh izin Anda) | menunggu | 2026-12-09 | | Rilis 1.6.3 selesai |
 
 ## C. F29: kehilangan tulisan offline (temuan tambahan, prioritas Tinggi)
 
@@ -59,12 +59,12 @@ bisa hilang saat sinkron pertama. Belum ada di rekap sebelumnya.
 
 ## E. Uji HP yang belum bisa dikerjakan Claude
 
-PIN aplikasi dan HP Anda menghalangi. Kerjakan sendiri di A35 (1.6.2). Tambahan setelah 1.6.3: daftar akun baru (kotak usia wajib) dan akun lama (kartu persetujuan di beranda).
+PIN aplikasi dan HP Anda menghalangi. Kerjakan sendiri di A35 (pasang 1.6.3 dulu, lewat Profil > Pembaruan aplikasi). Tambahan setelah 1.6.3: daftar akun baru (kotak usia wajib) dan akun lama (kartu persetujuan di beranda).
 
 | # | Uji | Cara | Status | Tanggal | Hasil |
 |---|---|---|---|---|---|
 | E1 | Teks besar | Pengaturan HP > Tampilan > Ukuran font 1,3. Buka Jurnal, Memory, Pelacak, Profil | belum | | |
-| E2 | Pembaruan aplikasi | Profil > Pembaruan aplikasi. Harus menyatakan sudah versi terbaru (1.6.2) | belum | | |
+| E2 | Pembaruan aplikasi | Profil > Pembaruan aplikasi. Harus menawarkan 1.6.3, lalu setelah dipasang menyatakan sudah versi terbaru | belum | | |
 | E3 | Reboot | Nyalakan ulang HP, buka SELA. Harus minta PIN dan sesi tetap masuk | belum | | |
 | E4 | Satu pertanyaan Companion dengan "Pelacak dibaca AI" menyala | Di akun Anda, dengan tracker Anda sendiri | belum | | |
 
