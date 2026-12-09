@@ -66,7 +66,7 @@ PIN aplikasi dan HP Anda menghalangi. Kerjakan sendiri di A35 (pasang 1.6.3 dulu
 | E1 | Teks besar | Pengaturan HP > Tampilan > Ukuran font 1,3. Buka Jurnal, Memory, Pelacak, Profil | selesai | 2026-12-09 | Lulus di A35 (Claude via adb): tidak ada teks terpotong. Font dikembalikan ke 1,0 |
 | E2 | Pembaruan aplikasi | Profil > Pembaruan aplikasi. Harus menawarkan 1.6.3, lalu setelah dipasang menyatakan sudah versi terbaru | selesai | 2026-12-09 | Lulus: "Kamu sudah memakai versi terbaru", catatan 1.6.3 tampil |
 | E3 | Reboot | Nyalakan ulang HP, buka SELA. Harus minta PIN dan sesi tetap masuk | selesai | 2026-12-09 | Sesi tetap masuk dan data muncul; mulai dari nol meminta PIN. Peluncuran pertama setelah reboot langsung ke beranda (kemungkinan Anda sudah memasukkan PIN), tidak terulang |
-| E4 | Satu pertanyaan Companion dengan "Pelacak dibaca AI" menyala | Di akun Anda, dengan tracker Anda sendiri | belum | 2026-12-09 | Saklar "Pelacak dibaca AI" di akun Anda mati, tidak diubah. Menunggu keputusan Anda |
+| E4 | Satu pertanyaan Companion dengan "Pelacak dibaca AI" menyala | Di akun Anda, dengan tracker Anda sendiri | selesai | 2026-12-09 | Anda menyalakan saklar, Claude mengirim satu pertanyaan di percakapan baru (server 200). Jawaban memakai "kamu" dan tanpa "saya" atau "Anda", memperlakukan angka pelacak sebagai fakta biasa ("terasa seperti vonis tanpa penjelasan"), tanpa rasa malu, rekor, atau skor, dan menutup dengan satu pertanyaan |
 
 ## F. Dikerjakan nanti
 
