@@ -12,6 +12,7 @@ import '../../shared/widgets/status_chip.dart';
 import '../profile/account_models.dart';
 import '../journal/journal_revision.dart';
 import '../profile/account_repository.dart';
+import 'consent.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -24,9 +25,6 @@ class PrivacyCenterScreen extends ConsumerStatefulWidget {
 }
 
 class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
-  static const _termsVersion = '2026-11-21';
-  static const _privacyVersion = '2026-11-21';
-
   PrivacyPreferences? _preferences;
   bool _loading = true;
   bool _saving = false;
@@ -117,105 +115,21 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
   }
 
   Future<void> _acceptConsents() async {
-    var adult = false;
-    String? localError;
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Konfirmasi dewasa dan legal'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'SELA ditujukan untuk pengguna dewasa. Konfirmasi ini diperlukan sebelum fitur personal dan ekspor dipakai.',
-              ),
-              const SizedBox(height: 14),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: adult,
-                onChanged: (value) =>
-                    setDialogState(() => adult = value ?? false),
-                title: const Text('Aku berusia 18 tahun atau lebih'),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Versi syarat: $_termsVersion\nVersi privasi: $_privacyVersion',
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
-              if (localError != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  localError!,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (!adult) {
-                  setDialogState(
-                    () => localError = 'Konfirmasi usia wajib dicentang.',
-                  );
-                  return;
-                }
-                Navigator.pop(context, true);
-              },
-              child: const Text('Setujui'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (accepted != true) {
+    final preferences = await askConsent(context, ref);
+    if (preferences == null || !mounted) {
       return;
     }
-    setState(() => _saving = true);
-    try {
-      final preferences = await ref
-          .read(accountRepositoryProvider)
-          .acceptConsents(
-            adultConfirmed: true,
-            termsVersion: _termsVersion,
-            privacyVersion: _privacyVersion,
-          );
-      if (mounted) {
-        setState(() => _preferences = preferences);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Konfirmasi legal disimpan.')),
-        );
-      }
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _saving = false);
-      }
-    }
+    setState(() => _preferences = preferences);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Konfirmasi legal disimpan.')));
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final preferences = _preferences;
-    final needsConsent =
-        preferences != null &&
-        (!preferences.adultConfirmed ||
-            preferences.termsVersion != _termsVersion ||
-            preferences.privacyVersion != _privacyVersion);
+    final needsConsent = preferences != null && !consentCurrent(preferences);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(

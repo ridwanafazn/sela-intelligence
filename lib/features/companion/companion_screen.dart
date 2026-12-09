@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
+import '../privacy/consent.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/offline_notice.dart';
 import 'companion_draft.dart';
@@ -362,6 +363,17 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         _restorePending(content);
         _error = error.userMessage;
       });
+      if (error.isConsentRequired) {
+        // The server keeps AI closed until age and terms are agreed. Ask now;
+        // the message is back in the composer, so one tap sends it.
+        final saved = await askConsent(context, ref);
+        if (saved != null && mounted) {
+          setState(() => _error = null);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Tersimpan. Kirim pesannya lagi.')),
+          );
+        }
+      }
     } catch (_) {
       if (mounted) {
         setState(() {

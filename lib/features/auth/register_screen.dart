@@ -9,6 +9,8 @@ import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
+import '../privacy/consent.dart';
+import '../profile/account_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -27,6 +29,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmController = TextEditingController();
   bool _obscurePassword = true;
   bool _loading = false;
+  bool _agreed = false;
   String? _error;
 
   @override
@@ -38,8 +41,46 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.dispose();
   }
 
+  Future<void> _showSummary() {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Ringkasan syarat dan privasi'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final line in consentSummary) ...[
+                Text(line),
+                const SizedBox(height: 8),
+              ],
+              Text(
+                'Versi syarat: $termsVersion\nVersi privasi: $privacyVersion',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    if (!_agreed) {
+      setState(
+        () => _error =
+            'Centang kotak usia dan persetujuan di atas untuk mendaftar.',
+      );
       return;
     }
     FocusScope.of(context).unfocus();
@@ -56,6 +97,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             password: _passwordController.text,
             displayName: _nameController.text.trim(),
           );
+      // Best effort: if this fails the home screen asks again, and the server
+      // keeps AI features closed until it is saved.
+      try {
+        await ref
+            .read(accountRepositoryProvider)
+            .acceptConsents(
+              adultConfirmed: true,
+              termsVersion: termsVersion,
+              privacyVersion: privacyVersion,
+            );
+      } catch (_) {}
       if (mounted) {
         context.go('/journal');
       }
@@ -202,6 +254,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             }
                             return null;
                           },
+                        ),
+                        const SizedBox(height: 8),
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _agreed,
+                          onChanged: _loading
+                              ? null
+                              : (value) =>
+                                    setState(() => _agreed = value ?? false),
+                          title: const Text(
+                            'Aku berusia $minimumAge tahun atau lebih dan setuju dengan syarat dan kebijakan privasi SELA.',
+                            style: TextStyle(fontSize: 13, height: 1.4),
+                          ),
+                          subtitle: TextButton(
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(0, 30),
+                              alignment: Alignment.centerLeft,
+                            ),
+                            onPressed: _showSummary,
+                            child: const Text('Baca ringkasannya'),
+                          ),
                         ),
                         if (_error != null) ...[
                           const SizedBox(height: 14),

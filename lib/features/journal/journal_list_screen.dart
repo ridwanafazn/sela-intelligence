@@ -23,6 +23,7 @@ import '../profile/account_repository.dart';
 import '../themes/home_pattern.dart';
 import '../themes/theme_models.dart';
 import '../themes/theme_repository.dart';
+import '../privacy/consent_card.dart';
 import '../themes/theme_widgets.dart';
 import 'journal_list_controller.dart';
 import 'journal_models.dart';
@@ -312,6 +313,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                         ),
                         const SizedBox(height: 12),
                       ],
+                      const ConsentCard(),
                       _buildAsk(theme),
                       if (draft != null) ...[
                         const SizedBox(height: 10),

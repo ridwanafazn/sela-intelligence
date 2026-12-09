@@ -6,9 +6,9 @@ import 'package:sela/features/updates/app_update.dart';
 
 void main() {
   test('reads a GitHub release: version, APK, size, and checksum', () {
-    final json =
-        jsonDecode(File('test/fixtures/github_release_latest.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      File('test/fixtures/github_release_latest.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final release = ReleaseInfo.fromGitHub(json)!;
     expect(release.version, '1.5.0');
     expect(release.apkUrl, endsWith('/v1.5.0/SELA-1.5.0.apk'));

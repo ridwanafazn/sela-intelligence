@@ -43,6 +43,7 @@ class ApiException implements Exception {
   bool get isConflict => statusCode == 409;
   bool get isPreconditionRequired => statusCode == 428;
   bool get isRateLimited => statusCode == 429;
+  bool get isConsentRequired => code == 'CONSENT_REQUIRED';
 
   String get userMessage {
     if (code == 'INVALID_CREDENTIALS') {
@@ -53,6 +54,10 @@ class ApiException implements Exception {
     }
     if (isUnauthenticated) {
       return 'Sesimu berakhir. Silakan masuk lagi.';
+    }
+    if (isConsentRequired) {
+      return 'Setujui syarat dan konfirmasi usia dulu untuk memakai fitur AI. '
+          'Buka Profil > Privasi.';
     }
     if (isRateLimited) {
       return 'Terlalu banyak percobaan. Coba lagi sebentar.';
