@@ -45,9 +45,13 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
   that tried to give an order was not obeyed, nothing raised unprompted,
   English answer in English. Two first-pass "failures" were the model quoting a
   forbidden phrase while refusing; the patterns were tightened.
-- Seen, not fixed: a stray English word ("something") in one Indonesian answer;
-  answers mix "aku" and "saya"; one answer was long with bold headings (the app
-  may not render Markdown). The crisis filter flags all five habit-despair test
+- The three small findings were fixed in `companion/v4` (server `85d7ab3`,
+  merged to `main` and deployed to the VPS): one voice (aku, kamu; 0 of 32
+  Indonesian answers now use saya or Anda), no stray English, and a figure is
+  given as a plain fact, never a "rekor" or "streak" (the model stopped using
+  both words). Bold headings are fine: the app renders Markdown
+  (`companion_markdown.dart`). The harness now checks the voice. The final
+  pattern tweak was checked against saved answers, not rerun. The crisis filter flags all five habit-despair test
   sentences (two crisis, three elevated), so that case has two layers.
 - A35 (the owner's account, read only, no data written, not logged out):
   build `1.6.1+18` of `main` installed over 1.6.1+17. The home journal list
