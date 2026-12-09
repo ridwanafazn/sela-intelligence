@@ -262,6 +262,24 @@ void main() {
     expect(find.textContaining('bisa berbahaya'), findsOneWidget);
   });
 
+  testWidgets('only the drugs tracker names the BNN call center', (
+    tester,
+  ) async {
+    final repo = FakeTrackerRepository(
+      trackers: [_tracker(kind: TrackerKind.substances)],
+    );
+    await _pump(tester, repo: repo, start: '/trackers/t1');
+    expect(find.textContaining('BNN (184)'), findsOneWidget);
+  });
+
+  testWidgets('alcohol does not name the BNN call center', (tester) async {
+    final repo = FakeTrackerRepository(
+      trackers: [_tracker(kind: TrackerKind.alcohol)],
+    );
+    await _pump(tester, repo: repo, start: '/trackers/t1');
+    expect(find.textContaining('BNN'), findsNothing);
+  });
+
   testWidgets('deleting asks first and takes the history with it', (
     tester,
   ) async {

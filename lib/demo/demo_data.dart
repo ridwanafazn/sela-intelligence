@@ -773,6 +773,7 @@ class DemoAccountRepository implements AccountRepository {
 
   late PrivacyPreferences _privacy = PrivacyPreferences(
     themeExtractionEnabled: themesAllowed,
+    trackerContextEnabled: false,
     aiContextMode: 'journals_and_memories',
     memoryExtractionEnabled: true,
     sensitiveMemoryGranted: false,
@@ -789,9 +790,12 @@ class DemoAccountRepository implements AccountRepository {
     String? aiContextMode,
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
+    bool? trackerContextEnabled,
   }) async => _privacy = PrivacyPreferences(
     themeExtractionEnabled:
         themeExtractionEnabled ?? _privacy.themeExtractionEnabled,
+    trackerContextEnabled:
+        trackerContextEnabled ?? _privacy.trackerContextEnabled,
     aiContextMode: aiContextMode ?? _privacy.aiContextMode,
     memoryExtractionEnabled:
         memoryExtractionEnabled ?? _privacy.memoryExtractionEnabled,

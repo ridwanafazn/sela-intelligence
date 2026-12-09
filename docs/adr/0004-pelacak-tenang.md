@@ -64,7 +64,7 @@ tenang tanpa lencana, jadi `PRODUCT.md` dan `DESIGN.md` tidak berubah.
 | Layanan | Nomor | Status |
 |---|---|---|
 | Healing119 (dulu SEJIWA), Kemenkes | 119 ekstensi 8, healing119.id | Terkonfirmasi di materi Kemenkes. Sudah ada di `resources.json` |
-| BNN Call Center | 184 | Hanya dari satu berita. Untuk informasi dan laporan, bukan konseling. **Belum boleh dipakai** sampai dicek di bnn.go.id |
+| BNN Call Center | 184 | Terkonfirmasi di bnn.go.id (beranda dan /kontak, "Call Center: 184") pada 2026-12-09. Pusat panggilan umum untuk informasi dan laporan, bukan konseling; situs tidak menampilkan nomor WhatsApp. Tidak masuk `resources.json` (daftar itu tampil di pesan krisis bunuh diri). Tampil hanya di catatan pelacak narkoba/obat |
 | Layanan adiksi alkohol, rokok, judi | Belum ada | Cari, atau pakai Healing119 dan rujukan ke Puskesmas |
 
 Tidak ada nomor baru yang masuk `resources.json` sebelum dicek manusia di situs

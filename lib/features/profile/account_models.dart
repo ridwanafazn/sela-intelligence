@@ -8,12 +8,17 @@ class PrivacyPreferences {
     required this.privacyVersion,
     required this.updatedAt,
     this.themeExtractionEnabled,
+    this.trackerContextEnabled,
   });
 
   final String aiContextMode;
 
   /// Null when the server does not have themes yet.
   final bool? themeExtractionEnabled;
+
+  /// Whether the AI may read the habit trackers. Null when the server does not
+  /// have trackers yet.
+  final bool? trackerContextEnabled;
   final bool memoryExtractionEnabled;
   final bool sensitiveMemoryGranted;
   final bool adultConfirmed;
@@ -24,6 +29,7 @@ class PrivacyPreferences {
   factory PrivacyPreferences.fromJson(Map<String, dynamic> json) {
     return PrivacyPreferences(
       themeExtractionEnabled: json['theme_extraction_enabled'] as bool?,
+      trackerContextEnabled: json['tracker_context_enabled'] as bool?,
       aiContextMode:
           json['ai_context_mode'] as String? ?? 'journals_and_memories',
       memoryExtractionEnabled:

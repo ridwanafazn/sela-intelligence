@@ -14,6 +14,7 @@ abstract class AccountRepository {
     String? aiContextMode,
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
+    bool? trackerContextEnabled,
   });
 
   Future<PrivacyPreferences> acceptConsents({
@@ -43,6 +44,7 @@ class HttpAccountRepository implements AccountRepository {
     String? aiContextMode,
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
+    bool? trackerContextEnabled,
   }) async {
     final data = <String, dynamic>{};
     if (aiContextMode != null) {
@@ -53,6 +55,9 @@ class HttpAccountRepository implements AccountRepository {
     }
     if (themeExtractionEnabled != null) {
       data['theme_extraction_enabled'] = themeExtractionEnabled;
+    }
+    if (trackerContextEnabled != null) {
+      data['tracker_context_enabled'] = trackerContextEnabled;
     }
     final response = await _api.put('/me/privacy', data: data);
     return PrivacyPreferences.fromJson(dataMap(response));

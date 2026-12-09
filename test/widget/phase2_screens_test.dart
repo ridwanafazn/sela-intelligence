@@ -29,10 +29,13 @@ class FakeAccountRepository implements AccountRepository {
     String? aiContextMode,
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
+    bool? trackerContextEnabled,
   }) async {
     preferences = PrivacyPreferences(
       themeExtractionEnabled:
           themeExtractionEnabled ?? preferences.themeExtractionEnabled,
+      trackerContextEnabled:
+          trackerContextEnabled ?? preferences.trackerContextEnabled,
       aiContextMode: aiContextMode ?? preferences.aiContextMode,
       memoryExtractionEnabled:
           memoryExtractionEnabled ?? preferences.memoryExtractionEnabled,

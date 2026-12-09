@@ -449,7 +449,8 @@ class _Body extends ConsumerWidget {
                     child: Text(
                       'Berhenti mendadak dari ${tracker.kind == TrackerKind.alcohol ? 'alkohol' : 'obat atau narkoba'} '
                       'bisa berbahaya. Bicarakan dulu dengan dokter atau '
-                      'layanan kesehatan sebelum berhenti total.',
+                      'layanan kesehatan sebelum berhenti total.'
+                      '${tracker.kind == TrackerKind.substances ? ' Pusat panggilan BNN (184) bisa memberi informasi layanan rehabilitasi.' : ''}',
                       style: muted,
                     ),
                   ),

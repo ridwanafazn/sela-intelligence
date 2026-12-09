@@ -30,6 +30,25 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
+## 2026-12-09: habit tracker, phase 3 (AI and safety)
+
+- `sela-server` branch `feat/tracker`, commit `960d4f7`: migration 28
+  (`privacy_preferences.tracker_context_enabled`, default false), OpenAPI 1.12.0,
+  prompt `companion/v4`. Not pushed or deployed.
+- The Companion reads trackers only when the switch is on and `ai_context_mode`
+  is not `none`; a failed lookup leaves them out. It gets kind, goal and counts:
+  no notes, and no day figure or date for a tracker whose count is hidden.
+  Memory extraction, embeddings and insights do not read trackers.
+- `companion/v4` adds calm rules for slips and always bans tapering, detox, dose
+  and medication advice. Not yet run in a live evaluation (needs a model key).
+- Mobile: "Pelacak dibaca AI" switch in the privacy center (hidden when the
+  server omits the field), BNN 184 in the care note of the drugs tracker only.
+- BNN 184 verified on bnn.go.id 2026-12-09; it is a general call center, not a
+  counseling line. `reviewed` is still false for every locale in
+  `resources.json`; a human must review before public use.
+- Not done: an insight source from trackers (needs its own decision), the
+  usual-hours figure (not stored), F24.
+
 ## 2026-12-09: habit tracker, phase 2 (mobile)
 
 - Branch `feat/addiction-tracker`, nothing committed yet. Code in

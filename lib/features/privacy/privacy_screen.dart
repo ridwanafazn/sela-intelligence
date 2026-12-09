@@ -37,6 +37,9 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
   /// Null on a server without themes, which hides the switch.
   bool? _themeExtraction;
 
+  /// Null on a server without trackers, which hides the switch.
+  bool? _trackerContext;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +61,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
         _mode = preferences.aiContextMode;
         _memoryExtraction = preferences.memoryExtractionEnabled;
         _themeExtraction = preferences.themeExtractionEnabled;
+        _trackerContext = preferences.trackerContextEnabled;
       });
     } on ApiException catch (error) {
       if (mounted) {
@@ -83,6 +87,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
             aiContextMode: _mode,
             memoryExtractionEnabled: _memoryExtraction,
             themeExtractionEnabled: _themeExtraction,
+            trackerContextEnabled: _trackerContext,
           );
       if (!mounted) {
         return;
@@ -92,6 +97,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
         _mode = preferences.aiContextMode;
         _memoryExtraction = preferences.memoryExtractionEnabled;
         _themeExtraction = preferences.themeExtractionEnabled;
+        _trackerContext = preferences.trackerContextEnabled;
       });
       // The home card shows or hides its theme question from these.
       ref.read(journalRevisionProvider.notifier).bump();
@@ -407,6 +413,42 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                     onChanged: (value) => setState(
                                       () => _themeExtraction = value,
                                     ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (_trackerContext != null) ...[
+                            const SizedBox(height: 14),
+                            SoftCard(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Pelacak dibaca AI',
+                                          style: theme.textTheme.titleMedium,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'Mati secara bawaan, karena ini data yang sensitif. Saat dinyalakan, AI hanya membaca fakta pelacakmu: jenis, tujuan, jumlah dorongan dan mulai lagi, dan jumlah hari kecuali kamu menyembunyikannya. Catatanmu tidak pernah ikut. Tidak berjalan jika Konteks AI diatur tanpa konteks.',
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: AppColors.muted,
+                                                height: 1.45,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Switch.adaptive(
+                                    value: _trackerContext!,
+                                    onChanged: (value) =>
+                                        setState(() => _trackerContext = value),
                                   ),
                                 ],
                               ),
