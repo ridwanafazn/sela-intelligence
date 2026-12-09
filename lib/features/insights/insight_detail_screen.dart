@@ -4,16 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../companion/companion_draft.dart';
+import 'insight_detail_controller.dart';
 import 'insight_models.dart';
-import 'insight_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -28,82 +26,15 @@ class InsightDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
-  InsightDetail? _insight;
-  bool _loading = true;
-  bool _working = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final insight = await ref
-          .read(insightRepositoryProvider)
-          .get(widget.insightId);
-      if (mounted) {
-        setState(() => _insight = insight);
-      }
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat insight.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
+  InsightDetailController get _controller =>
+      ref.read(insightDetailProvider(widget.insightId).notifier);
 
   Future<void> _feedback(String action, {String? note}) async {
-    if (_working) {
-      return;
-    }
-    setState(() => _working = true);
-    try {
-      final updated = await ref
-          .read(insightRepositoryProvider)
-          .feedback(id: widget.insightId, action: action, note: note);
-      if (!mounted) {
-        return;
-      }
-      setState(() => _insight = updated);
+    final message = await _controller.feedback(action, note: note);
+    if (message != null && mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(_feedbackMessage(action))));
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _working = false);
-      }
+          .showSnackBar(SnackBar(content: Text(message)));
     }
-  }
-
-  String _feedbackMessage(String action) {
-    return switch (action) {
-      'confirm' => 'Insight ditandai sesuai.',
-      'correct' => 'Koreksi tersimpan.',
-      _ => 'Insight ditolak.',
-    };
   }
 
   Future<void> _correct() async {
@@ -186,18 +117,15 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
     if (confirmed != true) {
       return;
     }
-    setState(() => _working = true);
-    try {
-      await ref.read(insightRepositoryProvider).delete(widget.insightId);
-      if (mounted) {
-        context.pop(true);
-      }
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-        setState(() => _working = false);
-      }
+    final error = await _controller.delete();
+    if (!mounted) {
+      return;
+    }
+    if (error == null) {
+      context.pop(true);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
     }
   }
 
@@ -211,7 +139,12 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final insight = _insight;
+    final async = ref.watch(insightDetailProvider(widget.insightId));
+    final loading = async.isLoading;
+    final state = async.value ?? const InsightDetailState();
+    final insight = state.insight;
+    final error = state.error;
+    final working = state.working;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -227,23 +160,23 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                     icon: AppIcons.delete,
                     tooltip: 'Hapus',
                     danger: true,
-                    onPressed: _working ? null : _delete,
+                    onPressed: working ? null : _delete,
                   ),
               ],
             ),
             Expanded(
-              child: _loading
+              child: loading
                   ? const Center(child: CircularProgressIndicator())
-                  : _error != null
+                  : error != null
                   ? Center(
                       child: SoftCard(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(_error!, textAlign: TextAlign.center),
+                            Text(error, textAlign: TextAlign.center),
                             const SizedBox(height: 12),
                             OutlinedButton(
-                              onPressed: _load,
+                              onPressed: _controller.reload,
                               child: const Text('Coba lagi'),
                             ),
                           ],
@@ -314,7 +247,7 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                                 child: _FeedbackButton(
                                   label: label,
                                   chosen: insight.feedback.status == status,
-                                  onPressed: _working
+                                  onPressed: working
                                       ? null
                                       : action == 'correct'
                                       ? _correct
