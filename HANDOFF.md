@@ -49,6 +49,9 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
   "catatan dorongan yang kamu tulis" (notes are not sent), and it commented on
   tapering vs stopping at once for nicotine (the rule is no tapering advice).
   Scratch database dropped afterwards.
+  Both small things fixed in `companion/v4` (server `bb47256`, deployed to the
+  VPS) and re-checked with the real model: it now says it never sees notes, and
+  declines any taper-or-stop-at-once opinion for nicotine.
 - `1.6.1+17` APK built and signed with the release key (certificate SHA-256
   matches `docs/release/apk-install.md`). Notes: `build/release/notes-1.6.1.md`.
   Not published until the owner says so. The phone has the 1.6.0 test build, so
