@@ -18,13 +18,16 @@ bool consentCurrent(PrivacyPreferences preferences) =>
     preferences.termsVersion == termsVersion &&
     preferences.privacyVersion == privacyVersion;
 
-/// Stand-in text until a lawyer has reviewed the real one. Plain statements
-/// about what the app does today.
+/// Stand-in text until a lawyer has reviewed the real one (B2 in
+/// docs/release/checklist-sebelum-publik.md). Plain statements about what the
+/// app does today. The last line no longer says "not reviewed by a lawyer":
+/// that was the owner's decision on 2026-12-09, and the review stays on the
+/// checklist for before a public launch.
 const consentSummary = <String>[
   'Tulisanmu disimpan di server SELA dan terikat ke akunmu. Kamu bisa mengekspornya atau menghapus akunmu kapan saja.',
   'Companion, insight, dan memory memakai penyedia model AI di luar SELA. Teksmu dikirim ke sana hanya saat fitur itu dipakai, dan fitur itu tidak jalan sebelum kamu setuju.',
   'SELA bukan layanan medis, terapi, atau darurat. Kalau kamu dalam bahaya, hubungi layanan darurat setempat.',
-  'Ini ringkasan sementara dan belum ditinjau pihak hukum.',
+  'Ini ringkasan sementara. Kalau isinya berubah, kamu akan diminta setuju lagi.',
 ];
 
 /// Whether the signed-in account still has to agree. Null while unknown or when

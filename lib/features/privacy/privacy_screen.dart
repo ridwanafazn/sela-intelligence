@@ -265,7 +265,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          'Mati secara bawaan, karena ini data yang sensitif. Saat dinyalakan, AI hanya membaca fakta pelacakmu: jenis, tujuan, jumlah dorongan dan mulai lagi, dan jumlah hari kecuali kamu menyembunyikannya. Catatanmu tidak pernah ikut. Tidak berjalan jika Konteks AI diatur tanpa konteks.',
+                                          'Mati secara bawaan, karena ini data yang sensitif. Saat dinyalakan, Companion dan insight hanya membaca fakta pelacakmu: jenis, tujuan, jumlah dorongan dan mulai lagi, dan jumlah hari kecuali kamu menyembunyikannya. Catatanmu tidak pernah ikut. Insight memakainya sebagai latar saja, bukan sebagai bukti. Tidak berjalan jika Konteks AI diatur tanpa konteks.',
                                           style: theme.textTheme.bodySmall
                                               ?.copyWith(
                                                 color: AppColors.muted,
