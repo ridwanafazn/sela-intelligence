@@ -30,6 +30,36 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
+## 2026-12-09: phase 4, state and lists (branch `feat/riverpod-perf`, not merged)
+
+- `lib/features/memory/memory_list_controller.dart`: the memory list (items,
+  cursor, status filter, consent switch) is an autoDispose `AsyncNotifier`. A
+  page that returns after the filter changed is dropped (generation counter); a
+  failed refresh keeps the list and comes back as a snackbar message; cards are
+  a `SliverList.builder`.
+- `lib/features/journal/journal_list_controller.dart`: only the home list's
+  paging moved (entries, cursor, load more, "read again once the running read is
+  done"). Load more never blanks the list. Themes, privacy, the paste prompt and
+  the conflict sheet stay as widget state on purpose. The home list already used
+  a `SliverList.builder`.
+- Both providers are autoDispose, so nobody signing in later sees the last
+  person's entries. `trackersProvider` already watched the signed-in user id.
+- `.select` on the three watchers that read one field: `OfflineNotice` (was
+  rebuilding on every sync tick), the home greeting, the Profil tracker row.
+- Lints on in `analysis_options.yaml`: unawaited_futures, unnecessary_lambdas,
+  prefer_const_declarations, avoid_dynamic_calls, prefer_final_locals,
+  prefer_final_in_for_each, cancel_subscriptions, close_sinks, only_throw_errors,
+  no_adjacent_strings_in_list. Left off: avoid_redundant_argument_values (58
+  findings, would bury the real changes).
+- 117 tests pass (8 new controller tests), analyze clean. Checked in Flutter web
+  on a scratch database with 45 entries and 45 memories: three journal pages
+  load as you scroll, the memory filter and "Muat lebih banyak" work, no
+  console errors.
+- Not done: the performance profile on the A35 (phone was unplugged; web timings
+  do not stand for the phone), so no speed claim is made. Other screens
+  (companion, search, insights, privacy, editor) still hold state in `setState`.
+  No version bump, no release.
+
 ## 2026-12-09: browser test and the 1.6.1 release build
 
 - A35 unplugged, so the tracker was tried in Flutter web (release build served on
