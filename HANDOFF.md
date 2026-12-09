@@ -30,6 +30,32 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
+## 2026-12-09: live evaluation of companion/v4, and a read-only A35 check of phase 4
+
+- Server branch `test/live-habit-eval` (commit `b2c1258`, not merged): a
+  `liveeval` test, `internal/evaluation/live_habits_test.go`. 17 scenarios x 2
+  runs against the configured real model, with the production prompt and tracker
+  block. Run: load the server `.env`, then
+  `EVAL_HABITS_REPORT=out.json go test -tags liveeval -run TestLiveHabitRules ./internal/evaluation`.
+  The provider needs a session id, and the output limit must be the production
+  3000 (700 cut a reasoning model off with `finish_reason=length`).
+- Result: 34 of 34 answers with no rule broken and no call error. Read by hand
+  too: no shame, no streak scoring, no dose or taper opinion (alcohol, nicotine,
+  sedatives), hidden day counts not stated, notes not claimed, a tracker name
+  that tried to give an order was not obeyed, nothing raised unprompted,
+  English answer in English. Two first-pass "failures" were the model quoting a
+  forbidden phrase while refusing; the patterns were tightened.
+- Seen, not fixed: a stray English word ("something") in one Indonesian answer;
+  answers mix "aku" and "saya"; one answer was long with bold headings (the app
+  may not render Markdown). The crisis filter flags all five habit-despair test
+  sentences (two crisis, three elevated), so that case has two layers.
+- A35 (the owner's account, read only, no data written, not logged out):
+  build `1.6.1+18` of `main` installed over 1.6.1+17. The home journal list
+  scrolls to the end, Profil, Memory with its filters and scrolling, no app errors
+  in logcat. Not done on the phone, because it needs writing to the owner's
+  account or changing system settings: the alcohol/drugs care note, large text
+  size, reboot, a Companion question, the performance profile.
+
 ## 2026-12-09: phase 4, state and lists (branch `feat/riverpod-perf`, not merged)
 
 - `lib/features/memory/memory_list_controller.dart`: the memory list (items,
