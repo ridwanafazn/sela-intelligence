@@ -31,6 +31,10 @@ Hard rules from the product owner:
 
 No streak counts, scores, or progress shaming. An empty day is only an empty box.
 
+The habit tracker (ADR-0004) is the one place that shows a count of days, and it
+is a plain figure: no badges, no ranks, no memes, and a slip says "mulai lagi"
+and keeps the history. A tracker can hide its count.
+
 ## Colour tokens
 
 Source: `lib/app/theme/app_colors.dart`.
