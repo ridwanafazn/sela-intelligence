@@ -10,8 +10,7 @@ import '../../core/api/api_exception.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
-import 'journal_revision.dart';
-import 'offline_journal_repository.dart';
+import 'save_pasted_entry.dart';
 
 /// Brings writing from elsewhere in, one piece at a time, filed under the
 /// date it was written.
@@ -70,15 +69,11 @@ class _JournalPasteScreenState extends ConsumerState<JournalPasteScreen> {
     }
     setState(() => _saving = true);
     try {
-      await ref
-          .read(journalRepositoryProvider)
-          .create(
-            content: _controller.text.trim(),
-            status: 'active',
-            entryDate: DateFormat('yyyy-MM-dd').format(date),
-            idempotencyKey: _key,
-          );
-      ref.read(journalRevisionProvider.notifier).bump();
+      await ref.read(savePastedEntryProvider)(
+        content: _controller.text.trim(),
+        entryDate: DateFormat('yyyy-MM-dd').format(date),
+        idempotencyKey: _key,
+      );
       if (!mounted) return;
       setState(() {
         _saved++;

@@ -5,14 +5,12 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_icons.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import 'journal_models.dart';
-import 'offline_journal_repository.dart';
+import 'journal_month_provider.dart';
 
 class JournalCalendarScreen extends ConsumerStatefulWidget {
   const JournalCalendarScreen({super.key, this.initialMonth});
@@ -28,9 +26,6 @@ class JournalCalendarScreen extends ConsumerStatefulWidget {
 class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
   late DateTime _month;
   DateTime? _selectedDay;
-  List<JournalEntry> _entries = const [];
-  bool _loading = true;
-  String? _error;
 
   @override
   void initState() {
@@ -38,7 +33,6 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
     final anchor = widget.initialMonth ?? DateTime.now();
     _month = DateTime(anchor.year, anchor.month);
     _selectedDay = DateTime(anchor.year, anchor.month, anchor.day);
-    Future.microtask(_load);
   }
 
   String _dateKey(DateTime date) {
@@ -51,60 +45,33 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
     return entry.entryDate.split('T').first;
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final first = DateTime(_month.year, _month.month, 1);
-    final last = DateTime(_month.year, _month.month + 1, 0);
-    try {
-      final page = await ref
-          .read(journalRepositoryProvider)
-          .list(from: _dateKey(first), to: _dateKey(last), limit: 100);
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _entries = page.items;
-        final now = DateTime.now();
-        final todayInMonth =
-            now.year == _month.year && now.month == _month.month;
-        final selected = _selectedDay;
-        final selectedInMonth =
-            selected != null &&
-            selected.month == _month.month &&
-            selected.year == _month.year;
-        final selectedHasEntries =
-            selected != null &&
-            _entries.any((entry) => _entryDate(entry) == _dateKey(selected));
-        if (!selectedInMonth) {
-          _selectedDay =
-              _firstDayWithEntries() ??
-              (todayInMonth ? now : DateTime(_month.year, _month.month, 1));
-        } else if (!selectedHasEntries) {
-          _selectedDay = _firstDayWithEntries() ?? selected;
-        }
-      });
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat kalender jurnal.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+  /// The entries of the month on screen; empty while they are on their way.
+  List<JournalEntry> get _entries =>
+      ref.read(journalMonthProvider(_month)).value?.entries ?? const [];
+
+  /// Keeps the chosen day sensible once a month's entries are in: a day in
+  /// another month gives way to the first day with writing, or to today.
+  void _reconcileSelection() {
+    final now = DateTime.now();
+    final todayInMonth = now.year == _month.year && now.month == _month.month;
+    final selected = _selectedDay;
+    final selectedInMonth =
+        selected != null &&
+        selected.month == _month.month &&
+        selected.year == _month.year;
+    final selectedHasEntries =
+        selected != null &&
+        _entries.any((entry) => _entryDate(entry) == _dateKey(selected));
+    if (!selectedInMonth) {
+      _selectedDay =
+          _firstDayWithEntries() ??
+          (todayInMonth ? now : DateTime(_month.year, _month.month, 1));
+    } else if (!selectedHasEntries) {
+      _selectedDay = _firstDayWithEntries() ?? selected;
     }
   }
+
+  void _reload() => ref.invalidate(journalMonthProvider(_month));
 
   DateTime? _firstDayWithEntries() {
     if (_entries.isEmpty) {
@@ -136,7 +103,6 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
       _month = DateTime(next.year, next.month);
       _selectedDay = null;
     });
-    _load();
   }
 
   void _goToday() {
@@ -145,12 +111,17 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
       _month = DateTime(now.year, now.month);
       _selectedDay = DateTime(now.year, now.month, now.day);
     });
-    _load();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final month = ref.watch(journalMonthProvider(_month));
+    ref.listen(journalMonthProvider(_month), (_, next) {
+      final data = next.value;
+      if (next.isLoading || data == null || data.error != null) return;
+      setState(_reconcileSelection);
+    });
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(
@@ -181,17 +152,17 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
                 ),
               ),
               Expanded(
-                child: _loading
+                child: month.isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : _error != null
+                    : month.value?.error != null
                     ? Padding(
                         padding: const EdgeInsets.all(24),
                         child: EmptyState(
                           icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat kalender',
-                          message: _error!,
+                          message: month.value!.error!,
                           action: OutlinedButton(
-                            onPressed: _load,
+                            onPressed: _reload,
                             child: const Text('Coba lagi'),
                           ),
                         ),

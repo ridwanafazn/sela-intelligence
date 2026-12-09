@@ -38,6 +38,20 @@ final consentNeededProvider = FutureProvider.autoDispose<bool?>((ref) async {
   }
 });
 
+/// Saves that the person is of age and agreed to the terms shown in the app.
+/// Used by the dialog below and right after registering.
+final saveConsentProvider =
+    Provider.autoDispose<Future<PrivacyPreferences> Function()>(
+      (ref) =>
+          () => ref
+              .read(accountRepositoryProvider)
+              .acceptConsents(
+                adultConfirmed: true,
+                termsVersion: termsVersion,
+                privacyVersion: privacyVersion,
+              ),
+    );
+
 /// Asks for the age confirmation and the terms. Returns the saved preferences,
 /// or null when the person backs out or saving fails (the message is shown).
 Future<PrivacyPreferences?> askConsent(
@@ -113,13 +127,7 @@ Future<PrivacyPreferences?> askConsent(
     return null;
   }
   try {
-    final preferences = await ref
-        .read(accountRepositoryProvider)
-        .acceptConsents(
-          adultConfirmed: true,
-          termsVersion: termsVersion,
-          privacyVersion: privacyVersion,
-        );
+    final preferences = await ref.read(saveConsentProvider)();
     ref.invalidate(consentNeededProvider);
     return preferences;
   } on ApiException catch (error) {

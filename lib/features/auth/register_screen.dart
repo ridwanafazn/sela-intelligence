@@ -10,7 +10,6 @@ import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../privacy/consent.dart';
-import '../profile/account_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -100,13 +99,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       // Best effort: if this fails the home screen asks again, and the server
       // keeps AI features closed until it is saved.
       try {
-        await ref
-            .read(accountRepositoryProvider)
-            .acceptConsents(
-              adultConfirmed: true,
-              termsVersion: termsVersion,
-              privacyVersion: privacyVersion,
-            );
+        await ref.read(saveConsentProvider)();
       } catch (_) {}
       if (mounted) {
         context.go('/journal');
