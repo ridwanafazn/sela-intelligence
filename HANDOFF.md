@@ -30,6 +30,20 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
+## 2026-12-09: browser test and the 1.6.1 release build
+
+- A35 unplugged, so the tracker was tried in Flutter web (release build served on
+  8095, dev proxy 8081, local API 18080 on a scratch database `sela_browser`,
+  fake AI, test account made by script). Checked: Vape icon, "Tampilkan jumlah
+  hari" label, create, urge, "Mulai lagi" (count 1, history kept), hidden day
+  count ("Hitungan disembunyikan."), archive. No console errors.
+- Companion wording could not be judged there (fake AI); it still needs one real
+  question once the phone is back.
+- `1.6.1+17` APK built and signed with the release key (certificate SHA-256
+  matches `docs/release/apk-install.md`). Notes: `build/release/notes-1.6.1.md`.
+  Not published until the owner says so. The phone has the 1.6.0 test build, so
+  the release has to be 1.6.1 for the in-app update check to see it.
+
 ## 2026-12-09: tracker deployed to VPS staging, tried on the A35
 
 - Server: image `sela-server:vps-960d4f7` (branch `feat/tracker`, built locally,
