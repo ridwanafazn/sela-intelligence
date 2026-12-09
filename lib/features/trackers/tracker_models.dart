@@ -5,7 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 /// ours. The adult-content label stays neutral on purpose.
 enum TrackerKind {
   smoking('smoking', 'Rokok', Symbols.smoking_rooms_rounded),
-  vaping('vaping', 'Vape', Symbols.vaping_rooms_rounded),
+  vaping('vaping', 'Vape', Symbols.cloud_rounded),
   alcohol('alcohol', 'Alkohol', Symbols.local_bar_rounded),
   gambling('gambling', 'Judi online', Symbols.casino_rounded),
   adultContent('adult_content', 'Konten dewasa', Symbols.lock_rounded),

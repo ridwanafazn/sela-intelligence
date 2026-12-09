@@ -49,9 +49,10 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
   the switch on, delete tracker with confirmation. No crash in logcat.
 - Cleaned up afterwards: test tracker and test conversation deleted, switch back
   to off.
-- Seen, not fixed: the Companion repeats raw words from the context block
-  ("social_media", "slip", "reduce"); Rokok and Vape share one icon; "Tampilkan
-  hitungan" is offered for a tracker whose goal is to reduce.
+- Fixed after the A35 check (server `c67d454` deployed, APK `1.6.0+16` built,
+  not yet installed because the phone was not connected): the Companion block uses
+  plain words (no `social_media`, `reduce`, "slip"), Vape has its own icon, and
+  the switch reads "Tampilkan jumlah hari".
 - Not done on the A35: the "Mulai lagi" flow, archive, the care note for
   alcohol/drugs, a hidden count, text scale, reboot.
 

@@ -242,7 +242,7 @@ class _TrackerCreateScreenState extends ConsumerState<TrackerCreateScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Tampilkan hitungan',
+                                  'Tampilkan jumlah hari',
                                   style: theme.textTheme.titleMedium,
                                 ),
                                 const SizedBox(height: 2),

@@ -116,7 +116,7 @@ class TrackerDetailScreen extends ConsumerWidget {
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Tampilkan hitungan'),
+                title: const Text('Tampilkan jumlah hari'),
                 value: showDays,
                 onChanged: (value) => setState(() => showDays = value),
               ),
