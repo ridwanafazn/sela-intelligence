@@ -50,13 +50,13 @@ berarti:
 | 9 | Sesi dan perangkat (`sessions_screen`) | tidak lagi (`sessions_controller`, 5 tes) | selesai |
 | 10 | Lupa password (`forgot_password_screen`) | tidak lagi (lewat `AuthController`; flag tombol tetap lokal) | selesai |
 | 11 | Profil (`profile_screen`, `profile_edit_screen`) | tidak lagi (`entitlementProvider`, `exportDataProvider`, 3 tes) | selesai |
-| 12 | Jurnal: detail (`journal_detail_screen`) | ya | belum |
+| 12 | Jurnal: detail (`journal_detail_screen`) | tidak lagi (`journal_detail_controller`, 9 tes) | selesai |
 | 13 | Jurnal: analisis (`journal_analysis_screen`) | ya | belum |
-| 14 | Jurnal: kalender dan tempel (`journal_calendar_screen`, `journal_paste_screen`) | ya | belum |
+| 14 | Jurnal: kalender dan tempel (`journal_calendar_screen`, `journal_paste_screen`) | tidak lagi (`journalMonthProvider`, `savePastedEntryProvider`, 5 tes) | selesai |
 | 15 | Jurnal: beranda (`journal_list_screen`) | sebagian (controller sudah ada) | belum |
 | 16 | Companion (`companion_screen`) | ya | belum |
 | 17 | Jurnal: editor (`journal_editor_screen`) | ya | belum |
-| 18 | Daftar dan masuk (`register_screen`, `login_screen`) | lewat `authControllerProvider` | cek |
+| 18 | Daftar dan masuk (`register_screen`, `login_screen`) | tidak lagi (lewat `AuthController` dan `saveConsentProvider`) | selesai |
 | 19 | Pelacak (controller sudah ada) | tidak | selesai |
 | 20 | Daftar memory (controller sudah ada) | tidak | selesai |
 
@@ -64,8 +64,8 @@ berarti:
 
 | # | Pekerjaan | Status |
 |---|---|---|
-| P1 | Ukur dasar di A35 (start dingin, jank, memori) sebelum mengubah apa pun | belum |
-| P2 | APK: buang `x86_64`, bangun dengan `--target-platform android-arm,android-arm64` | belum |
+| P1 | Ukur dasar di A35 (start dingin, memori) sebelum mengubah apa pun | selesai: start dingin 351 sampai 883 ms (5 kali, rata-rata sekitar 630 ms), PSS 129 MB. Jank belum diukur karena butuh aplikasi terbuka (PIN) |
+| P2 | APK: buang `x86_64`, bangun dengan `--target-platform android-arm,android-arm64` | selesai: 78,9 MB menjadi 48,2 MB (turun 39%). `abiFilters` saja tidak berfungsi (ditimpa plugin Flutter); yang bekerja adalah flag build ditambah `packaging.jniLibs.excludes` di `build.gradle.kts` |
 | P3 | `.select` di setiap watcher yang hanya membaca satu field | belum |
 | P4 | `const` dan lint terkait, `RepaintBoundary` dan `shouldRepaint` pada kanvas graf | belum |
 | P5 | Ukur ulang dan bandingkan | belum |
