@@ -4,15 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
+import 'memory_detail_controller.dart';
 import 'memory_labels.dart';
-import 'memory_models.dart';
-import 'memory_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -26,101 +23,25 @@ class MemoryDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
-  MemoryDetail? _memory;
-  bool _loading = true;
-  bool _working = false;
-  String? _error;
-
-  /// True once this memory changed here, so the list reloads on return.
-  bool _changed = false;
-
-  /// The record on screen. A correction replaces the memory with a new one, so
-  /// later actions must use its id, not the id the screen was opened with.
-  String get _currentId {
-    final id = _memory?.id;
-    return id == null || id.isEmpty ? widget.memoryId : id;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final memory = await ref
-          .read(memoryRepositoryProvider)
-          .get(widget.memoryId);
-      if (mounted) {
-        setState(() => _memory = memory);
-      }
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat memory.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
+  MemoryDetailController get _controller =>
+      ref.read(memoryDetailProvider(widget.memoryId).notifier);
 
   Future<void> _feedback(String action, {String? correctedContent}) async {
-    setState(() => _working = true);
-    try {
-      final updated = await ref
-          .read(memoryRepositoryProvider)
-          .feedback(
-            id: _currentId,
-            action: action,
-            correctedContent: correctedContent,
-          );
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _memory = updated;
-        _changed = true;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            action == 'correct'
-                ? 'Memory dikoreksi.'
-                : action == 'reject'
-                ? 'Memory ditolak.'
-                : 'Memory dikonfirmasi.',
-          ),
-        ),
-      );
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _working = false);
-      }
+    final message = await _controller.feedback(
+      action,
+      correctedContent: correctedContent,
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
   Future<void> _correct() async {
-    final memory = _memory;
+    final memory = ref
+        .read(memoryDetailProvider(widget.memoryId))
+        .value
+        ?.memory;
     if (memory == null) {
       return;
     }
@@ -156,27 +77,30 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     if (confirmed != true) {
       return;
     }
-    setState(() => _working = true);
-    try {
-      await ref.read(memoryRepositoryProvider).delete(_currentId);
-      if (mounted) {
-        context.pop(true);
-      }
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-        setState(() => _working = false);
-      }
+    final error = await _controller.delete();
+    if (!mounted) {
+      return;
+    }
+    if (error == null) {
+      context.pop(true);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final memory = _memory;
+    final async = ref.watch(memoryDetailProvider(widget.memoryId));
+    final loading = async.isLoading;
+    final state = async.value ?? const MemoryDetailState();
+    final memory = state.memory;
+    final error = state.error;
+    final working = state.working;
+    final changed = state.changed;
     return PopScope<bool>(
-      canPop: !_changed,
+      canPop: !changed,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
           context.pop(true);
@@ -195,7 +119,7 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                       SoftIconButton(
                         icon: AppIcons.arrowBack,
                         tooltip: 'Kembali',
-                        onPressed: () => context.pop(_changed),
+                        onPressed: () => context.pop(changed),
                       ),
                       const Spacer(),
                       if (memory != null)
@@ -203,24 +127,24 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                           icon: AppIcons.delete,
                           tooltip: 'Hapus',
                           danger: true,
-                          onPressed: _working ? null : _delete,
+                          onPressed: working ? null : _delete,
                         ),
                     ],
                   ),
                 ),
                 Expanded(
-                  child: _loading
+                  child: loading
                       ? const Center(child: CircularProgressIndicator())
-                      : _error != null
+                      : error != null
                       ? Center(
                           child: SoftCard(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(_error!, textAlign: TextAlign.center),
+                                Text(error, textAlign: TextAlign.center),
                                 const SizedBox(height: 12),
                                 OutlinedButton(
-                                  onPressed: _load,
+                                  onPressed: _controller.reload,
                                   child: const Text('Coba lagi'),
                                 ),
                               ],
@@ -271,20 +195,20 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                               children: [
                                 FilledButton.icon(
                                   onPressed:
-                                      _working || memory.status == 'active'
+                                      working || memory.status == 'active'
                                       ? null
                                       : () => _feedback('confirm'),
                                   icon: const Icon(AppIcons.check, size: 16),
                                   label: const Text('Konfirmasi'),
                                 ),
                                 OutlinedButton.icon(
-                                  onPressed: _working ? null : _correct,
+                                  onPressed: working ? null : _correct,
                                   icon: const Icon(AppIcons.edit, size: 16),
                                   label: const Text('Koreksi'),
                                 ),
                                 OutlinedButton.icon(
                                   onPressed:
-                                      _working || memory.status == 'rejected'
+                                      working || memory.status == 'rejected'
                                       ? null
                                       : () => _feedback('reject'),
                                   icon: const Icon(AppIcons.close, size: 16),
