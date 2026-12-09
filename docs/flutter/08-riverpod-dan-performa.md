@@ -71,7 +71,7 @@ berarti:
 | P2 | APK: buang `x86_64`, bangun dengan `--target-platform android-arm,android-arm64` | selesai: 78,9 MB menjadi 48,2 MB (turun 39%). `abiFilters` saja tidak berfungsi (ditimpa plugin Flutter); yang bekerja adalah flag build ditambah `packaging.jniLibs.excludes` di `build.gradle.kts` |
 | P3 | `.select` di setiap watcher yang hanya membaca satu field | selesai: daftar jurnal di beranda hanya dibangun ulang saat ringkasan tema atau jendelanya berubah. Watcher lain memakai hampir seluruh field-nya, jadi `.select` tidak menghemat apa pun di sana |
 | P4 | `const` dan lint terkait, `RepaintBoundary` dan `shouldRepaint` pada kanvas graf | selesai: `flutter analyze` bersih dengan lint `prefer_const`; kanvas graf dibungkus `RepaintBoundary`, `shouldRepaint` sudah membandingkan sisi. Layout graf tidak di-memo: ia hanya dihitung saat state berubah, bukan saat digeser |
-| P5 | Ukur ulang dan bandingkan | ukuran APK sudah (48,2 MB); start dingin dan memori **menunggu izin memasang build ini di A35** |
+| P5 | Ukur ulang dan bandingkan | selesai (A35, `install -r`, kunci sama): start dingin 1211 (pertama setelah pasang), 635, 432, 410, 548 ms, median 548 dibanding 643 sebelumnya, selisihnya masih dalam derau. PSS 149 MB dibanding 129 MB: tidak sebanding, keadaan aplikasi saat ukur tidak sama (belum dibuka dengan PIN). Migrasi Riverpod tidak dimaksudkan mempercepat; yang nyata hanya APK 48,2 MB |
 | P6 | Server: tinjau query dan indeks pada endpoint panas | nanti (di luar tahap ini) |
 
 Di luar cakupan: memperbarui 23 paket yang punya versi lebih baru (perubahan
