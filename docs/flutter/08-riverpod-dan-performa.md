@@ -47,8 +47,8 @@ berarti:
 | 6 | Memory: detail (`memory_detail_screen`) | tidak lagi (`memory_detail_controller`, 7 tes) | selesai |
 | 7 | Memory: graf (`memory_graph_screen`) | tidak lagi (`memory_graph_controller`, 3 tes) | selesai |
 | 8 | Tema: detail (`theme_detail_screen`) | tidak lagi (`theme_detail_controller`, 11 tes) | selesai |
-| 9 | Sesi dan perangkat (`sessions_screen`) | ya | belum |
-| 10 | Lupa password (`forgot_password_screen`) | ya | belum |
+| 9 | Sesi dan perangkat (`sessions_screen`) | tidak lagi (`sessions_controller`, 5 tes) | selesai |
+| 10 | Lupa password (`forgot_password_screen`) | tidak lagi (lewat `AuthController`; flag tombol tetap lokal) | selesai |
 | 11 | Profil (`profile_screen`, `profile_edit_screen`) | ya | belum |
 | 12 | Jurnal: detail (`journal_detail_screen`) | ya | belum |
 | 13 | Jurnal: analisis (`journal_analysis_screen`) | ya | belum |

@@ -116,6 +116,21 @@ class AuthController extends Notifier<AuthState> {
     return ref.read(authRepositoryProvider).requestEmailVerification();
   }
 
+  /// Asks for a password reset mail. The screen shows an [ApiException].
+  Future<void> requestPasswordReset(String email) {
+    return ref.read(authRepositoryProvider).requestPasswordReset(email);
+  }
+
+  /// Sets the new password with the token from the mail.
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) {
+    return ref
+        .read(authRepositoryProvider)
+        .confirmPasswordReset(token: token, newPassword: newPassword);
+  }
+
   /// The server refused the session (a 401 after a refresh). Signing out is
   /// right, but wiping the phone is not when entries or tracker events were
   /// never sent: they exist only here. With unsent work the store and the

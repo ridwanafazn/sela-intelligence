@@ -4,14 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_models.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
+import 'sessions_controller.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -23,62 +22,17 @@ class SessionsScreen extends ConsumerStatefulWidget {
 }
 
 class _SessionsScreenState extends ConsumerState<SessionsScreen> {
-  List<AuthSession> _sessions = const [];
-  bool _loading = true;
-  bool _working = false;
-  String? _error;
+  SessionsController get _controller => ref.read(sessionsProvider.notifier);
 
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final sessions = await ref.read(authRepositoryProvider).listSessions();
-      if (mounted) {
-        setState(() => _sessions = sessions);
-      }
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat sesi.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+  void _say(String? message) {
+    if (message != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
   Future<void> _revoke(AuthSession session) async {
-    setState(() => _working = true);
-    try {
-      await ref.read(authRepositoryProvider).revokeSession(session.id);
-      await _load();
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _working = false);
-      }
-    }
+    _say(await _controller.revoke(session));
   }
 
   Future<void> _revokeOthers() async {
@@ -102,25 +56,17 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
     if (confirmed != true) {
       return;
     }
-    setState(() => _working = true);
-    try {
-      await ref.read(authRepositoryProvider).revokeOtherSessions();
-      await _load();
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _working = false);
-      }
-    }
+    _say(await _controller.revokeOthers());
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final async = ref.watch(sessionsProvider);
+    final loading = async.isLoading;
+    final state = async.value ?? const SessionsState();
+    final error = state.error;
+    final working = state.working;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(
@@ -145,16 +91,16 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                 ),
               ),
               Expanded(
-                child: _loading
+                child: loading
                     ? const Center(child: CircularProgressIndicator())
-                    : _error != null
+                    : error != null
                     ? Center(
                         child: EmptyState(
                           icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat sesi',
-                          message: _error!,
+                          message: error,
                           action: OutlinedButton(
-                            onPressed: _load,
+                            onPressed: _controller.reload,
                             child: const Text('Coba lagi'),
                           ),
                         ),
@@ -175,7 +121,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          for (final session in _sessions)
+                          for (final session in state.sessions)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: SoftCard(
@@ -209,7 +155,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                                         const Spacer(),
                                         if (!session.current && session.active)
                                           TextButton(
-                                            onPressed: _working
+                                            onPressed: working
                                                 ? null
                                                 : () => _revoke(session),
                                             child: const Text('Cabut'),
@@ -238,7 +184,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                             ),
                           const SizedBox(height: 10),
                           OutlinedButton.icon(
-                            onPressed: _working ? null : _revokeOthers,
+                            onPressed: working ? null : _revokeOthers,
                             icon: const Icon(AppIcons.logout, size: 18),
                             label: const Text('Keluar dari semua sesi lain'),
                           ),

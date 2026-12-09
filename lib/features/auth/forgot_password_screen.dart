@@ -49,7 +49,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       _error = null;
     });
     try {
-      await ref.read(authRepositoryProvider).requestPasswordReset(email);
+      await ref
+          .read(authControllerProvider.notifier)
+          .requestPasswordReset(email);
       if (mounted) {
         setState(() => _requested = true);
       }
@@ -79,7 +81,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
     try {
       await ref
-          .read(authRepositoryProvider)
+          .read(authControllerProvider.notifier)
           .confirmPasswordReset(token: token, newPassword: password);
       if (!mounted) {
         return;
