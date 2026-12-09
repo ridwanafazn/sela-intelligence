@@ -30,6 +30,30 @@ Last updated: 2026-12-09 (release 1.6.2; server 85d7ab3; tracker phases 0 to 4 d
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
+## 2026-12-09: release 1.6.2
+
+- Published `v1.6.2` (non-draft, latest) on `ridwanafazn/sela-intelligence`:
+  `SELA-1.6.2.apk` and `SELA.apk`, SHA-256 `59CA1343...FFB6CD` (matches what GitHub
+  reports), signed with the release key (`BCBABB81...FDDD`), `1.6.2+19`, commit
+  `08d1e74`. Notes: `build/release/notes-1.6.2.md`. The app change is internal
+  (phase 4 lists); the Companion wording fix is server side and already live.
+- `gh release create` uploaded both files as a draft, then failed to publish
+  (TLS timeout). Fix: `gh release edit v1.6.2 --draft=false --latest`. The
+  `latest` API took about 20 seconds to follow.
+- Installed on the A35 with `adb install -r` (1.6.1+18 to 1.6.2+19, data kept).
+  Not done on the phone: the in-app "Pembaruan aplikasi" check, text scale 1.3 on
+  the lists, frame stats, reboot. The app locks itself with its PIN when it comes
+  back from the background, and the PIN is the owner's, so the app was not entered.
+  The update check is covered by `test/unit/app_update_test.dart` (4 pass) and the
+  public `latest` endpoint now reports v1.6.2.
+- Done locally instead (scratch database, test account, real model, dropped
+  afterwards): alcohol tracker shows "Berhenti mendadak dari alkohol bisa
+  berbahaya..."; one Companion question after a restart with the tracker switch
+  on got an answer in one voice (aku, kamu), no shame, no "back to zero".
+- Open: F29 (High, a sign-out wipe after a long offline stretch) was not in the
+  recaps and is still open; F24, F13; `resources.json` review (the flag only
+  logs a warning at startup, it changes nothing else at runtime).
+
 ## 2026-12-09: live evaluation of companion/v4, and a read-only A35 check of phase 4
 
 - Server branch `test/live-habit-eval` (commit `b2c1258`, not merged): a
