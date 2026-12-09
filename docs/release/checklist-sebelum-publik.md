@@ -4,7 +4,7 @@ Dibuat 2026-12-09. File ini untuk Anda review dan perbarui. Isi kolom **Status**
 dengan: `belum`, `berjalan`, `selesai`, atau `ditolak`. Isi **Tanggal** dan
 **Oleh** saat mengubah status.
 
-Rilis saat ini: v1.6.3 (beta tertutup, terbit 2026-12-09, berisi F29 dan F24). Server di VPS: `85d7ab3`. Pintu persetujuan di server (`6becee9`) belum di-deploy.
+Rilis saat ini: v1.6.3 (beta tertutup, terbit 2026-12-09, berisi F29 dan F24). Server di VPS: `6becee9`, pintu persetujuan menyala (di-deploy 2026-12-09).
 
 ## A. Tinjauan sumber krisis (tugas 3)
 
@@ -22,7 +22,7 @@ menyatakan nomor di bawah benar; peninjau yang mengonfirmasi dari sumber resmi.
 | A4 | Entri `en-US` (988) | `call or text 988` | Direktori 988 Lifeline resmi. Hanya bila ada pengguna AS | selesai | 2026-12-09 | Anda | Dicek dari sumber, `true` |
 | A5 | Entri `en` dan `default` | `findahelpline.com` | Buka tautan. Hanya bila ada pengguna di luar Indonesia | belum (tidak perlu sekarang) | | | |
 | A6 | Set `reviewed: true`, tulis peninjau dan tanggal di `notes` tiap locale yang ditinjau | | | selesai | 2026-12-09 | Claude | `id-ID` dan `en-US`, commit `a6dbc9e` |
-| A7 | Deploy ulang server | | Ikut deploy server saat pintu persetujuan dinyalakan (lihat B5) | menunggu | | | Hanya mengubah log awal |
+| A7 | Deploy ulang server | | Ikut deploy B5 | selesai | 2026-12-09 | Claude | Log awal kini hanya memperingatkan `en` dan `default` |
 
 ## B. F24: persetujuan usia dan syarat (tugas 4)
 
@@ -35,7 +35,7 @@ diuji di browser dengan server lokal. Belum dirilis dan belum di-deploy.
 | B2 | Teks syarat dan privasi final | Versi sekarang `2026-11-21`. Perlu teks final dan idealnya ditinjau pihak hukum | selesai | 2026-12-09 | Anda | Teks sementara dari Claude sudah Anda cek dan setujui. Dialog masih bertuliskan "belum ditinjau pihak hukum" (ubah bila perlu) |
 | B3 | Blokir fitur AI di server tanpa persetujuan | Ya (disarankan), atau hanya di aplikasi | selesai | 2026-12-09 | Anda | Ya, di server |
 | B4 | Kode: tanya saat daftar, blokir di server | Dikerjakan Claude | selesai | 2026-12-09 | Claude | Daftar, kartu di beranda, dialog saat Companion ditolak. Insight dan analisis jurnal juga membuka dialog |
-| B5 | Nyalakan pintu di server (`REQUIRE_CONSENT_FOR_AI=true`) | 1.6.3 sudah terbit. Tinggal: pasang di HP Anda, lalu minta Claude deploy server (butuh izin Anda) | menunggu | 2026-12-09 | | Rilis 1.6.3 selesai |
+| B5 | Nyalakan pintu di server (`REQUIRE_CONSENT_FOR_AI=true`) | 1.6.3 sudah terbit. Tinggal: pasang di HP Anda, lalu minta Claude deploy server (butuh izin Anda) | selesai | 2026-12-09 | Claude | Di-deploy atas izin Anda. Sehat, tanpa galat. Cabut: `REQUIRE_CONSENT_FOR_AI=false` |
 
 ## C. F29: kehilangan tulisan offline (temuan tambahan, prioritas Tinggi)
 

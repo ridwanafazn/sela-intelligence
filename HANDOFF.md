@@ -1,6 +1,6 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 85d7ab3 deployed, 6becee9 on main with the consent gate, not deployed)
+Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 6becee9 deployed with the consent gate on)
 
 ## 2026-12-09: habit tracker, phase 0
 
@@ -30,7 +30,26 @@ Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 85d7ab3 deploye
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
-## 2026-12-09: F29, F24 and the crisis-resource review (app released as 1.6.3, server gate not deployed)
+## 2026-12-09: consent gate deployed
+
+- Owner installed 1.6.3 on the A35 and said to deploy. Built `sela-server:vps`
+  from `6becee9` (`VERSION=6becee9`), `docker save | gzip | ssh docker load`,
+  `docker compose -f compose.vps.yml up -d --no-build`. api, worker and scheduler
+  healthy, migration 28 (no new migration), no ERROR logs, unauthenticated AI
+  routes answer 401. The old image is kept on the VPS as `sela-server:prev-85d7ab3`
+  (rollback: `docker tag sela-server:prev-85d7ab3 sela-server:vps`, then `up -d --no-build`).
+- `REQUIRE_CONSENT_FOR_AI` is not set in `.env.vps`, so the default (true) applies.
+  To switch the gate off without a deploy: add `REQUIRE_CONSENT_FOR_AI=false`
+  and recreate the containers.
+- Not checked on production with a real account (that would need a test
+  account there). The gate was verified by integration tests and a local
+  browser run. Owner phone check: an account that has not agreed should see the
+  home card and a Companion refusal that opens the dialog.
+- The startup log still warns that `en` and `default` crisis resources are
+  unreviewed (A5, not needed for Indonesian users). The VPS git checkout is
+  still at `592c7a6` with hand-edited files; the running image does not depend on it.
+
+## 2026-12-09: F29, F24 and the crisis-resource review (app released as 1.6.3)
 
 Decisions from the owner: minimum age **17**; the terms and privacy text is an
 interim plain-language summary written by Claude (versions stay `2026-11-21`,
