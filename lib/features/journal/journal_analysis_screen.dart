@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/gradient_button.dart';
@@ -12,8 +10,7 @@ import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../privacy/consent.dart';
-import 'journal_analysis_models.dart';
-import 'journal_analysis_repository.dart';
+import 'journal_analysis_controller.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -28,147 +25,16 @@ class JournalAnalysisScreen extends ConsumerStatefulWidget {
 }
 
 class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
-  JournalAnalysis? _analysis;
-  bool _loading = true;
-  bool _requesting = false;
-  String? _error;
-  String? _statusMessage;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final analysis = await ref
-          .read(journalAnalysisRepositoryProvider)
-          .get(widget.journalId);
-      if (mounted) {
-        setState(() => _analysis = analysis);
-      }
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat analisis.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
+  JournalAnalysisController get _controller =>
+      ref.read(journalAnalysisProvider(widget.journalId).notifier);
 
   Future<void> _request() async {
-    setState(() {
-      _requesting = true;
-      _statusMessage = 'Menyiapkan analisis...';
-    });
-    try {
-      final accepted = await ref
-          .read(journalAnalysisRepositoryProvider)
-          .request(widget.journalId);
-      if (!mounted) {
-        return;
+    final result = await _controller.request();
+    if (result == AnalysisRequestResult.needsConsent && mounted) {
+      final saved = await askConsent(context, ref);
+      if (saved != null && mounted) {
+        _controller.consentSaved();
       }
-      setState(() => _statusMessage = 'Menganalisis jurnal...');
-      await _poll(accepted.jobId);
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _requesting = false;
-        _statusMessage = error.isConflict
-            ? 'Analisis untuk jurnal ini sudah ada, atau jurnalnya belum diterbitkan.'
-            : error.userMessage;
-      });
-      if (error.isConsentRequired) {
-        final saved = await askConsent(context, ref);
-        if (saved != null && mounted) {
-          setState(() => _statusMessage = 'Tersimpan. Minta analisis lagi.');
-        }
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _requesting = false;
-          _statusMessage = 'Tidak bisa meminta analisis.';
-        });
-      }
-    }
-  }
-
-  Future<void> _poll(String jobId) async {
-    final repository = ref.read(journalAnalysisRepositoryProvider);
-    for (var attempt = 0; attempt < 60; attempt++) {
-      if (!mounted) {
-        return;
-      }
-      try {
-        final job = await repository.job(jobId);
-        if (!mounted) {
-          return;
-        }
-        if (job.status == 'completed') {
-          setState(() {
-            _requesting = false;
-            _statusMessage = null;
-          });
-          if (job.outcome == 'analysis_created') {
-            await _load();
-          } else {
-            setState(() {
-              _statusMessage = switch (job.outcome) {
-                'budget_exhausted' => 'Kuota AI untuk periode ini sudah habis. Coba lagi setelah kuota direset.',
-                'journal_changed' => 'Jurnal sudah berubah atau dihapus. Minta analisis baru dari jurnal yang tersimpan.',
-                'insufficient_evidence' => 'Jurnal ini belum punya cukup isi untuk dianalisis. Tambahkan lebih banyak detail, lalu coba lagi.',
-                _ => 'Belum ada cukup konteks untuk analisis.',
-              };
-            });
-          }
-          return;
-        }
-        if (job.status == 'failed') {
-          setState(() {
-            _requesting = false;
-            _statusMessage = 'Analisis gagal dibuat. Coba lagi.';
-          });
-          return;
-        }
-        await Future<void>.delayed(
-          Duration(seconds: job.retryAfterSeconds.clamp(1, 5)),
-        );
-      } on ApiException catch (error) {
-        if (mounted) {
-          setState(() {
-            _requesting = false;
-            _statusMessage = error.userMessage;
-          });
-        }
-        return;
-      } catch (_) {
-        await Future<void>.delayed(const Duration(seconds: 2));
-      }
-    }
-    if (mounted) {
-      setState(() {
-        _requesting = false;
-        _statusMessage = 'Analisis masih diproses. Muat ulang sebentar lagi.';
-      });
     }
   }
 
@@ -195,26 +61,23 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
     if (confirmed != true) {
       return;
     }
-    try {
-      await ref
-          .read(journalAnalysisRepositoryProvider)
-          .delete(widget.journalId);
-      if (mounted) {
-        setState(() => _analysis = null);
-      }
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
+    final error = await _controller.delete();
+    if (error != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final analysis = _analysis;
-    final canRequest = !_requesting && (analysis == null || analysis.stale);
+    final async = ref.watch(journalAnalysisProvider(widget.journalId));
+    final state = async.value ?? const JournalAnalysisState();
+    final loading = async.isLoading || state.loading;
+    final analysis = state.analysis;
+    final error = state.error;
+    final requesting = state.requesting;
+    final canRequest = !requesting && (analysis == null || analysis.stale);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(
@@ -238,22 +101,22 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                         icon: AppIcons.delete,
                         tooltip: 'Hapus analisis',
                         danger: true,
-                        onPressed: _requesting ? null : _delete,
+                        onPressed: requesting ? null : _delete,
                       ),
                   ],
                 ),
               ),
               Expanded(
-                child: _loading
+                child: loading
                     ? const Center(child: CircularProgressIndicator())
-                    : _error != null
+                    : error != null
                     ? Center(
                         child: EmptyState(
                           icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat analisis',
-                          message: _error!,
+                          message: error,
                           action: OutlinedButton(
-                            onPressed: _load,
+                            onPressed: _controller.reload,
                             child: const Text('Coba lagi'),
                           ),
                         ),
@@ -379,13 +242,13 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                 ),
                               ),
                           ],
-                          if (_statusMessage != null) ...[
+                          if (state.statusMessage != null) ...[
                             const SizedBox(height: 12),
                             SoftCard(
                               color: AppColors.accentSoft,
                               child: Row(
                                 children: [
-                                  if (_requesting)
+                                  if (requesting)
                                     const SizedBox(
                                       width: 16,
                                       height: 16,
@@ -402,7 +265,7 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      _statusMessage!,
+                                      state.statusMessage!,
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(height: 1.4),
                                     ),
@@ -413,13 +276,13 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
                           ],
                           const SizedBox(height: 18),
                           GradientButton(
-                            label: _requesting
+                            label: requesting
                                 ? 'Menganalisis...'
                                 : analysis == null
                                 ? 'Minta analisis'
                                 : 'Minta analisis terbaru',
                             icon: AppIcons.sparkle,
-                            loading: _requesting,
+                            loading: requesting,
                             onPressed: canRequest ? _request : null,
                           ),
                           if (analysis != null) ...[

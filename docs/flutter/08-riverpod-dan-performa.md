@@ -51,7 +51,7 @@ berarti:
 | 10 | Lupa password (`forgot_password_screen`) | tidak lagi (lewat `AuthController`; flag tombol tetap lokal) | selesai |
 | 11 | Profil (`profile_screen`, `profile_edit_screen`) | tidak lagi (`entitlementProvider`, `exportDataProvider`, 3 tes) | selesai |
 | 12 | Jurnal: detail (`journal_detail_screen`) | tidak lagi (`journal_detail_controller`, 9 tes) | selesai |
-| 13 | Jurnal: analisis (`journal_analysis_screen`) | ya | belum |
+| 13 | Jurnal: analisis (`journal_analysis_screen`) | tidak lagi (`journal_analysis_controller`, 8 tes) | selesai |
 | 14 | Jurnal: kalender dan tempel (`journal_calendar_screen`, `journal_paste_screen`) | tidak lagi (`journalMonthProvider`, `savePastedEntryProvider`, 5 tes) | selesai |
 | 15 | Jurnal: beranda (`journal_list_screen`) | sebagian (controller sudah ada) | belum |
 | 16 | Companion (`companion_screen`) | ya | belum |
