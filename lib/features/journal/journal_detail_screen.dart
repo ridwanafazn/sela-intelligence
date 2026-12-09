@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,20 +5,16 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_icons.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../companion/companion_draft.dart';
 import '../themes/theme_models.dart';
-import '../themes/theme_repository.dart';
 import '../themes/theme_widgets.dart';
+import 'journal_detail_controller.dart';
 import 'journal_models.dart';
-import 'journal_revision.dart';
 import 'journal_templates.dart';
-import 'offline_journal_repository.dart';
 
 class JournalDetailScreen extends ConsumerStatefulWidget {
   const JournalDetailScreen({super.key, required this.entryId});
@@ -33,87 +27,16 @@ class JournalDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
-  JournalEntry? _entry;
+  JournalDetailController get _controller =>
+      ref.read(journalDetailProvider(widget.entryId).notifier);
 
-  /// Null where themes are not available, which hides the section.
-  List<ThemeRef>? _themes;
-  bool _loading = true;
-  bool _tagging = false;
-  String? _error;
+  JournalDetailState get _state =>
+      ref.read(journalDetailProvider(widget.entryId)).value ??
+      const JournalDetailState();
 
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-  }
+  JournalEntry? get _entry => _state.entry;
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final entry = await ref
-          .read(journalRepositoryProvider)
-          .get(widget.entryId);
-      if (mounted) {
-        setState(() => _entry = entry);
-        unawaited(_loadThemes());
-      }
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat jurnal.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
-  String get _journalId => _entry!.remoteId ?? _entry!.id;
-
-  Future<void> _loadThemes() async {
-    final entry = _entry;
-    if (entry == null || entry.pendingSync || entry.conflict) {
-      setState(() => _themes = null);
-      return;
-    }
-    try {
-      final themes = await ref
-          .read(themeRepositoryProvider)
-          .forJournal(_journalId);
-      if (mounted) setState(() => _themes = themes);
-    } catch (_) {
-      if (mounted) setState(() => _themes = null);
-    }
-  }
-
-  /// Runs one theme change, then reads the entry's themes again.
-  Future<void> _tag(
-    Future<void> Function(ThemeRepository themes) change,
-  ) async {
-    if (_tagging) return;
-    setState(() => _tagging = true);
-    try {
-      await change(ref.read(themeRepositoryProvider));
-      ref.read(journalRevisionProvider.notifier).bump();
-      await _loadThemes();
-    } on ApiException catch (error) {
-      if (mounted) _say(error.userMessage);
-    } finally {
-      if (mounted) setState(() => _tagging = false);
-    }
-  }
+  List<ThemeRef>? get _themes => _state.themes;
 
   void _say(String message, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
@@ -124,32 +47,27 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
   }
 
   Future<void> _detach(ThemeRef theme) async {
-    final journalId = _journalId;
-    await _tag((themes) => themes.remove(journalId, theme.id));
+    final error = await _controller.detach(theme);
+    if (error != null) {
+      if (mounted) _say(error);
+      return;
+    }
     if (!mounted || (_themes?.any((t) => t.id == theme.id) ?? true)) return;
     _say(
       '"${theme.name}" dilepas dari tulisan ini.',
       action: SnackBarAction(
         label: 'Urungkan',
-        onPressed: () {
-          if (mounted) _tag((themes) => themes.add(journalId, theme.name));
+        onPressed: () async {
+          if (!mounted) return;
+          final error = await _controller.attach(theme.name);
+          if (error != null && mounted) _say(error);
         },
       ),
     );
   }
 
   Future<void> _attach() async {
-    var suggestions = const <String>[];
-    try {
-      final overview = await ref.read(themeRepositoryProvider).overview();
-      final attached = {
-        for (final theme in _themes ?? const <ThemeRef>[]) theme.id,
-      };
-      suggestions = [
-        for (final theme in overview.themes)
-          if (!attached.contains(theme.id)) theme.name,
-      ];
-    } catch (_) {}
+    final suggestions = await _controller.themeSuggestions();
     if (!mounted) return;
     final name = await askThemeName(
       context,
@@ -158,8 +76,8 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
       suggestions: suggestions,
     );
     if (name == null || !mounted) return;
-    final journalId = _journalId;
-    await _tag((themes) => themes.add(journalId, name));
+    final error = await _controller.attach(name);
+    if (error != null && mounted) _say(error);
   }
 
   Future<void> _edit() async {
@@ -169,7 +87,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
     }
     await context.push<bool>('/journal/${entry.id}/edit', extra: entry);
     // Autosave may have written even when the editor reports nothing.
-    if (mounted) await _load();
+    if (mounted) await _controller.reload();
   }
 
   Future<void> _delete() async {
@@ -200,23 +118,14 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
       return;
     }
 
-    try {
-      await ref
-          .read(journalRepositoryProvider)
-          .delete(id: entry.id, version: entry.version);
-      if (mounted) {
-        ref.read(journalRevisionProvider.notifier).bump();
-        context.pop(true);
-      }
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      _say(error.userMessage);
+    final result = await _controller.delete();
+    if (!mounted) {
+      return;
+    }
+    if (result.deleted) {
+      context.pop(true);
+    } else if (result.message != null) {
+      _say(result.message!);
     }
   }
 
@@ -236,7 +145,10 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final entry = _entry;
+    final async = ref.watch(journalDetailProvider(widget.entryId));
+    final state = async.value ?? const JournalDetailState();
+    final entry = state.entry;
+    final error = state.error;
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
@@ -264,9 +176,9 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
               ],
             ),
             Expanded(
-              child: _loading && entry == null
+              child: async.isLoading && entry == null
                   ? const Center(child: CircularProgressIndicator())
-                  : _error != null
+                  : error != null
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
@@ -275,13 +187,13 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                _error!,
+                                error,
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyMedium,
                               ),
                               const SizedBox(height: 14),
                               OutlinedButton(
-                                onPressed: _load,
+                                onPressed: _controller.reload,
                                 child: const Text('Coba lagi'),
                               ),
                             ],
@@ -291,7 +203,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                     )
                   : entry == null
                   ? const Center(child: Text('Jurnal tidak ditemukan.'))
-                  : _page(theme, entry),
+                  : _page(theme, entry, state),
             ),
           ],
         ),
@@ -299,9 +211,9 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
     );
   }
 
-  Widget _page(ThemeData theme, JournalEntry entry) {
+  Widget _page(ThemeData theme, JournalEntry entry, JournalDetailState state) {
     final synced = !entry.pendingSync && !entry.conflict;
-    final themes = _themes;
+    final themes = state.themes;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
       child: Column(
@@ -367,11 +279,11 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
                     selected: true,
                     showCheckmark: false,
                     tooltip: 'Lepas ${item.name}',
-                    onPressed: _tagging ? null : () => _detach(item),
+                    onPressed: state.tagging ? null : () => _detach(item),
                   ),
                 ActionChip(
                   label: const Text('+ topik'),
-                  onPressed: _tagging ? null : _attach,
+                  onPressed: state.tagging ? null : _attach,
                 ),
               ],
             ),
