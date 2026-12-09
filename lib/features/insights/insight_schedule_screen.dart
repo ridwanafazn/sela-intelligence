@@ -4,14 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/notifications/notification_service.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
-import 'insight_models.dart';
-import 'insight_repository.dart';
+import 'insight_schedule_controller.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -24,124 +20,25 @@ class InsightScheduleScreen extends ConsumerStatefulWidget {
 }
 
 class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
-  InsightSchedule? _schedule;
-  bool _loading = true;
-  bool _saving = false;
-  String? _error;
-  bool _enabled = false;
-  String _cadence = 'weekly';
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final schedule = await ref.read(insightRepositoryProvider).schedule();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _schedule = schedule;
-        _enabled = schedule.enabled;
-        _cadence = schedule.cadence ?? 'weekly';
-      });
-      await _syncReminder(schedule, requestPermission: false);
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat jadwal insight.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
+  InsightScheduleController get _controller =>
+      ref.read(insightScheduleProvider.notifier);
 
   Future<void> _save() async {
-    setState(() => _saving = true);
-    try {
-      final schedule = await ref
-          .read(insightRepositoryProvider)
-          .updateSchedule(
-            enabled: _enabled,
-            cadence: _enabled ? _cadence : null,
-          );
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _schedule = schedule;
-        _enabled = schedule.enabled;
-        _cadence = schedule.cadence ?? 'weekly';
-      });
-      await _syncReminder(schedule, requestPermission: schedule.enabled);
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            schedule.enabled
-                ? 'Jadwal insight disimpan.'
-                : 'Jadwal insight dimatikan.',
-          ),
-        ),
-      );
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _saving = false);
-      }
+    final message = await _controller.save();
+    if (message != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
-  }
-
-  Future<void> _syncReminder(
-    InsightSchedule schedule, {
-    required bool requestPermission,
-  }) async {
-    final notifications = ref.read(notificationServiceProvider);
-    if (!schedule.enabled || schedule.nextRunAt == null) {
-      await notifications.cancelInsightReminder();
-      return;
-    }
-    var allowed = true;
-    if (requestPermission) {
-      allowed = await notifications.requestPermission();
-    }
-    if (!allowed) {
-      await notifications.cancelInsightReminder();
-      return;
-    }
-    await notifications.scheduleInsightReminder(
-      at: schedule.nextRunAt!,
-      cadence: schedule.cadence ?? 'weekly',
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final schedule = _schedule;
+    final async = ref.watch(insightScheduleProvider);
+    final loading = async.isLoading;
+    final state = async.value ?? const InsightScheduleState();
+    final schedule = state.schedule;
+    final error = state.error;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(
@@ -163,18 +60,18 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                 ),
               ),
               Expanded(
-                child: _loading
+                child: loading
                     ? const Center(child: CircularProgressIndicator())
-                    : _error != null
+                    : error != null
                     ? Center(
                         child: SoftCard(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(_error!, textAlign: TextAlign.center),
+                              Text(error, textAlign: TextAlign.center),
                               const SizedBox(height: 12),
                               OutlinedButton(
-                                onPressed: _load,
+                                onPressed: _controller.reload,
                                 child: const Text('Coba lagi'),
                               ),
                             ],
@@ -212,7 +109,7 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        _enabled
+                                        state.enabled
                                             ? 'Insight dibuat otomatis sesuai jadwal.'
                                             : 'Tidak ada insight otomatis.',
                                         style: theme.textTheme.bodySmall
@@ -226,14 +123,13 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 Switch.adaptive(
-                                  value: _enabled,
-                                  onChanged: (value) =>
-                                      setState(() => _enabled = value),
+                                  value: state.enabled,
+                                  onChanged: _controller.setEnabled,
                                 ),
                               ],
                             ),
                           ),
-                          if (_enabled) ...[
+                          if (state.enabled) ...[
                             const SizedBox(height: 16),
                             SoftCard(
                               child: Column(
@@ -257,10 +153,9 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                                         icon: Icon(AppIcons.calendar),
                                       ),
                                     ],
-                                    selected: {_cadence},
-                                    onSelectionChanged: (selection) => setState(
-                                      () => _cadence = selection.first,
-                                    ),
+                                    selected: {state.cadence},
+                                    onSelectionChanged: (selection) =>
+                                        _controller.setCadence(selection.first),
                                   ),
                                 ],
                               ),
@@ -302,7 +197,7 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                               ),
                             ),
                           ],
-                          if (_enabled) ...[
+                          if (state.enabled) ...[
                             const SizedBox(height: 12),
                             Text(
                               'SELA mengirim pengingat lokal saat jadwal berikutnya tiba. '
@@ -315,9 +210,9 @@ class _InsightScheduleScreenState extends ConsumerState<InsightScheduleScreen> {
                           ],
                           const SizedBox(height: 20),
                           FilledButton(
-                            onPressed: _saving ? null : _save,
+                            onPressed: state.saving ? null : _save,
                             child: Text(
-                              _saving ? 'Menyimpan...' : 'Simpan jadwal',
+                              state.saving ? 'Menyimpan...' : 'Simpan jadwal',
                             ),
                           ),
                         ],
