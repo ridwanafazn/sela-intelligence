@@ -123,7 +123,7 @@ class _Compose extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            onTap: () => onWrite(),
+            onTap: onWrite,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
               child: Row(
@@ -135,7 +135,7 @@ class _Compose extends StatelessWidget {
                     ),
                   ),
                   FilledButton.icon(
-                    onPressed: () => onWrite(),
+                    onPressed: onWrite,
                     icon: const Icon(Icons.edit_outlined, size: 16),
                     label: const Text('Tulis'),
                   ),

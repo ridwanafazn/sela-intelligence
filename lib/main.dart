@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,9 +11,7 @@ import 'core/observability/telemetry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final telemetry = kReleaseMode
-      ? const NoopTelemetry()
-      : const DebugTelemetry();
+  const telemetry = kReleaseMode ? NoopTelemetry() : DebugTelemetry();
 
   FlutterError.onError = (details) {
     telemetry.recordError(

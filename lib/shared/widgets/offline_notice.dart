@@ -19,10 +19,13 @@ class OfflineNotice extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sync = ref.watch(syncControllerProvider);
-    if (!sync.offlineEnabled || sync.online) {
-      return const SizedBox.shrink();
-    }
+    // Only this answer matters here, not every tick of the sync state.
+    final offline = ref.watch(
+      syncControllerProvider.select(
+        (sync) => sync.offlineEnabled && !sync.online,
+      ),
+    );
+    if (!offline) return const SizedBox.shrink();
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

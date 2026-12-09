@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,7 +58,7 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
           .get(widget.entryId);
       if (mounted) {
         setState(() => _entry = entry);
-        _loadThemes();
+        unawaited(_loadThemes());
       }
     } on ApiException catch (error) {
       if (!mounted) {
@@ -140,7 +142,9 @@ class _JournalDetailScreenState extends ConsumerState<JournalDetailScreen> {
     var suggestions = const <String>[];
     try {
       final overview = await ref.read(themeRepositoryProvider).overview();
-      final attached = {for (final theme in _themes ?? const []) theme.id};
+      final attached = {
+        for (final theme in _themes ?? const <ThemeRef>[]) theme.id,
+      };
       suggestions = [
         for (final theme in overview.themes)
           if (!attached.contains(theme.id)) theme.name,

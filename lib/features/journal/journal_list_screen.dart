@@ -339,7 +339,9 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   }
 
   Widget _buildTopRow(ThemeData theme) {
-    final name = ref.watch(authControllerProvider).me?.profile.displayName;
+    final name = ref.watch(
+      authControllerProvider.select((auth) => auth.me?.profile.displayName),
+    );
     final who = name == null || name.trim().isEmpty ? '' : ', ${name.trim()}';
     return Row(
       children: [

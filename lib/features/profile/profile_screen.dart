@@ -297,19 +297,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             icon: AppIcons.translate,
                             label: 'Bahasa',
                             value: _languageLabel(me.profile.language),
-                            onTap: () => _editProfile(),
+                            onTap: _editProfile,
                           ),
                           _InfoRow(
                             icon: AppIcons.schedule,
                             label: 'Zona waktu',
                             value: me.profile.timezone,
-                            onTap: () => _editProfile(),
+                            onTap: _editProfile,
                           ),
                           _InfoRow(
                             icon: AppIcons.chat,
                             label: 'Gaya komunikasi',
                             value: _styleLabel(me.profile.communicationStyle),
-                            onTap: () => _editProfile(),
+                            onTap: _editProfile,
                           ),
                         ],
                       ),
@@ -346,7 +346,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             onTap: () => _push('/memories'),
                           ),
                           // A server from before trackers: no row, no error.
-                          if (ref.watch(trackersProvider).value?.supported !=
+                          if (ref.watch(
+                                trackersProvider.select(
+                                  (list) => list.value?.supported,
+                                ),
+                              ) !=
                               false)
                             _InfoRow(
                               icon: AppIcons.tracker,

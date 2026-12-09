@@ -57,12 +57,15 @@ void main() {
     );
 
     final online = await client.get('/memories');
-    expect((online.data as Map)['data']['content'], 'Cached memory');
+    expect((((online.data as Map)['data']) as Map)['content'], 'Cached memory');
 
     adapter.online = false;
     final offline = await client.get('/memories');
     expect(offline.statusMessage, 'OK (cached)');
-    expect((offline.data as Map)['data']['content'], 'Cached memory');
+    expect(
+      (((offline.data as Map)['data']) as Map)['content'],
+      'Cached memory',
+    );
     expect(adapter.calls, 2);
   });
 
