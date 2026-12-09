@@ -7,20 +7,15 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_icons.dart';
-import '../../core/api/api_exception.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/offline_notice.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/status_chip.dart';
-import '../journal/journal_models.dart';
-import '../journal/journal_revision.dart';
-import '../journal/offline_journal_repository.dart';
 import '../journal/widgets_home.dart';
 import '../themes/theme_models.dart';
-import '../themes/theme_repository.dart';
 import 'search_models.dart';
-import 'search_repository.dart';
+import 'search_screen_controller.dart';
 
 /// Entries first, filtered by words, status, and date; then whatever else
 /// matches among memories, insights, and analyses.
@@ -33,35 +28,11 @@ class SearchScreen extends ConsumerStatefulWidget {
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
-  final Set<String> _types = {'journals', 'memories', 'insights', 'analyses'};
   Timer? _debounce;
 
-  String? _status;
-  DateTimeRange? _range;
-
-  final List<JournalEntry> _entries = [];
-  String? _cursor;
-  bool _hasMore = false;
-  bool _loading = true;
-  String? _error;
-
-  List<SearchResult> _others = const [];
-  String? _othersError;
-  ThemeOverview? _overview;
-
-  /// Answers to older requests are dropped.
-  int _run = 0;
+  SearchScreenController get _search => ref.read(searchProvider.notifier);
 
   String get _query => _controller.text.trim();
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      _search();
-      _loadThemes();
-    });
-  }
 
   @override
   void dispose() {
@@ -70,106 +41,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
-  Future<void> _loadThemes() async {
-    ThemeOverview? overview;
-    try {
-      overview = await ref.read(themeRepositoryProvider).overview();
-    } catch (_) {}
-    if (mounted) setState(() => _overview = overview);
-  }
-
   void _onChanged(String _) {
     setState(() {});
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 400), _search);
-  }
-
-  Future<void> _search() async {
-    final run = ++_run;
-    setState(() {
-      _loading = true;
-      _error = null;
-      _othersError = null;
-    });
-    await Future.wait([_searchEntries(run), _searchOthers(run)]);
-    if (mounted && run == _run) setState(() => _loading = false);
-  }
-
-  Future<JournalPage> _page(String? cursor) {
-    String? day(DateTime? value) =>
-        value == null ? null : DateFormat('yyyy-MM-dd').format(value);
-    return ref
-        .read(journalRepositoryProvider)
-        .list(
-          cursor: cursor,
-          query: _query,
-          status: _status,
-          from: day(_range?.start),
-          to: day(_range?.end),
-        );
-  }
-
-  Future<void> _searchEntries(int run) async {
-    try {
-      final page = await _page(null);
-      if (!mounted || run != _run) return;
-      setState(() {
-        _entries
-          ..clear()
-          ..addAll(page.items);
-        _cursor = page.nextCursor;
-        _hasMore = page.hasMore;
-      });
-    } on ApiException catch (error) {
-      if (mounted && run == _run) setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted && run == _run) {
-        setState(() => _error = 'Tidak bisa mencari.');
-      }
-    }
-  }
-
-  /// Needs two characters; the server searches by meaning here too.
-  Future<void> _searchOthers(int run) async {
-    final query = _query;
-    if (query.length < 2 || _types.isEmpty) {
-      setState(() => _others = const []);
-      return;
-    }
-    try {
-      final response = await ref
-          .read(searchRepositoryProvider)
-          .search(query: query, types: _types.toList());
-      if (mounted && run == _run) setState(() => _others = response.results);
-    } catch (error) {
-      if (!mounted || run != _run) return;
-      setState(() {
-        _others = const [];
-        _othersError = error is ApiException
-            ? error.userMessage
-            : 'Tidak bisa mencari memory dan insight.';
-      });
-    }
+    _debounce = Timer(
+      const Duration(milliseconds: 400),
+      () => _search.search(query: _query),
+    );
   }
 
   Future<void> _more() async {
-    final run = _run;
-    setState(() => _loading = true);
-    try {
-      final page = await _page(_cursor);
-      if (!mounted || run != _run) return;
-      setState(() {
-        _entries.addAll(page.items);
-        _cursor = page.nextCursor;
-        _hasMore = page.hasMore;
-      });
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
-    } finally {
-      if (mounted && run == _run) setState(() => _loading = false);
+    final message = await _search.loadMore();
+    if (message != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -178,13 +63,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       context: context,
       firstDate: DateTime(1990),
       lastDate: DateTime.now(),
-      initialDateRange: _range,
+      initialDateRange: ref.read(searchProvider).range,
       helpText: 'Pilih rentang tanggal',
       saveText: 'Terapkan',
     );
     if (range == null || !mounted) return;
-    setState(() => _range = range);
-    await _search();
+    await _search.setRange(range);
   }
 
   Future<void> _open(String location) async {
@@ -209,10 +93,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(journalRevisionProvider, (_, _) {
-      _search();
-      _loadThemes();
-    });
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -227,7 +107,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 onChanged: _onChanged,
                 onSubmitted: (_) {
                   _debounce?.cancel();
-                  _search();
+                  _search.search(query: _query);
                 },
                 decoration: InputDecoration(
                   hintText: 'Cari tulisan, memory, insight...',
@@ -257,22 +137,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Widget _results(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final themes = _overview?.themes ?? const <ThemeSummary>[];
-    final names = _overview?.supported == true
-        ? _overview!.namesByJournal
-        : null;
-    final shownIds = {for (final entry in _entries) entry.id};
+    final state = ref.watch(searchProvider);
+    final overview = state.overview;
+    final themes = overview?.themes ?? const <ThemeSummary>[];
+    final names = overview?.supported == true ? overview!.namesByJournal : null;
+    final entries = state.entries;
+    final shownIds = {for (final entry in entries) entry.id};
     // Journals found only by the wider search are not repeated, and are left
     // out while a status or date filter is on, which it does not apply.
     final others = [
-      for (final result in _others)
+      for (final result in state.others)
         if (result.type != 'journal' ||
             (!shownIds.contains(result.id) &&
-                _status == null &&
-                _range == null))
+                state.status == null &&
+                state.range == null))
           result,
     ];
-    final range = _range;
+    final range = state.range;
     String day(DateTime value) => DateFormat('d MMM', 'id_ID').format(value);
 
     return ListView(
@@ -289,12 +170,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ])
               ChoiceChip(
                 label: Text(label),
-                selected: _status == value,
+                selected: state.status == value,
                 showCheckmark: false,
-                onSelected: (_) {
-                  setState(() => _status = value);
-                  _search();
-                },
+                onSelected: (_) => _search.setStatus(value),
               ),
             InputChip(
               label: Text(
@@ -303,12 +181,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     : '${day(range.start)} – ${day(range.end)}',
               ),
               onPressed: _pickRange,
-              onDeleted: range == null
-                  ? null
-                  : () {
-                      setState(() => _range = null);
-                      _search();
-                    },
+              onDeleted: range == null ? null : () => _search.setRange(null),
               deleteButtonTooltipMessage: 'Hapus filter tanggal',
             ),
           ],
@@ -332,34 +205,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           feature: 'Pencarian',
           message: 'Hasil dari tulisan yang tersimpan di perangkat mungkin belum terbaru.',
         ),
-        if (_loading)
+        if (state.loading)
           const Padding(
             padding: EdgeInsets.only(bottom: 8),
             child: LinearProgressIndicator(minHeight: 2),
           ),
-        if (_error != null)
+        if (state.error != null)
           EmptyState(
             icon: AppIcons.cloudOff,
             title: 'Pencarian gagal',
-            message: _error!,
+            message: state.error!,
             action: OutlinedButton(
-              onPressed: _search,
+              onPressed: _search.search,
               child: const Text('Coba lagi'),
             ),
           )
-        else if (_entries.isEmpty && others.isEmpty && !_loading)
+        else if (entries.isEmpty && others.isEmpty && !state.loading)
           const EmptyState(
             icon: AppIcons.searchOff,
             title: 'Tidak ada yang cocok',
             message: 'Ubah kata kunci atau filter.',
           )
-        else if (_entries.isNotEmpty) ...[
+        else if (entries.isNotEmpty) ...[
           Text(
-            '${_entries.length}${_hasMore ? '+' : ''} tulisan',
+            '${entries.length}${state.hasMore ? '+' : ''} tulisan',
             style: text.labelSmall,
           ),
           const SizedBox(height: 8),
-          for (final entry in _entries)
+          for (final entry in entries)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: EntryCard(
@@ -369,10 +242,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 onTap: () => _open('/journal/${entry.id}'),
               ),
             ),
-          if (_hasMore)
+          if (state.hasMore)
             Center(
               child: TextButton(
-                onPressed: _loading ? null : _more,
+                onPressed: state.loading ? null : _more,
                 child: const Text('Muat lebih banyak'),
               ),
             ),
@@ -390,20 +263,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ])
                 FilterChip(
                   label: Text(label),
-                  selected: _types.contains(type),
-                  onSelected: (selected) {
-                    setState(
-                      () => selected ? _types.add(type) : _types.remove(type),
-                    );
-                    _search();
-                  },
+                  selected: state.types.contains(type),
+                  onSelected: (selected) =>
+                      _search.setType(type, selected: selected),
                 ),
             ],
           ),
           const SizedBox(height: 6),
-          if (_othersError != null)
-            Text(_othersError!, style: text.bodySmall)
-          else if (others.isEmpty && !_loading)
+          if (state.othersError != null)
+            Text(state.othersError!, style: text.bodySmall)
+          else if (others.isEmpty && !state.loading)
             Text('Tidak ada hasil lain.', style: text.bodySmall),
           for (final result in others)
             Padding(

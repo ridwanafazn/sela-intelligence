@@ -42,7 +42,7 @@ berarti:
 | 1 | Insight: daftar dan buat (`insights_screen`) | tidak lagi (`insights_controller`, 11 tes) | selesai |
 | 2 | Insight: detail (`insight_detail_screen`) | tidak lagi (`insight_detail_controller`, 8 tes) | selesai |
 | 3 | Insight: jadwal (`insight_schedule_screen`) | tidak lagi (`insight_schedule_controller`, 8 tes) | selesai |
-| 4 | Pencarian (`search_screen`) | ya | belum |
+| 4 | Pencarian (`search_screen`) | tidak lagi (`search_screen_controller`, 10 tes + 1 tes layar) | selesai |
 | 5 | Privasi (`privacy_screen`) | ya | belum |
 | 6 | Memory: detail (`memory_detail_screen`) | ya | belum |
 | 7 | Memory: graf (`memory_graph_screen`) | ya | belum |
