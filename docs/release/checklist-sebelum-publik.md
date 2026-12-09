@@ -32,9 +32,9 @@ diuji di browser dengan server lokal. Belum dirilis dan belum di-deploy.
 | # | Keputusan atau pekerjaan | Pilihan | Status | Tanggal | Oleh | Keputusan |
 |---|---|---|---|---|---|---|
 | B1 | Usia minimum | 18 (sesuai kotak "dewasa" sekarang), atau lain | selesai | 2026-12-09 | Anda | 17 tahun |
-| B2 | Teks syarat dan privasi final | Versi sekarang `2026-11-21`. Perlu teks final dan idealnya ditinjau pihak hukum | berjalan | 2026-12-09 | Anda | Teks sementara dari Claude dipakai. **Masih perlu ditinjau pihak hukum** sebelum publik |
+| B2 | Teks syarat dan privasi final | Versi sekarang `2026-11-21`. Perlu teks final dan idealnya ditinjau pihak hukum | selesai | 2026-12-09 | Anda | Teks sementara dari Claude sudah Anda cek dan setujui. Dialog masih bertuliskan "belum ditinjau pihak hukum" (ubah bila perlu) |
 | B3 | Blokir fitur AI di server tanpa persetujuan | Ya (disarankan), atau hanya di aplikasi | selesai | 2026-12-09 | Anda | Ya, di server |
-| B4 | Kode: tanya saat daftar, blokir di server | Dikerjakan Claude | selesai | 2026-12-09 | Claude | Daftar, kartu di beranda, dialog saat Companion ditolak. Insight dan analisis jurnal baru menampilkan pesan, belum dialog |
+| B4 | Kode: tanya saat daftar, blokir di server | Dikerjakan Claude | selesai | 2026-12-09 | Claude | Daftar, kartu di beranda, dialog saat Companion ditolak. Insight dan analisis jurnal juga membuka dialog |
 | B5 | Nyalakan pintu di server (`REQUIRE_CONSENT_FOR_AI=true`) | Setelah aplikasi dengan F24 terpasang di HP. Butuh izin Anda untuk rilis 1.6.3 dan deploy | belum | | | |
 
 ## C. F29: kehilangan tulisan offline (temuan tambahan, prioritas Tinggi)

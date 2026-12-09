@@ -56,8 +56,9 @@ gated (they are not a user-facing AI feature); say so if asked.
   screen, a home card for accounts that have not agreed, and a Companion send
   refused with `CONSENT_REQUIRED` opens the dialog and keeps the message in the
   composer. Verified in the browser against a local server with the gate on.
-  Insight and journal-analysis call sites show the server message
-  (`Profil > Privasi`) but do not open the dialog yet.
+  Insight requests and journal analysis open the same dialog when refused.
+  The owner checked and accepted the interim text (B2, 2026-12-09); the dialog
+  still says "belum ditinjau pihak hukum".
 - **Crisis resources**: the owner checked the sources and set `reviewed: true`
   for `id-ID` and `en-US` (sela-server `a6dbc9e`, not deployed; it only changes
   a startup log). `en` and `default` are still unreviewed.

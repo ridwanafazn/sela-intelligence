@@ -18,6 +18,7 @@ import '../journal/journal_revision.dart';
 import '../themes/theme_models.dart';
 import '../themes/theme_repository.dart';
 import '../themes/theme_widgets.dart';
+import '../privacy/consent.dart';
 import 'insight_models.dart';
 import 'insight_repository.dart';
 import 'insight_wait.dart';
@@ -180,6 +181,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     });
 
     String? message;
+    var needsConsent = false;
     try {
       final repository = ref.read(insightRepositoryProvider);
       final accepted = await repository.request(
@@ -221,6 +223,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
       }
     } on ApiException catch (error) {
       message = error.userMessage;
+      needsConsent = error.isConsentRequired;
     } catch (_) {
       message = 'Tidak bisa membuat insight.';
     }
@@ -229,6 +232,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         _requesting = false;
         _statusMessage = message;
       });
+      if (needsConsent) {
+        final saved = await askConsent(context, ref);
+        if (saved != null && mounted) {
+          setState(() => _statusMessage = 'Tersimpan. Minta insight lagi.');
+        }
+      }
     }
   }
 

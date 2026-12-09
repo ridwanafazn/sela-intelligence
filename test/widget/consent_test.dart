@@ -9,6 +9,9 @@ import 'package:sela/core/offline/local_journal_store_memory.dart';
 import 'package:sela/core/offline/local_store_provider.dart';
 import 'package:sela/core/providers.dart';
 import 'package:sela/features/auth/register_screen.dart';
+import 'package:sela/features/insights/insight_models.dart';
+import 'package:sela/features/insights/insight_repository.dart';
+import 'package:sela/features/insights/insights_screen.dart';
 import 'package:sela/features/privacy/consent.dart';
 import 'package:sela/features/privacy/consent_card.dart';
 import 'package:sela/features/profile/account_models.dart';
@@ -210,4 +213,62 @@ void main() {
       expect(account.accepted, [(true, termsVersion, privacyVersion)]);
     });
   });
+
+  testWidgets('a refused insight request opens the consent dialog', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final account = _Account(_prefs(adult: false));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          accountRepositoryProvider.overrideWithValue(account),
+          insightRepositoryProvider.overrideWithValue(_RefusingInsights()),
+        ],
+        child: MaterialApp(theme: AppTheme.light, home: const InsightsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Buat insight'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mingguan').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sebelum memakai fitur AI'), findsOneWidget);
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pump();
+    await tester.tap(find.text('Setujui'));
+    await tester.pumpAndSettle();
+
+    expect(account.accepted, [(true, termsVersion, privacyVersion)]);
+    expect(find.text('Tersimpan. Minta insight lagi.'), findsOneWidget);
+  });
+}
+
+class _RefusingInsights implements InsightRepository {
+  @override
+  Future<InsightPage> list({
+    String period = 'all',
+    String? cursor,
+    int limit = 20,
+  }) async => const InsightPage(items: [], nextCursor: null, hasMore: false);
+
+  @override
+  Future<InsightAccepted> request({
+    required String period,
+    String? startDate,
+    String? endDate,
+    String? focus,
+    String? idempotencyKey,
+  }) async => throw const ApiException(
+    code: 'CONSENT_REQUIRED',
+    message: 'Confirm your age.',
+    statusCode: 403,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

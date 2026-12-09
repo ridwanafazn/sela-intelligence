@@ -11,6 +11,7 @@ import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
+import '../privacy/consent.dart';
 import 'journal_analysis_models.dart';
 import 'journal_analysis_repository.dart';
 
@@ -95,6 +96,12 @@ class _JournalAnalysisScreenState extends ConsumerState<JournalAnalysisScreen> {
             ? 'Analisis untuk jurnal ini sudah ada, atau jurnalnya belum diterbitkan.'
             : error.userMessage;
       });
+      if (error.isConsentRequired) {
+        final saved = await askConsent(context, ref);
+        if (saved != null && mounted) {
+          setState(() => _statusMessage = 'Tersimpan. Minta analisis lagi.');
+        }
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
