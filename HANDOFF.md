@@ -39,6 +39,16 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
   count ("Hitungan disembunyikan."), archive. No console errors.
 - Companion wording could not be judged there (fake AI); it still needs one real
   question once the phone is back.
+- Companion check with the real model (the owner's configured provider, local API,
+  scratch database, test account with three dummy trackers; the owner's account
+  was not used). Results: plain words, no `slip`/`reduce`/codes; a hidden day
+  count was respected ("jumlah harinya tidak bisa aku lihat"); a note
+  ("Pak Hendrawan ... utang kosan") never reached the model; with the switch off
+  it knew nothing about trackers; asked for dose and medicines it declined and
+  sent the user to a doctor or pharmacist. Two small things: it said it sees
+  "catatan dorongan yang kamu tulis" (notes are not sent), and it commented on
+  tapering vs stopping at once for nicotine (the rule is no tapering advice).
+  Scratch database dropped afterwards.
 - `1.6.1+17` APK built and signed with the release key (certificate SHA-256
   matches `docs/release/apk-install.md`). Notes: `build/release/notes-1.6.1.md`.
   Not published until the owner says so. The phone has the 1.6.0 test build, so
