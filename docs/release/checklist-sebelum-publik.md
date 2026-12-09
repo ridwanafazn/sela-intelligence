@@ -55,7 +55,7 @@ bisa hilang saat sinkron pertama. Belum ada di rekap sebelumnya.
 | D2 | Lihat cabang yang sudah tergabung | `git branch --merged main` | selesai | 2026-12-09 | Claude |
 | D3 | Hapus cabang lama | `git branch -d feat/tracker fix/f18-memory-409 test/live-habit-eval` | selesai | 2026-12-09 | Claude, hanya yang sudah tergabung. Dibiarkan: server `prompts/past-writing`, `safety/classifier`, `themes/v1`; app `feat/addiction-tracker`, `feat/riverpod-perf`, `redesign/v3`, `release/1.4.4` |
 | D4 | Cek checkout git di VPS sebelum menarik | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git status --short && git log --oneline -1"` | selesai | 2026-12-09 | Claude. Hasil: tidak bersih, `Caddyfile` dan `openapi.yaml` diubah tangan, ada `Caddyfile.bak-...` |
-| D5 | Tarik `main` di VPS (hanya bila D4 bersih) | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git pull --ff-only origin main"` | belum | 2026-12-09 | Claude tidak menjalankan: D4 tidak bersih, `git pull` berisiko menimpa Caddyfile yang dipakai. Image server tidak bergantung pada checkout ini |
+| D5 | Tarik `main` di VPS (hanya bila D4 bersih) | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git pull --ff-only origin main"` | selesai | 2026-12-09 | Claude | `openapi.yaml` manual dicadangkan ke `deploy/vps/openapi.yaml.bak-20261209` lalu dikembalikan ke versi repo, `git pull --ff-only` ke `6becee9`. `Caddyfile` (situs `zledger` lain di VPS) sengaja tidak disentuh |
 
 ## E. Uji HP yang belum bisa dikerjakan Claude
 

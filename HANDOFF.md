@@ -46,8 +46,11 @@ Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 6becee9 deploye
   browser run. Owner phone check: an account that has not agreed should see the
   home card and a Companion refusal that opens the dialog.
 - The startup log still warns that `en` and `default` crisis resources are
-  unreviewed (A5, not needed for Indonesian users). The VPS git checkout is
-  still at `592c7a6` with hand-edited files; the running image does not depend on it.
+  unreviewed (A5, not needed for Indonesian users). The VPS git checkout was
+  fast-forwarded to `6becee9` afterwards (D5). `deploy/vps/Caddyfile` stays
+  modified on purpose: it holds another project's site (`zledger`) on the same
+  VPS. The old hand-copied `openapi.yaml` is saved as
+  `deploy/vps/openapi.yaml.bak-20261209`.
 
 ## 2026-12-09: F29, F24 and the crisis-resource review (app released as 1.6.3)
 
