@@ -30,6 +30,31 @@ Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
+## 2026-12-09: tracker deployed to VPS staging, tried on the A35
+
+- Server: image `sela-server:vps-960d4f7` (branch `feat/tracker`, built locally,
+  loaded with `docker save | ssh docker load`) runs on the VPS; migrations 27 and
+  28 applied (`version=28`), `/health/ready` ok, Swagger shows 1.12.0. The VPS git
+  checkout is still at `592c7a6` and was not pulled, only the image and
+  `deploy/vps/docs/openapi.yaml` were replaced. Rollback image:
+  `sela-server:vps-592c7a6`. A database dump was taken first
+  (`deploy/vps/backups/sela-20261209T005306Z.dump` on the VPS).
+- Mobile: APK `1.6.0+15` (pubspec bumped) installed over 1.5.1 on the A35
+  (`SM-A356E`), data kept. Not published as a release.
+- Checked on the A35 against the VPS: Profil row, empty state, create (Media
+  sosial, reduce), urge online, urge offline (Wi-Fi and data off: "Tersimpan di
+  HP", "menunggu koneksi"), force-stop then reconnect (queue survived and was
+  sent, count 2, no duplicate), the "Pelacak dibaca AI" switch (default off, saved
+  and kept after reopening), a Companion reply that listed the tracker facts with
+  the switch on, delete tracker with confirmation. No crash in logcat.
+- Cleaned up afterwards: test tracker and test conversation deleted, switch back
+  to off.
+- Seen, not fixed: the Companion repeats raw words from the context block
+  ("social_media", "slip", "reduce"); Rokok and Vape share one icon; "Tampilkan
+  hitungan" is offered for a tracker whose goal is to reduce.
+- Not done on the A35: the "Mulai lagi" flow, archive, the care note for
+  alcohol/drugs, a hidden count, text scale, reboot.
+
 ## 2026-12-09: habit tracker, phase 3 (AI and safety)
 
 - `sela-server` branch `feat/tracker`, commit `960d4f7`: migration 28
