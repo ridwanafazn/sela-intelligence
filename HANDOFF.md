@@ -1,6 +1,19 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 6becee9 deployed with the consent gate on)
+Last updated: 2026-12-09 (release 1.6.4: Riverpod 20 of 20, insights read trackers, 50.6 MB APK; server `8fc4494` deployed with `insight/v4`)
+
+## 2026-12-09 evening: release 1.6.4, insights read trackers, Riverpod 20 of 20
+
+| Part | State |
+|---|---|
+| Release | `v1.6.4` (non-draft, latest) on `ridwanafazn/sela-intelligence`, target `0377709`, `1.6.4+21`. `SELA-1.6.4.apk` and `SELA.apk`, 50,563,918 bytes, SHA-256 `D672A95EA0BD7B02A3CE8A742B67393FDC48C6E65E8A1480F44E44635BC9125C` (matches GitHub's digest), signed with the release key (`BCBABB81...FDDD`), ARM only (`arm64-v8a`, `armeabi-v7a`). Notes: `build/release/notes-1.6.4.md` |
+| What is in it | F13 (scroll to the start of a new reply), the offline-launch fix (F4), the Riverpod migration of all 20 screens (`docs/flutter/08-riverpod-dan-performa.md`), the smaller build, the new tracker card text, the consent wording |
+| Insights read trackers (F2) | Owner's decision, 2026-12-09: yes, behind the same "Pelacak dibaca AI" switch (default off). It covers on-request and scheduled insights: the owner gave no carve-out, so that is what was built, unlike Claude's earlier recommendation (not scheduled ones). Server `8fc4494`, prompt `insight/v4`: trackers are background, never evidence, never in `observation` or `summary`. Limiting it to on-request insights later is a small server change |
+| Server deploy | Image from `8fc4494` on the VPS; api, worker and scheduler healthy; worker logs `insight_prompt_version=insight/v4`; no errors; `/docs` shows OpenAPI 1.12.1. Rollback: `docker tag sela-server:prev-6becee9 sela-server:vps`, then `docker compose -f compose.vps.yml up -d --no-build` in `/opt/sela-server/deploy/vps`. Details are in the server `HANDOFF.md` |
+| Consent text | The dialog no longer says "belum ditinjau pihak hukum" (owner's decision). Its last line is now "Ini ringkasan sementara. Kalau isinya berubah, kamu akan diminta setuju lagi." Versions stay `2026-11-21`. The lawyer review is still needed before a public launch (checklist G1) |
+| Closed by the owner | E3 (the PIN was entered in a hurry, fine). A5 (`en` and `default` crisis resources): skipped |
+| Size, corrected | The APK went from 78,918,127 to 50,563,918 bytes: 36% smaller. Earlier notes said 39% and "48.2 MB": that compared 78.9 MB (decimal) with 48.2 MiB (Flutter's unit) |
+| Not done | Frame jank (needs the app open past the PIN); server P6 (query and index review); 1.6.4 is not installed on the A35 by Claude (update through Profil > Pembaruan aplikasi, checklist E5); the migrated Companion's write path (sending, feedback) has been exercised by tests only, not on the A35 |
 
 ## 2026-12-09: habit tracker, phase 0
 
@@ -43,7 +56,8 @@ Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 6becee9 deploye
   keeps the tokens and shows the error on the welcome screen; the next launch
   retries. `GET /me` is also served from the read cache when offline, so the
   common offline launch stays signed in. Tests in `auth_controller_test.dart`.
-- The insight-from-trackers decision is the owner's call. (The Riverpod
+- The insight-from-trackers decision was made later on 2026-12-09: yes (see
+  the 1.6.4 section at the top). (The Riverpod
   migration that was deferred here was done on 2026-12-09; see
   `docs/flutter/08-riverpod-dan-performa.md`.)
 
@@ -73,7 +87,7 @@ Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 6becee9 deploye
 
 Decisions from the owner: minimum age **17**; the terms and privacy text is an
 interim plain-language summary written by Claude (versions stay `2026-11-21`,
-marked "belum ditinjau pihak hukum", a lawyer still has to review it); the
+marked "belum ditinjau pihak hukum" until 1.6.4; a lawyer still has to review it); the
 server blocks AI features without consent. Embeddings are deliberately not
 gated (they are not a user-facing AI feature); say so if asked.
 
@@ -96,8 +110,8 @@ gated (they are not a user-facing AI feature); say so if asked.
   refused with `CONSENT_REQUIRED` opens the dialog and keeps the message in the
   composer. Verified in the browser against a local server with the gate on.
   Insight requests and journal analysis open the same dialog when refused.
-  The owner checked and accepted the interim text (B2, 2026-12-09); the dialog
-  still says "belum ditinjau pihak hukum".
+  The owner checked and accepted the interim text (B2, 2026-12-09); until 1.6.4
+  the dialog said "belum ditinjau pihak hukum".
 - **Crisis resources**: the owner checked the sources and set `reviewed: true`
   for `id-ID` and `en-US` (sela-server `a6dbc9e`, not deployed; it only changes
   a startup log). `en` and `default` are still unreviewed.
@@ -580,7 +594,7 @@ flutter build web --release `
   --dart-define=API_BASE_URL=http://127.0.0.1:8081/api/v1
 
 # Signed release APK for sideloading (hosted VPS staging).
-# --target-platform keeps out the x86 libraries (78.9 MB -> 48.2 MB); the
+# --target-platform keeps out the x86 libraries (78.9 MB -> 50.6 MB); the
 # matching packaging exclude is in android/app/build.gradle.kts.
 flutter build apk --release `
   --target-platform android-arm,android-arm64 `

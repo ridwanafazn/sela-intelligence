@@ -100,7 +100,7 @@ Network security config:
 - all other hosts require HTTPS.
 
 APK build (hosted VPS, current artifact). `--target-platform` leaves out the
-x86 libraries, which no phone needs (78.9 MB to 48.2 MB):
+x86 libraries, which no phone needs (78.9 MB to 50.6 MB):
 
 ```powershell
 flutter build apk --release `

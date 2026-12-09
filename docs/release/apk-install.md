@@ -1,12 +1,12 @@
 # SELA APK - Sideload Install
 
-Build: `1.6.3+20` (`versionCode` 20), built 2026-12-09, commit `92d234b`
-File: `build/release/SELA-1.6.3.apk`
-SHA-256: `DAE16C3DBA75493B2ED317221BF238499062222390431BACC3E244E5546BD98`
-Size: 78,918,127 bytes (about 75.3 MiB)
-Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.6.3/SELA-1.6.3.apk`
+Build: `1.6.4+21` (`versionCode` 21), built 2026-12-09, commit `0377709`
+File: `build/release/SELA-1.6.4.apk`
+SHA-256: `D672A95EA0BD7B02A3CE8A742B67393FDC48C6E65E8A1480F44E44635BC9125C`
+Size: 50,563,918 bytes (about 48.2 MiB)
+Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.6.4/SELA-1.6.4.apk`
 Always the newest: `https://github.com/ridwanafazn/sela-intelligence/releases/latest/download/SELA.apk`
-Previous published build: `1.6.2+19` (v1.6.2).
+Previous published build: `1.6.3+20` (v1.6.3, 78,918,127 bytes, with x86 libraries).
 
 Why 1.6.1 and not 1.6.0: test build `1.6.0+15` was put on the owner's phone,
 and the in-app check compares only `major.minor.patch`, so a v1.6.0 release
@@ -37,7 +37,10 @@ update; do not distribute it.
 - Samsung Galaxy A35: supported (Android 14+, arm64-v8a).
 - `minSdkVersion` 24 (Android 7.0+).
 - `targetSdkVersion` 36.
-- Native ABIs: `arm64-v8a`, `armeabi-v7a`, `x86_64`.
+- Native ABIs: `arm64-v8a`, `armeabi-v7a`. From 1.6.4 the build leaves out x86
+  and x86_64 (flag `--target-platform android-arm,android-arm64` plus the
+  packaging exclude in `android/app/build.gradle.kts`), so an x86 emulator cannot
+  run it.
 
 The APK is signed with the local SELA release key:
 

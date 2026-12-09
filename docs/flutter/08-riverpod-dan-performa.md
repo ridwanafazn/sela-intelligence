@@ -2,10 +2,10 @@
 
 Dimulai 2026-12-09. Rilis berikutnya (1.6.4 atau lebih) **menunggu semua baris
 Riverpod di bawah berstatus selesai**. Tidak ada kenaikan versi, rilis, atau
-deploy sebelum itu.
+deploy sebelum itu. Syarat itu terpenuhi dan 1.6.4 terbit 2026-12-09.
 
-**Status 2026-12-09: semua 20 baris selesai.** Rilis tetap menunggu "ya" dari
-pemilik; belum ada kenaikan versi, tag, atau deploy.
+**Status 2026-12-09: semua 20 baris selesai dan dirilis sebagai 1.6.4** (atas
+"ya" pemilik, kode `0377709`).
 
 ## Definisi "Riverpod tuntas"
 
@@ -68,10 +68,10 @@ berarti:
 | # | Pekerjaan | Status |
 |---|---|---|
 | P1 | Ukur dasar di A35 (start dingin, memori) sebelum mengubah apa pun | selesai: start dingin 351 sampai 883 ms (5 kali, rata-rata sekitar 630 ms), PSS 129 MB. Jank belum diukur karena butuh aplikasi terbuka (PIN) |
-| P2 | APK: buang `x86_64`, bangun dengan `--target-platform android-arm,android-arm64` | selesai: 78,9 MB menjadi 48,2 MB (turun 39%). `abiFilters` saja tidak berfungsi (ditimpa plugin Flutter); yang bekerja adalah flag build ditambah `packaging.jniLibs.excludes` di `build.gradle.kts` |
+| P2 | APK: buang `x86_64`, bangun dengan `--target-platform android-arm,android-arm64` | selesai: 78,9 MB menjadi 50,6 MB (turun 36%; APK 1.6.4 yang terbit: 78.918.127 menjadi 50.563.918 byte). Catatan awal menulis 48,2 MB dan 39% karena membandingkan MB desimal dengan MiB milik Flutter. `abiFilters` saja tidak berfungsi (ditimpa plugin Flutter); yang bekerja adalah flag build ditambah `packaging.jniLibs.excludes` di `build.gradle.kts` |
 | P3 | `.select` di setiap watcher yang hanya membaca satu field | selesai: daftar jurnal di beranda hanya dibangun ulang saat ringkasan tema atau jendelanya berubah. Watcher lain memakai hampir seluruh field-nya, jadi `.select` tidak menghemat apa pun di sana |
 | P4 | `const` dan lint terkait, `RepaintBoundary` dan `shouldRepaint` pada kanvas graf | selesai: `flutter analyze` bersih dengan lint `prefer_const`; kanvas graf dibungkus `RepaintBoundary`, `shouldRepaint` sudah membandingkan sisi. Layout graf tidak di-memo: ia hanya dihitung saat state berubah, bukan saat digeser |
-| P5 | Ukur ulang dan bandingkan | selesai (A35, `install -r`, kunci sama): start dingin 1211 (pertama setelah pasang), 635, 432, 410, 548 ms, median 548 dibanding 643 sebelumnya, selisihnya masih dalam derau. PSS 149 MB dibanding 129 MB: tidak sebanding, keadaan aplikasi saat ukur tidak sama (belum dibuka dengan PIN). Migrasi Riverpod tidak dimaksudkan mempercepat; yang nyata hanya APK 48,2 MB |
+| P5 | Ukur ulang dan bandingkan | selesai (A35, `install -r`, kunci sama): start dingin 1211 (pertama setelah pasang), 635, 432, 410, 548 ms, median 548 dibanding 643 sebelumnya, selisihnya masih dalam derau. PSS 149 MB dibanding 129 MB: tidak sebanding, keadaan aplikasi saat ukur tidak sama (belum dibuka dengan PIN). Migrasi Riverpod tidak dimaksudkan mempercepat; yang nyata hanya APK 50,6 MB (48,2 MiB) |
 | P6 | Server: tinjau query dan indeks pada endpoint panas | nanti (di luar tahap ini) |
 
 Di luar cakupan: memperbarui 23 paket yang punya versi lebih baru (perubahan
