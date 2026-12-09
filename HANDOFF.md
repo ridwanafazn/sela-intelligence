@@ -1,6 +1,6 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-09 (release 1.5.1; server 0.3.0; tracker phase 0)
+Last updated: 2026-12-09 (release 1.6.2; server 85d7ab3; tracker phases 0 to 4 done)
 
 ## 2026-12-09: habit tracker, phase 0
 
