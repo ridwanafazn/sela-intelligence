@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,14 +17,11 @@ import '../../shared/widgets/sela_mark.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
-import '../profile/account_models.dart';
-import '../profile/account_repository.dart';
 import '../themes/home_pattern.dart';
 import '../themes/theme_models.dart';
-import '../themes/theme_repository.dart';
 import '../privacy/consent_card.dart';
-import '../themes/theme_widgets.dart';
 import 'journal_list_controller.dart';
+import 'home_themes_controller.dart';
 import 'journal_models.dart';
 import 'journal_revision.dart';
 import 'sync_controller.dart';
@@ -60,21 +56,14 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
 
   Future<void> _reloadList() => ref.read(journalListProvider.notifier).reload();
 
-  /// Null until loaded, and stays null when it cannot be: no card then, rather
-  /// than one that claims nothing returns.
-  ThemeOverview? _overview;
-  PrivacyPreferences? _privacy;
-  bool _askDismissed = true;
-  bool _allowing = false;
-  ThemeWindow _window = ThemeWindow(DateTime.now());
-  Timer? _themePoll;
+  HomeThemesController get _themes => ref.read(homeThemesProvider.notifier);
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
     Future.microtask(() {
-      _loadThemes();
+      _themes.load();
       _openPasteIfAsked();
     });
   }
@@ -91,7 +80,6 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
 
   @override
   void dispose() {
-    _themePoll?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -104,93 +92,27 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   }
 
   Future<void> _refresh() async {
-    await Future.wait([_reloadList(), _loadThemes()]);
+    await Future.wait([_reloadList(), _themes.load()]);
   }
 
   Future<void> _refreshAfterChange() async {
     await _refresh();
-    _followThemes();
-  }
-
-  /// The server reads themes after it has answered, so look again for a while
-  /// rather than leave the card as it was.
-  void _followThemes() {
-    _themePoll?.cancel();
-    if (!mounted || _privacy?.themeExtractionEnabled != true) return;
-    var looks = 0;
-    _themePoll = Timer.periodic(const Duration(seconds: 4), (timer) async {
-      if (++looks >= 30) timer.cancel();
-      await _loadThemes();
-      final overview = _overview;
-      // Only the 30 newest entries are read when themes are first allowed.
-      if (overview != null &&
-          overview.namesByJournal.length >=
-              math.min(overview.journalCount, 30)) {
-        timer.cancel();
-      }
-    });
-  }
-
-  /// Themes are extra: any failure leaves the journal list as it is.
-  Future<void> _loadThemes() async {
-    final window = ThemeWindow(DateTime.now());
-    ThemeOverview? overview;
-    PrivacyPreferences? privacy;
-    String? dismissed;
-    try {
-      overview = await ref
-          .read(themeRepositoryProvider)
-          .overview(from: window.start, to: window.today);
-    } catch (_) {}
-    try {
-      privacy = await ref.read(accountRepositoryProvider).privacy();
-    } catch (_) {}
-    try {
-      dismissed = await ref
-          .read(deviceStoreProvider)
-          .read(DeviceStore.themeAskKey);
-    } catch (_) {}
-    if (!mounted) return;
-    setState(() {
-      _window = window;
-      // A failed reload keeps what was already shown.
-      if (overview != null) _overview = overview.supported ? overview : null;
-      _privacy = privacy ?? _privacy;
-      _askDismissed = dismissed != null;
-    });
+    _themes.follow();
   }
 
   Future<void> _allowThemes() async {
-    setState(() => _allowing = true);
     final messenger = ScaffoldMessenger.of(context);
-    try {
-      final privacy = await ref
-          .read(accountRepositoryProvider)
-          .updatePrivacy(themeExtractionEnabled: true);
-      if (!mounted) return;
-      setState(() => _privacy = privacy);
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Diizinkan. Temanya muncul setelah tulisanmu selesai dibaca.',
-          ),
-        ),
-      );
-      await _loadThemes();
-      _followThemes();
-    } on ApiException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.userMessage)));
-    } finally {
-      if (mounted) setState(() => _allowing = false);
+    final message = await _themes.allow();
+    if (message.isNotEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
   /// "Own topics" closes the question and opens the newest entry, where topics
   /// are added.
   Future<void> _addOwnTopics() async {
-    await ref.read(deviceStoreProvider).write(DeviceStore.themeAskKey, '1');
+    await _themes.dismissAsk();
     if (!mounted) return;
-    setState(() => _askDismissed = true);
     final entry = _items.where((item) => !item.isDraft).firstOrNull;
     if (entry != null) {
       await _openDetail(entry);
@@ -238,15 +160,16 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     });
     ref.listen(journalRevisionProvider, (_, _) => _refreshAfterChange());
 
-    final overview = _overview;
-    final privacy = _privacy;
+    final themes = ref.watch(homeThemesProvider);
+    final overview = themes.overview;
+    final privacy = themes.privacy;
     final draft = _items.where((entry) => entry.isDraft).firstOrNull;
     final young = overview != null && overview.journalCount < patternThreshold;
     final ready = overview != null && HomePattern.ready(overview);
     final canAsk =
         overview != null &&
         overview.journalCount > 0 &&
-        !_askDismissed &&
+        !themes.askDismissed &&
         privacy?.themeExtractionEnabled == false &&
         privacy?.aiContextMode != 'none';
 
@@ -279,7 +202,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                       if (overview != null) ...[
                         HomePattern(
                           overview: overview,
-                          window: _window,
+                          window: themes.window,
                           writtenDays: [
                             for (final entry in _items)
                               if (!entry.isDraft)
@@ -293,7 +216,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                           onFix: () => context.go('/insights'),
                           consent: canAsk
                               ? ThemeConsentCard(
-                                  busy: _allowing,
+                                  busy: themes.allowing,
                                   onAllow: _allowThemes,
                                   onManual: _addOwnTopics,
                                 )
@@ -721,7 +644,7 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
       return DateFormat('MMMM yyyy', 'id_ID').format(day);
     }
 
-    final names = _overview?.namesByJournal;
+    final names = ref.watch(homeThemesProvider).overview?.namesByJournal;
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -745,7 +668,8 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
             final starts = index > 0 && group(_items[index - 1]) != heading;
             // Themes are only known inside the window; older entries are left
             // unlabelled rather than called themeless.
-            final known = !entryDay(entry).isBefore(_window.start);
+            final known = !entryDay(entry)
+                .isBefore(ref.read(homeThemesProvider).window.start);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
