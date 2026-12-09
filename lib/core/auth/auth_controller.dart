@@ -46,10 +46,14 @@ class AuthController extends Notifier<AuthState> {
       await _markOwner(me);
       state = AuthState.authenticated(me);
     } on ApiException catch (error) {
-      await ref.read(tokenStoreProvider).clear();
+      // Only the server saying the session is invalid ends it. No signal, a
+      // timeout or a server that is down for a minute must not sign anyone
+      // out: the tokens stay and the next launch tries again.
+      if (error.isUnauthenticated) {
+        await ref.read(tokenStoreProvider).clear();
+      }
       state = AuthState.unauthenticated(error: error.userMessage);
     } catch (_) {
-      await ref.read(tokenStoreProvider).clear();
       state = const AuthState.unauthenticated();
     }
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../shared/widgets/sela_mark.dart';
 import '../../shared/widgets/page_header.dart';
 
@@ -30,6 +32,8 @@ class CompanionScreen extends ConsumerStatefulWidget {
 class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
+  final _newReplyKey = GlobalKey();
+  String? _newReplyId;
   final Uuid _uuid = const Uuid();
   final List<Conversation> _conversations = [];
   final List<CompanionMessage> _messages = [];
@@ -349,8 +353,9 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         _pendingMessage = null;
         _pendingKey = null;
         _pendingContent = null;
+        _newReplyId = result.assistantMessage.id;
       });
-      _scrollToBottom();
+      _scrollToNewReply();
     } on ApiException catch (error) {
       if (!mounted) {
         return;
@@ -395,6 +400,27 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     if (_inputController.text.trim().isEmpty) {
       _inputController.text = content;
     }
+  }
+
+  /// A new reply is read from its first line. Landing at the bottom would hide
+  /// the start of a long reply, and with it a crisis number or a source list.
+  /// The scroll stops at the end of the list, so a short reply still shows whole.
+  void _scrollToNewReply() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final reply = _newReplyKey.currentContext;
+      if (reply == null) {
+        _scrollToBottom();
+        return;
+      }
+      unawaited(
+        Scrollable.ensureVisible(
+          reply,
+          alignment: 0,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        ),
+      );
+    });
   }
 
   void _scrollToBottom() {
@@ -444,10 +470,17 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                                 (_pendingMessage == null ? 0 : 2),
                             itemBuilder: (context, index) {
                               if (index < _messages.length) {
-                                return _Bubble(
-                                  key: ValueKey(_messages[index].id),
-                                  message: _messages[index],
+                                final message = _messages[index];
+                                final bubble = _Bubble(
+                                  key: ValueKey(message.id),
+                                  message: message,
                                 );
+                                return message.id == _newReplyId
+                                    ? KeyedSubtree(
+                                        key: _newReplyKey,
+                                        child: bubble,
+                                      )
+                                    : bubble;
                               }
                               if (index == _messages.length) {
                                 return _Bubble(

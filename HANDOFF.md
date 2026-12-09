@@ -30,6 +30,24 @@ Last updated: 2026-12-09 (release 1.6.3 with F29 and F24; server 6becee9 deploye
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
+## 2026-12-09: F13 and the offline-launch sign-out (committed, not released)
+
+- **F13**: after a reply arrives, `companion_screen.dart` scrolls to the first
+  line of the new reply (`Scrollable.ensureVisible`, alignment 0) instead of the
+  bottom. A short reply still shows whole because the scroll stops at the end.
+  Opening a conversation still lands at the bottom. Tests in
+  `companion_and_memory_test.dart` (the long-reply one fails with the old
+  behaviour).
+- **Offline launch**: `AuthController.initialize()` cleared the tokens on any
+  failure of `GET /me`. Now only a 401 does. A timeout, no connection or a 5xx
+  keeps the tokens and shows the error on the welcome screen; the next launch
+  retries. `GET /me` is also served from the read cache when offline, so the
+  common offline launch stays signed in. Tests in `auth_controller_test.dart`.
+- Left on purpose: the Riverpod migration of companion, search, insights,
+  privacy and the editor (no visible change, high regression risk; do it per
+  screen when the screen is changed anyway), and the insight-from-trackers
+  decision (owner's call).
+
 ## 2026-12-09: consent gate deployed
 
 - Owner installed 1.6.3 on the A35 and said to deploy. Built `sela-server:vps`

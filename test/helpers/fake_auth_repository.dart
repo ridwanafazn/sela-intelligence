@@ -1,3 +1,4 @@
+import 'package:sela/core/api/api_exception.dart';
 import 'package:sela/core/auth/auth_models.dart';
 import 'package:sela/core/auth/auth_repository.dart';
 
@@ -28,6 +29,9 @@ class FakeAuthRepository implements AuthRepository {
 
   Me _me;
   int meCalls = 0;
+
+  /// When set, `me()` throws it instead of answering.
+  ApiException? meError;
   bool loggedOut = false;
   bool deleted = false;
   bool verificationRequested = false;
@@ -56,6 +60,10 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Me> me() async {
     meCalls++;
+    final error = meError;
+    if (error != null) {
+      throw error;
+    }
     return _me;
   }
 

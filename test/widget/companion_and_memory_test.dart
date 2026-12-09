@@ -217,6 +217,91 @@ void main() {
     );
   });
 
+  testWidgets('a long reply with sources opens at its first line', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = await _pumpCompanion(tester);
+
+    final body = List.generate(
+      40,
+      (i) => 'Baris ${i + 1} dari balasan yang panjang.',
+    ).join('\n\n');
+    repository.pending!.complete(
+      SendResult(
+        userMessage: CompanionMessage(
+          id: 'u1',
+          role: 'user',
+          content: 'Kenapa aku menunda?',
+          createdAt: _now,
+        ),
+        assistantMessage: CompanionMessage(
+          id: 'a1',
+          role: 'assistant',
+          content: 'AWAL BALASAN\n\n$body',
+          createdAt: _now,
+          sources: [
+            for (var i = 0; i < 3; i++)
+              CompanionSource(
+                journalId: 'j$i',
+                date: _now,
+                title: 'Sumber $i',
+                snippet: 'Potongan tulisan $i',
+              ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final top = tester.getTopLeft(
+      find.textContaining('AWAL BALASAN', findRichText: true),
+    );
+    // The first line is on screen, below the header, not scrolled past.
+    expect(top.dy, greaterThan(0));
+    expect(top.dy, lessThan(800));
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(scroll.position.pixels, lessThan(scroll.position.maxScrollExtent));
+  });
+
+  testWidgets('a short reply still ends up fully in view', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = await _pumpCompanion(tester);
+
+    repository.pending!.complete(
+      SendResult(
+        userMessage: CompanionMessage(
+          id: 'u1',
+          role: 'user',
+          content: 'Kenapa aku menunda?',
+          createdAt: _now,
+        ),
+        assistantMessage: CompanionMessage(
+          id: 'a1',
+          role: 'assistant',
+          content: 'Balasan pendek saja.',
+          createdAt: _now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Balasan pendek saja', findRichText: true),
+      findsOneWidget,
+    );
+    final bottom = tester
+        .getBottomLeft(
+          find.textContaining('Balasan pendek saja', findRichText: true),
+        )
+        .dy;
+    expect(bottom, lessThan(800));
+  });
+
   test('only a reply that points to help offers a call', () {
     expect(crisisNumbers('hubungi layanan darurat sekarang: 112 atau 119.'), [
       '112',

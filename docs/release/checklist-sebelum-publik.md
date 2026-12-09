@@ -70,8 +70,9 @@ PIN aplikasi dan HP Anda menghalangi. Kerjakan sendiri di A35 (pasang 1.6.3 dulu
 
 ## F. Dikerjakan nanti
 
-| # | Hal | Status |
-|---|---|---|
-| F1 | F13: gulir ke balasan baru yang punya sumber | ditunda |
-| F2 | Keputusan: apakah insight boleh membaca data pelacak | belum diputuskan |
-| F3 | Migrasi layar lain ke Riverpod (companion, search, insights, privacy, editor) | saat layar diubah |
+| # | Hal | Status | Catatan |
+|---|---|---|---|
+| F1 | F13: gulir ke balasan baru yang punya sumber | selesai 2026-12-09 | Balasan baru dibaca dari baris pertamanya. Dengan tes (perilaku lama gagal, baris pertama 3.317 piksel di atas layar). Belum dirilis |
+| F2 | Keputusan: apakah insight boleh membaca data pelacak | belum diputuskan | Menunggu Anda. Rekomendasi Claude ada di laporan: tetap tidak untuk insight terjadwal |
+| F3 | Migrasi layar lain ke Riverpod (companion, search, insights, privacy, editor) | sengaja tidak dikerjakan | Murni perapian kode, tanpa perubahan yang terlihat, risiko regresi besar. Dikerjakan per layar saat layar itu memang diubah |
+| F4 | Peluncuran saat offline atau server sedang turun tidak lagi mengeluarkan akun | selesai 2026-12-09 | Token hanya dihapus bila server menjawab 401. Dengan tes. Belum dirilis |

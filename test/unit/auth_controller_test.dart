@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sela/core/api/api_exception.dart';
 import 'package:sela/core/auth/auth_controller.dart';
 import 'package:sela/core/auth/auth_models.dart';
 import 'package:sela/core/auth/token_store.dart';
@@ -64,6 +65,72 @@ void main() {
     expect(state.status, AuthStatus.authenticated);
     expect(state.me?.user.email, 'ridwan@example.com');
     expect(repository.meCalls, 1);
+  });
+
+  Future<(ProviderContainer, MemoryTokenStore)> startWith(
+    ApiException error,
+  ) async {
+    final store = MemoryTokenStore();
+    await store.write(
+      TokenPair(
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 5)),
+      ),
+    );
+    final repository = FakeAuthRepository()..meError = error;
+    final container = ProviderContainer(
+      overrides: [
+        tokenStoreProvider.overrideWithValue(store),
+        authRepositoryProvider.overrideWithValue(repository),
+        localJournalStoreProvider.overrideWithValue(MemoryJournalStore()),
+        notificationServiceProvider.overrideWithValue(
+          StubNotificationService(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(authControllerProvider.notifier).initialize();
+    return (container, store);
+  }
+
+  test('a launch with no connection keeps the tokens', () async {
+    final (container, store) = await startWith(
+      const ApiException(code: 'CONNECTION_ERROR', message: 'offline'),
+    );
+
+    final state = container.read(authControllerProvider);
+    expect(state.status, AuthStatus.unauthenticated);
+    expect(state.error, contains('Tidak bisa terhubung'));
+    expect(await store.read(), isNotNull);
+  });
+
+  test('a launch while the server answers 5xx keeps the tokens', () async {
+    final (container, store) = await startWith(
+      const ApiException(code: 'INTERNAL', message: 'down', statusCode: 503),
+    );
+
+    expect(
+      container.read(authControllerProvider).status,
+      AuthStatus.unauthenticated,
+    );
+    expect(await store.read(), isNotNull);
+  });
+
+  test('a launch the server refuses with 401 clears the tokens', () async {
+    final (container, store) = await startWith(
+      const ApiException(
+        code: 'UNAUTHENTICATED',
+        message: 'expired',
+        statusCode: 401,
+      ),
+    );
+
+    expect(
+      container.read(authControllerProvider).status,
+      AuthStatus.unauthenticated,
+    );
+    expect(await store.read(), isNull);
   });
 
   test('login authenticates and logout clears the token', () async {
