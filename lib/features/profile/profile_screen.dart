@@ -12,7 +12,6 @@ import '../../core/export/export_download.dart';
 import '../../core/providers.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../auth/sign_out.dart';
-import 'account_models.dart';
 import 'account_repository.dart';
 import '../security/app_lock.dart';
 import '../security/daily_reminder.dart';
@@ -31,34 +30,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  Entitlement? _entitlement;
-  bool _loadingEntitlement = true;
   bool _exporting = false;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_loadEntitlement);
-  }
-
-  Future<void> _loadEntitlement() async {
-    try {
-      final entitlement = await ref
-          .read(accountRepositoryProvider)
-          .entitlement();
-      if (mounted) {
-        setState(() => _entitlement = entitlement);
-      }
-    } on ApiException {
-      // The plan card is optional; keep the rest of the profile usable.
-    } catch (_) {
-      // Ignore optional entitlement failures.
-    } finally {
-      if (mounted) {
-        setState(() => _loadingEntitlement = false);
-      }
-    }
-  }
 
   Future<void> _export() async {
     if (_exporting) {
@@ -76,7 +48,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
     setState(() => _exporting = true);
     try {
-      final json = await ref.read(accountRepositoryProvider).exportData();
+      final json = await ref.read(exportDataProvider)();
       final stamp = DateFormat('yyyyMMdd-HHmmss')
           .format(DateTime.now().toUtc());
       await downloadExportFile('sela-export-$stamp.json', json);
@@ -449,10 +421,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   String _entitlementLabel() {
-    if (_loadingEntitlement) {
+    final plan = ref.watch(entitlementProvider);
+    if (plan.isLoading) {
       return 'Memuat...';
     }
-    final entitlement = _entitlement;
+    final entitlement = plan.value;
     if (entitlement == null) {
       return 'Tidak tersedia';
     }

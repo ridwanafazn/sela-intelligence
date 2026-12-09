@@ -96,3 +96,22 @@ class HttpAccountRepository implements AccountRepository {
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {
   return HttpAccountRepository(ref.watch(apiClientProvider));
 });
+
+/// The plan on the profile card. Null when it cannot be read: the card is
+/// optional, so a failure never breaks the rest of the profile. Dropped with
+/// the screen, so the next person to sign in never sees the last one's plan.
+final entitlementProvider = FutureProvider.autoDispose<Entitlement?>((
+  ref,
+) async {
+  try {
+    return await ref.read(accountRepositoryProvider).entitlement();
+  } catch (_) {
+    return null;
+  }
+});
+
+/// The whole account as JSON, for the export button.
+final exportDataProvider = Provider.autoDispose<Future<String> Function()>(
+  (ref) =>
+      () => ref.read(accountRepositoryProvider).exportData(),
+);
