@@ -3,16 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../core/api/api_exception.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
-import '../profile/account_models.dart';
-import '../journal/journal_revision.dart';
-import '../profile/account_repository.dart';
 import 'consent.dart';
+import 'privacy_controller.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -25,92 +22,13 @@ class PrivacyCenterScreen extends ConsumerStatefulWidget {
 }
 
 class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
-  PrivacyPreferences? _preferences;
-  bool _loading = true;
-  bool _saving = false;
-  String? _error;
-  String _mode = 'journals_and_memories';
-  bool _memoryExtraction = true;
-
-  /// Null on a server without themes, which hides the switch.
-  bool? _themeExtraction;
-
-  /// Null on a server without trackers, which hides the switch.
-  bool? _trackerContext;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_load);
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final preferences = await ref.read(accountRepositoryProvider).privacy();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _preferences = preferences;
-        _mode = preferences.aiContextMode;
-        _memoryExtraction = preferences.memoryExtractionEnabled;
-        _themeExtraction = preferences.themeExtractionEnabled;
-        _trackerContext = preferences.trackerContextEnabled;
-      });
-    } on ApiException catch (error) {
-      if (mounted) {
-        setState(() => _error = error.userMessage);
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat pengaturan privasi.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
+  PrivacyController get _controller => ref.read(privacyProvider.notifier);
 
   Future<void> _save() async {
-    setState(() => _saving = true);
-    try {
-      final preferences = await ref
-          .read(accountRepositoryProvider)
-          .updatePrivacy(
-            aiContextMode: _mode,
-            memoryExtractionEnabled: _memoryExtraction,
-            themeExtractionEnabled: _themeExtraction,
-            trackerContextEnabled: _trackerContext,
-          );
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _preferences = preferences;
-        _mode = preferences.aiContextMode;
-        _memoryExtraction = preferences.memoryExtractionEnabled;
-        _themeExtraction = preferences.themeExtractionEnabled;
-        _trackerContext = preferences.trackerContextEnabled;
-      });
-      // The home card shows or hides its theme question from these.
-      ref.read(journalRevisionProvider.notifier).bump();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pengaturan privasi disimpan.')),
-      );
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.userMessage)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _saving = false);
-      }
+    final message = await _controller.save();
+    if (message != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -119,7 +37,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
     if (preferences == null || !mounted) {
       return;
     }
-    setState(() => _preferences = preferences);
+    _controller.consentSaved(preferences);
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Konfirmasi legal disimpan.')));
@@ -128,7 +46,12 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final preferences = _preferences;
+    final async = ref.watch(privacyProvider);
+    final loading = async.isLoading;
+    final state = async.value ?? const PrivacyState();
+    final preferences = state.preferences;
+    final error = state.error;
+    final saving = state.saving;
     final needsConsent = preferences != null && !consentCurrent(preferences);
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -151,16 +74,16 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                 ),
               ),
               Expanded(
-                child: _loading
+                child: loading
                     ? const Center(child: CircularProgressIndicator())
-                    : _error != null
+                    : error != null
                     ? Center(
                         child: EmptyState(
                           icon: AppIcons.cloudOff,
                           title: 'Tidak bisa memuat privasi',
-                          message: _error!,
+                          message: error,
                           action: OutlinedButton(
-                            onPressed: _load,
+                            onPressed: _controller.reload,
                             child: const Text('Coba lagi'),
                           ),
                         ),
@@ -209,7 +132,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                   ),
                                   const SizedBox(height: 10),
                                   OutlinedButton(
-                                    onPressed: _saving ? null : _acceptConsents,
+                                    onPressed: saving ? null : _acceptConsents,
                                     child: const Text('Tinjau dan setujui'),
                                   ),
                                 ],
@@ -235,28 +158,25 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                 const SizedBox(height: 8),
                                 _ModeOption(
                                   value: 'none',
-                                  groupValue: _mode,
+                                  groupValue: state.mode,
                                   title: 'Tidak ada konteks',
                                   subtitle: 'Companion tetap bisa mengobrol, tetapi tidak memakai jurnal atau memory.',
-                                  onChanged: (value) =>
-                                      setState(() => _mode = value),
+                                  onChanged: _controller.setMode,
                                 ),
                                 _ModeOption(
                                   value: 'journals',
-                                  groupValue: _mode,
+                                  groupValue: state.mode,
                                   title: 'Jurnal dan percakapan',
                                   subtitle: 'Companion dan insight memakai jurnal dan percakapan, tanpa memory.',
-                                  onChanged: (value) =>
-                                      setState(() => _mode = value),
+                                  onChanged: _controller.setMode,
                                 ),
                                 _ModeOption(
                                   value: 'journals_and_memories',
-                                  groupValue: _mode,
+                                  groupValue: state.mode,
                                   title: 'Jurnal, percakapan, dan memory',
                                   subtitle:
                                       'Konteks paling kaya untuk refleksi.',
-                                  onChanged: (value) =>
-                                      setState(() => _mode = value),
+                                  onChanged: _controller.setMode,
                                 ),
                               ],
                             ),
@@ -288,14 +208,13 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 Switch.adaptive(
-                                  value: _memoryExtraction,
-                                  onChanged: (value) =>
-                                      setState(() => _memoryExtraction = value),
+                                  value: state.memoryExtraction,
+                                  onChanged: _controller.setMemoryExtraction,
                                 ),
                               ],
                             ),
                           ),
-                          if (_themeExtraction != null) ...[
+                          if (state.themeExtraction != null) ...[
                             const SizedBox(height: 14),
                             SoftCard(
                               child: Row(
@@ -323,16 +242,14 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                   ),
                                   const SizedBox(width: 12),
                                   Switch.adaptive(
-                                    value: _themeExtraction!,
-                                    onChanged: (value) => setState(
-                                      () => _themeExtraction = value,
-                                    ),
+                                    value: state.themeExtraction!,
+                                    onChanged: _controller.setThemeExtraction,
                                   ),
                                 ],
                               ),
                             ),
                           ],
-                          if (_trackerContext != null) ...[
+                          if (state.trackerContext != null) ...[
                             const SizedBox(height: 14),
                             SoftCard(
                               child: Row(
@@ -360,9 +277,8 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                                   ),
                                   const SizedBox(width: 12),
                                   Switch.adaptive(
-                                    value: _trackerContext!,
-                                    onChanged: (value) =>
-                                        setState(() => _trackerContext = value),
+                                    value: state.trackerContext!,
+                                    onChanged: _controller.setTrackerContext,
                                   ),
                                 ],
                               ),
@@ -443,9 +359,9 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
                           ),
                           const SizedBox(height: 18),
                           FilledButton(
-                            onPressed: _saving ? null : _save,
+                            onPressed: saving ? null : _save,
                             child: Text(
-                              _saving ? 'Menyimpan...' : 'Simpan perubahan',
+                              saving ? 'Menyimpan...' : 'Simpan perubahan',
                             ),
                           ),
                         ],
