@@ -51,11 +51,11 @@ bisa hilang saat sinkron pertama. Belum ada di rekap sebelumnya.
 
 | # | Pekerjaan | Perintah | Status | Tanggal | Oleh |
 |---|---|---|---|---|---|
-| D1 | Matikan Postgres lokal | `cd C:\Users\Ridwan\Git-v2\sela-server; docker compose down` | belum | | |
-| D2 | Lihat cabang yang sudah tergabung | `git branch --merged main` | belum | | |
-| D3 | Hapus cabang lama | `git branch -d feat/tracker fix/f18-memory-409 test/live-habit-eval` | belum | | |
-| D4 | Cek checkout git di VPS sebelum menarik | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git status --short && git log --oneline -1"` | belum | | |
-| D5 | Tarik `main` di VPS (hanya bila D4 bersih) | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git pull --ff-only origin main"` | belum | | |
+| D1 | Matikan Postgres lokal | `cd C:\Users\Ridwan\Git-v2\sela-server; docker compose down` | selesai | 2026-12-09 | Claude |
+| D2 | Lihat cabang yang sudah tergabung | `git branch --merged main` | selesai | 2026-12-09 | Claude |
+| D3 | Hapus cabang lama | `git branch -d feat/tracker fix/f18-memory-409 test/live-habit-eval` | selesai | 2026-12-09 | Claude, hanya yang sudah tergabung. Dibiarkan: server `prompts/past-writing`, `safety/classifier`, `themes/v1`; app `feat/addiction-tracker`, `feat/riverpod-perf`, `redesign/v3`, `release/1.4.4` |
+| D4 | Cek checkout git di VPS sebelum menarik | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git status --short && git log --oneline -1"` | selesai | 2026-12-09 | Claude. Hasil: tidak bersih, `Caddyfile` dan `openapi.yaml` diubah tangan, ada `Caddyfile.bak-...` |
+| D5 | Tarik `main` di VPS (hanya bila D4 bersih) | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git pull --ff-only origin main"` | belum | 2026-12-09 | Claude tidak menjalankan: D4 tidak bersih, `git pull` berisiko menimpa Caddyfile yang dipakai. Image server tidak bergantung pada checkout ini |
 
 ## E. Uji HP yang belum bisa dikerjakan Claude
 
@@ -63,10 +63,10 @@ PIN aplikasi dan HP Anda menghalangi. Kerjakan sendiri di A35 (pasang 1.6.3 dulu
 
 | # | Uji | Cara | Status | Tanggal | Hasil |
 |---|---|---|---|---|---|
-| E1 | Teks besar | Pengaturan HP > Tampilan > Ukuran font 1,3. Buka Jurnal, Memory, Pelacak, Profil | belum | | |
-| E2 | Pembaruan aplikasi | Profil > Pembaruan aplikasi. Harus menawarkan 1.6.3, lalu setelah dipasang menyatakan sudah versi terbaru | belum | | |
-| E3 | Reboot | Nyalakan ulang HP, buka SELA. Harus minta PIN dan sesi tetap masuk | belum | | |
-| E4 | Satu pertanyaan Companion dengan "Pelacak dibaca AI" menyala | Di akun Anda, dengan tracker Anda sendiri | belum | | |
+| E1 | Teks besar | Pengaturan HP > Tampilan > Ukuran font 1,3. Buka Jurnal, Memory, Pelacak, Profil | selesai | 2026-12-09 | Lulus di A35 (Claude via adb): tidak ada teks terpotong. Font dikembalikan ke 1,0 |
+| E2 | Pembaruan aplikasi | Profil > Pembaruan aplikasi. Harus menawarkan 1.6.3, lalu setelah dipasang menyatakan sudah versi terbaru | selesai | 2026-12-09 | Lulus: "Kamu sudah memakai versi terbaru", catatan 1.6.3 tampil |
+| E3 | Reboot | Nyalakan ulang HP, buka SELA. Harus minta PIN dan sesi tetap masuk | selesai | 2026-12-09 | Sesi tetap masuk dan data muncul; mulai dari nol meminta PIN. Peluncuran pertama setelah reboot langsung ke beranda (kemungkinan Anda sudah memasukkan PIN), tidak terulang |
+| E4 | Satu pertanyaan Companion dengan "Pelacak dibaca AI" menyala | Di akun Anda, dengan tracker Anda sendiri | belum | 2026-12-09 | Saklar "Pelacak dibaca AI" di akun Anda mati, tidak diubah. Menunggu keputusan Anda |
 
 ## F. Dikerjakan nanti
 
