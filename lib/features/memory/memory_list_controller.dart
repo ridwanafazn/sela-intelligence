@@ -79,7 +79,7 @@ class MemoryListController extends AsyncNotifier<MemoryListState> {
       );
     } on ApiException catch (error) {
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
       }
       rethrow;
     }
@@ -115,7 +115,7 @@ class MemoryListController extends AsyncNotifier<MemoryListState> {
       if (generation != _generation) return null;
       state = AsyncData(_current.copyWith(reloading: false));
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return null;
       }
       return error.userMessage;

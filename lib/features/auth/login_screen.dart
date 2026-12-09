@@ -11,6 +11,7 @@ import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/sela_mark.dart';
+import 'session_notice.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -114,6 +115,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        const SessionNotice(),
                         TextFormField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,

@@ -8,6 +8,7 @@ import '../../app/theme/app_icons.dart';
 import '../../core/device/device_store.dart';
 import '../../shared/widgets/sela_mark.dart';
 import '../../shared/widgets/sela_ui.dart';
+import '../auth/session_notice.dart';
 import '../themes/theme_models.dart';
 import '../themes/theme_widgets.dart';
 
@@ -59,6 +60,7 @@ class WelcomeScreen extends ConsumerWidget {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 14),
+              const SessionNotice(),
               const _Example(),
               const SizedBox(height: 14),
               FilledButton.icon(

@@ -91,7 +91,7 @@ class _JournalCalendarScreenState extends ConsumerState<JournalCalendarScreen> {
         return;
       }
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       setState(() => _error = error.userMessage);

@@ -128,7 +128,7 @@ class SyncController extends Notifier<SyncState> {
     try {
       final report = await ref.read(syncServiceProvider).sync();
       if (report.unauthorized) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       ref

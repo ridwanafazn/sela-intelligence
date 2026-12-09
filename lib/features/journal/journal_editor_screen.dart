@@ -130,7 +130,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         return;
       }
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       setState(() => _error = error.userMessage);
@@ -262,7 +262,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         return false;
       }
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return false;
       }
       setState(() {

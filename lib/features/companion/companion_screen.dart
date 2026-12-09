@@ -100,7 +100,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         return;
       }
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       setState(() => _error = error.userMessage);
@@ -231,7 +231,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         return;
       }
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       setState(() => _error = error.userMessage);
@@ -298,7 +298,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         return;
       }
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       setState(() => _error = error.userMessage);
@@ -355,7 +355,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         return;
       }
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       setState(() {

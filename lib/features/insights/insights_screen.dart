@@ -105,7 +105,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         return;
       }
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       setState(() => _error = error.userMessage);

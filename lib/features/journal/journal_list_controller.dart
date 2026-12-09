@@ -87,7 +87,7 @@ class JournalListController extends AsyncNotifier<JournalListState> {
       );
     } on ApiException catch (error) {
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
       }
       rethrow;
     }
@@ -126,7 +126,7 @@ class JournalListController extends AsyncNotifier<JournalListState> {
     } on ApiException catch (error) {
       if (!ref.mounted) return;
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       state = AsyncData(_current.copyWith(error: error.userMessage));
@@ -162,7 +162,7 @@ class JournalListController extends AsyncNotifier<JournalListState> {
     } on ApiException catch (error) {
       if (!ref.mounted) return;
       if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).logout();
+        await ref.read(authControllerProvider.notifier).expireSession();
         return;
       }
       state = AsyncData(_current.copyWith(error: error.userMessage));

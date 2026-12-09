@@ -43,6 +43,7 @@ class AuthController extends Notifier<AuthState> {
 
     try {
       final me = await ref.read(authRepositoryProvider).me();
+      await _markOwner(me);
       state = AuthState.authenticated(me);
     } on ApiException catch (error) {
       await ref.read(tokenStoreProvider).clear();
@@ -57,6 +58,7 @@ class AuthController extends Notifier<AuthState> {
     final me = await ref
         .read(authRepositoryProvider)
         .login(email: email, password: password);
+    await _settleOwner(me);
     state = AuthState.authenticated(me);
   }
 
@@ -68,6 +70,7 @@ class AuthController extends Notifier<AuthState> {
     final me = await ref
         .read(authRepositoryProvider)
         .register(email: email, password: password, displayName: displayName);
+    await _settleOwner(me);
     state = AuthState.authenticated(me);
   }
 
@@ -109,6 +112,74 @@ class AuthController extends Notifier<AuthState> {
     return ref.read(authRepositoryProvider).requestEmailVerification();
   }
 
+  /// The server refused the session (a 401 after a refresh). Signing out is
+  /// right, but wiping the phone is not when entries or tracker events were
+  /// never sent: they exist only here. With unsent work the store and the
+  /// device settings stay, and signing in as the same account sends them.
+  /// Safe to call from several screens at once.
+  Future<void> expireSession() async {
+    if (_expiring || state.status == AuthStatus.unauthenticated) {
+      return;
+    }
+    _expiring = true;
+    try {
+      if (!await _hasUnsentWork()) {
+        await logout();
+        state = const AuthState.unauthenticated(error: _expiredMessage);
+        return;
+      }
+      await ref.read(tokenStoreProvider).clear();
+      state = const AuthState.unauthenticated(error: _expiredKeptMessage);
+    } finally {
+      _expiring = false;
+    }
+  }
+
+  static const _expiredMessage = 'Sesimu berakhir. Silakan masuk lagi.';
+  static const _expiredKeptMessage =
+      'Sesimu berakhir. Yang belum terkirim tetap aman di HP ini dan '
+      'terkirim setelah kamu masuk lagi.';
+
+  bool _expiring = false;
+
+  Future<bool> _hasUnsentWork() async {
+    final store = ref.read(localJournalStoreProvider);
+    if (store.available) {
+      await store.initialize();
+      if ((await store.outbox()).isNotEmpty) {
+        return true;
+      }
+    }
+    final pending = await ref
+        .read(deviceStoreProvider)
+        .read(DeviceStore.trackerPendingKey);
+    return pending != null && pending.isNotEmpty;
+  }
+
+  /// Best effort: a keystore that cannot be written must not block signing in.
+  Future<void> _markOwner(Me me) async {
+    try {
+      await ref
+          .read(deviceStoreProvider)
+          .write(DeviceStore.dataOwnerKey, me.user.id);
+    } catch (_) {}
+  }
+
+  /// A different account signing in must not inherit, or send, what the
+  /// previous one left on the phone. No owner on record (an install from before
+  /// this was written) keeps today's behaviour: the data stays.
+  Future<void> _settleOwner(Me me) async {
+    final owner = await ref
+        .read(deviceStoreProvider)
+        .read(DeviceStore.dataOwnerKey);
+    if (owner != null && owner != me.user.id) {
+      await ref.read(notificationServiceProvider).cancelInsightReminder();
+      await _forgetDeviceSettings();
+      await ref.read(localJournalStoreProvider).clear();
+    }
+    await _markOwner(me);
+  }
+
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     await ref.read(tokenStoreProvider).clear();
@@ -136,6 +207,7 @@ class AuthController extends Notifier<AuthState> {
     await device.delete(DeviceStore.reminderKey);
     await device.delete(DeviceStore.themeAskKey);
     await device.delete(DeviceStore.trackerPendingKey);
+    await device.delete(DeviceStore.dataOwnerKey);
   }
 
   void clearError() {

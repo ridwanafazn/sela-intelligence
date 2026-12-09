@@ -10,6 +10,10 @@ abstract class DeviceStore {
   static const startWithPasteKey = 'sela.device.start_with_paste';
   static const trackerPendingKey = 'sela.device.tracker_pending';
 
+  /// Id of the account whose entries are in the local store. A session that
+  /// ends with unsent work keeps the store; this says who it belongs to.
+  static const dataOwnerKey = 'sela.device.data_owner';
+
   Future<String?> read(String key);
   Future<void> write(String key, String value);
   Future<void> delete(String key);
