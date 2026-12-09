@@ -6,17 +6,15 @@ import '../../shared/widgets/page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../core/api/api_exception.dart';
 import '../privacy/consent.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/offline_notice.dart';
+import 'companion_controller.dart';
 import 'companion_draft.dart';
 import 'companion_markdown.dart';
 import 'companion_models.dart';
-import 'companion_repository.dart';
 import 'crisis_call.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 
@@ -33,25 +31,12 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
   final _newReplyKey = GlobalKey();
-  String? _newReplyId;
-  final Uuid _uuid = const Uuid();
-  final List<Conversation> _conversations = [];
-  final List<CompanionMessage> _messages = [];
-  Conversation? _selected;
-  bool _loading = true;
-  bool _sending = false;
-  String? _error;
-  String? _pendingKey;
-  String? _pendingContent;
 
-  /// The user's message while its answer is on the way. Shown right away so
-  /// the question never seems to vanish during the wait.
-  CompanionMessage? _pendingMessage;
+  CompanionController get _controller => ref.read(companionProvider.notifier);
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(_bootstrap);
     Future.microtask(_takeDraft);
   }
 
@@ -72,109 +57,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     super.dispose();
   }
 
-  Future<void> _bootstrap() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final repository = ref.read(companionRepositoryProvider);
-      final conversations = await repository.listConversations();
-      if (conversations.isEmpty) {
-        final created = await repository.createConversation();
-        _conversations.add(created);
-        _selected = created;
-      } else {
-        _conversations
-          ..clear()
-          ..addAll(conversations);
-        _selected = conversations.first;
-      }
-      if (_selected != null) {
-        final messages = await repository.listMessages(_selected!.id);
-        _messages
-          ..clear()
-          ..addAll(messages);
-      }
-      if (mounted) {
-        setState(() {});
-        _scrollToBottom();
-      }
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat percakapan.');
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
   Future<void> _select(Conversation conversation) async {
-    if (_selected?.id == conversation.id || _loading) {
-      return;
-    }
-    setState(() {
-      _selected = conversation;
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final messages = await ref
-          .read(companionRepositoryProvider)
-          .listMessages(conversation.id);
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _messages
-          ..clear()
-          ..addAll(messages);
-      });
-      _scrollToBottom();
-    } on ApiException catch (error) {
-      if (mounted) {
-        setState(() => _error = error.userMessage);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
-  Future<void> _newConversation() async {
-    try {
-      final created = await ref
-          .read(companionRepositoryProvider)
-          .createConversation();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _conversations.insert(0, created);
-        _selected = created;
-        _messages.clear();
-      });
-    } on ApiException catch (error) {
-      if (mounted) {
-        setState(() => _error = error.userMessage);
-      }
-    }
+    await _controller.select(conversation);
+    if (mounted) _scrollToBottom();
   }
 
   Future<void> _renameSelected() async {
-    final conversation = _selected;
+    final conversation = ref.read(companionProvider).value?.selected;
     if (conversation == null) {
       return;
     }
@@ -212,40 +101,11 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       return;
     }
 
-    try {
-      final updated = await ref
-          .read(companionRepositoryProvider)
-          .renameConversation(conversationId: conversation.id, title: title);
-      final conversations = await ref
-          .read(companionRepositoryProvider)
-          .listConversations();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _conversations
-          ..clear()
-          ..addAll(conversations);
-        _selected = _conversations.firstWhere(
-          (item) => item.id == updated.id,
-          orElse: () => updated,
-        );
-      });
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    }
+    await _controller.rename(title);
   }
 
   Future<void> _deleteSelected() async {
-    final conversation = _selected;
-    if (conversation == null) {
+    if (ref.read(companionProvider).value?.selected == null) {
       return;
     }
     final confirmed = await showDialog<bool>(
@@ -273,130 +133,45 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       return;
     }
 
-    try {
-      await ref
-          .read(companionRepositoryProvider)
-          .deleteConversation(conversation.id);
-      if (!mounted) {
-        return;
-      }
-      final removedIndex = _conversations.indexWhere(
-        (item) => item.id == conversation.id,
-      );
-      setState(() {
-        _conversations.removeWhere((item) => item.id == conversation.id);
-        _messages.clear();
-        _selected = null;
-      });
-      if (_conversations.isEmpty) {
-        await _newConversation();
-      } else {
-        final nextIndex = removedIndex < 0
-            ? 0
-            : (removedIndex >= _conversations.length
-                  ? _conversations.length - 1
-                  : removedIndex);
-        await _select(_conversations[nextIndex]);
-      }
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    }
+    await _controller.deleteSelected();
+    if (mounted) _scrollToBottom();
   }
 
   Future<void> _send() async {
-    final conversation = _selected;
     final content = _inputController.text.trim();
-    if (conversation == null || content.isEmpty || _sending) {
+    if (content.isEmpty || !_controller.canSend) {
       return;
     }
-
-    final key = _pendingContent == content
-        ? (_pendingKey ??= _uuid.v4())
-        : (_pendingKey = _uuid.v4());
-    _pendingContent = content;
-
-    setState(() {
-      _sending = true;
-      _error = null;
-      _pendingMessage = CompanionMessage(
-        id: 'pending-$key',
-        role: 'user',
-        content: content,
-        createdAt: DateTime.now(),
-      );
-      _inputController.clear();
-    });
+    _inputController.clear();
     _scrollToBottom();
-
-    try {
-      final result = await ref
-          .read(companionRepositoryProvider)
-          .sendMessage(
-            conversationId: conversation.id,
-            content: content,
-            idempotencyKey: key,
-          );
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _messages
-          ..add(result.userMessage)
-          ..add(result.assistantMessage);
-        _pendingMessage = null;
-        _pendingKey = null;
-        _pendingContent = null;
-        _newReplyId = result.assistantMessage.id;
-      });
-      _scrollToNewReply();
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() {
+    final outcome = await _controller.send(content);
+    if (!mounted) {
+      return;
+    }
+    switch (outcome) {
+      case SendOutcome.sent:
+        _scrollToNewReply();
+      case SendOutcome.failed:
         _restorePending(content);
-        _error = error.userMessage;
-      });
-      if (error.isConsentRequired) {
+      case SendOutcome.needsConsent:
+        _restorePending(content);
         // The server keeps AI closed until age and terms are agreed. Ask now;
         // the message is back in the composer, so one tap sends it.
         final saved = await askConsent(context, ref);
         if (saved != null && mounted) {
-          setState(() => _error = null);
+          _controller.consentSaved();
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Tersimpan. Kirim pesannya lagi.')),
           );
         }
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _restorePending(content);
-          _error = 'Pesan gagal dikirim.';
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _sending = false);
-      }
+      case SendOutcome.ignored || SendOutcome.sessionEnded:
+        break;
     }
   }
 
   /// Puts an unsent message back in the composer so the user can retry it
   /// with the same idempotency key.
   void _restorePending(String content) {
-    _pendingMessage = null;
     if (_inputController.text.trim().isEmpty) {
       _inputController.text = content;
     }
@@ -442,15 +217,22 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     ref.listen(companionDraftProvider, (_, next) {
       if (next != null) Future.microtask(_takeDraft);
     });
+    ref.listen(companionProvider, (previous, next) {
+      if (previous?.isLoading == true && next.hasValue) _scrollToBottom();
+    });
+    final async = ref.watch(companionProvider);
+    final state = async.value ?? const CompanionState();
+    final messages = state.messages;
+    final pending = state.pendingMessage;
     return Scaffold(
       body: SafeArea(
         // The bottom inset is the floating navigation bar.
         top: false,
-        child: _loading
+        child: async.isLoading || state.loading
             ? const Center(child: CircularProgressIndicator())
             : Column(
                 children: [
-                  _buildHeader(theme),
+                  _buildHeader(theme, state),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20),
                     child: OfflineNotice(
@@ -458,41 +240,41 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                       message: 'Riwayat percakapan tersimpan tetap bisa dibaca. Mengirim pesan baru memerlukan koneksi.',
                     ),
                   ),
-                  if (_conversations.length > 1) _buildConversationChips(theme),
+                  if (state.conversations.length > 1)
+                    _buildConversationChips(theme, state),
                   Expanded(
-                    child: _messages.isEmpty && _pendingMessage == null
+                    child: messages.isEmpty && pending == null
                         ? _Welcome(onPrompt: _usePrompt)
                         : ListView.builder(
                             controller: _scrollController,
                             padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                             itemCount:
-                                _messages.length +
-                                (_pendingMessage == null ? 0 : 2),
+                                messages.length + (pending == null ? 0 : 2),
                             itemBuilder: (context, index) {
-                              if (index < _messages.length) {
-                                final message = _messages[index];
+                              if (index < messages.length) {
+                                final message = messages[index];
                                 final bubble = _Bubble(
                                   key: ValueKey(message.id),
                                   message: message,
                                 );
-                                return message.id == _newReplyId
+                                return message.id == state.newReplyId
                                     ? KeyedSubtree(
                                         key: _newReplyKey,
                                         child: bubble,
                                       )
                                     : bubble;
                               }
-                              if (index == _messages.length) {
+                              if (index == messages.length) {
                                 return _Bubble(
-                                  key: ValueKey(_pendingMessage!.id),
-                                  message: _pendingMessage!,
+                                  key: ValueKey(pending!.id),
+                                  message: pending,
                                 );
                               }
                               return const _ThinkingBubble();
                             },
                           ),
                   ),
-                  if (_error != null)
+                  if (state.error != null)
                     Container(
                       width: double.infinity,
                       margin: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -505,24 +287,24 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Text(
-                        _error!,
+                        state.error!,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: AppColors.error,
                         ),
                       ),
                     ),
-                  _buildComposer(theme),
+                  _buildComposer(theme, state),
                 ],
               ),
       ),
     );
   }
 
-  Widget _buildHeader(ThemeData theme) {
+  Widget _buildHeader(ThemeData theme, CompanionState state) {
     return PageHeader(
       title: 'Companion',
       actions: [
-        if (_selected != null)
+        if (state.selected != null)
           PopupMenuButton<String>(
             tooltip: 'Opsi percakapan',
             style: SoftIconButton.style,
@@ -543,23 +325,23 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         SoftIconButton(
           icon: AppIcons.plus,
           tooltip: 'Percakapan baru',
-          onPressed: _loading ? null : _newConversation,
+          onPressed: state.loading ? null : _controller.newConversation,
         ),
       ],
     );
   }
 
-  Widget _buildConversationChips(ThemeData theme) {
+  Widget _buildConversationChips(ThemeData theme, CompanionState state) {
     return SizedBox(
       height: 48,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: _conversations.length,
+        itemCount: state.conversations.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final conversation = _conversations[index];
-          final selected = _selected?.id == conversation.id;
+          final conversation = state.conversations[index];
+          final selected = state.selected?.id == conversation.id;
           return ChoiceChip(
             label: Text(
               conversation.displayTitle,
@@ -574,7 +356,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     );
   }
 
-  Widget _buildComposer(ThemeData theme) {
+  Widget _buildComposer(ThemeData theme, CompanionState state) {
     return Container(
       margin: const EdgeInsets.fromLTRB(14, 4, 14, 8),
       decoration: BoxDecoration(
@@ -592,13 +374,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               minLines: 1,
               maxLines: 4,
               textInputAction: TextInputAction.newline,
-              onChanged: (_) {
-                if (_pendingContent != null &&
-                    _inputController.text.trim() != _pendingContent) {
-                  _pendingKey = null;
-                  _pendingContent = null;
-                }
-              },
+              onChanged: _controller.typed,
               decoration: const InputDecoration(
                 hintText: 'Tulis pesan...',
                 filled: false,
@@ -609,7 +385,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
             ),
           ),
           const SizedBox(width: 4),
-          _SendButton(sending: _sending, onPressed: _send),
+          _SendButton(sending: state.sending, onPressed: _send),
         ],
       ),
     );
@@ -917,13 +693,11 @@ class _MessageFeedbackState extends ConsumerState<_MessageFeedback> {
       _error = null;
     });
     try {
-      await ref
-          .read(companionRepositoryProvider)
-          .submitFeedback(
-            messageId: widget.message.id,
-            helpful: helpful,
-            sourceCorrect: widget.message.hasSources ? _sourceCorrect : null,
-          );
+      await ref.read(submitCompanionFeedbackProvider)(
+        messageId: widget.message.id,
+        helpful: helpful,
+        sourceCorrect: widget.message.hasSources ? _sourceCorrect : null,
+      );
       if (!mounted) {
         return;
       }

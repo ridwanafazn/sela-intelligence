@@ -54,7 +54,7 @@ berarti:
 | 13 | Jurnal: analisis (`journal_analysis_screen`) | tidak lagi (`journal_analysis_controller`, 8 tes) | selesai |
 | 14 | Jurnal: kalender dan tempel (`journal_calendar_screen`, `journal_paste_screen`) | tidak lagi (`journalMonthProvider`, `savePastedEntryProvider`, 5 tes) | selesai |
 | 15 | Jurnal: beranda (`journal_list_screen`) | tidak lagi (`journalListProvider`, `homeThemesProvider`, 9 tes) | selesai |
-| 16 | Companion (`companion_screen`) | ya | belum |
+| 16 | Companion (`companion_screen`) | tidak lagi (`companion_controller`, 16 tes; kunci idempotensi, scroll ke balasan baru dan dialog persetujuan tetap) | selesai |
 | 17 | Jurnal: editor (`journal_editor_screen`) | ya | belum |
 | 18 | Daftar dan masuk (`register_screen`, `login_screen`) | tidak lagi (lewat `AuthController` dan `saveConsentProvider`) | selesai |
 | 19 | Pelacak (controller sudah ada) | tidak | selesai |
