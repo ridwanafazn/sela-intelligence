@@ -1,6 +1,6 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-09 (release 1.6.2; server 85d7ab3; tracker phases 0 to 4 done)
+Last updated: 2026-12-09 (release 1.6.2; server 85d7ab3 deployed, 6becee9 on main; F29 and F24 in code, not released)
 
 ## 2026-12-09: habit tracker, phase 0
 
@@ -30,6 +30,43 @@ Last updated: 2026-12-09 (release 1.6.2; server 85d7ab3; tracker phases 0 to 4 d
 - Test Postgres: `docker compose up -d postgres` in `sela-server`; it listens on
   5432, so stop it (`docker compose down`) before starting Laragon's Postgres.
 
+## 2026-12-09: F29, F24 and the crisis-resource review (not released)
+
+Decisions from the owner: minimum age **17**; the terms and privacy text is an
+interim plain-language summary written by Claude (versions stay `2026-11-21`,
+marked "belum ditinjau pihak hukum", a lawyer still has to review it); the
+server blocks AI features without consent. Embeddings are deliberately not
+gated (they are not a user-facing AI feature); say so if asked.
+
+- **F29 (commit `b3bdbec`)**: a 401 no longer wipes the device. `expireSession()`
+  keeps the local store when entries are unsent, clears only the tokens, and the
+  welcome and login screens show a notice. The entries send after the next
+  sign-in. Signing in as a *different* account clears the previous account's
+  data (owner key `sela.device.data_owner`), so that account's unsent entries
+  are dropped. Known and accepted for now. Also known, not fixed: `initialize()`
+  clears tokens on any `ApiException`, so an offline launch can force a login.
+- **F24 server (sela-server `6becee9`)**: `REQUIRE_CONSENT_FOR_AI` (default true)
+  makes `POST /journals/:id/analysis`, `/conversations/:id/messages` and
+  `/insights` answer 403 `CONSENT_REQUIRED` until `profiles` has
+  `adult_confirmed_at` and the current terms and privacy versions. Background
+  memory and theme extraction and scheduled insights skip such users. Journals
+  and sync are not blocked. Integration tests cover it.
+- **F24 app (commit `67ef879`)**: `lib/features/privacy/consent.dart` (versions,
+  `minimumAge`, `consentCurrent`, `askConsent`), a required box on the register
+  screen, a home card for accounts that have not agreed, and a Companion send
+  refused with `CONSENT_REQUIRED` opens the dialog and keeps the message in the
+  composer. Verified in the browser against a local server with the gate on.
+  Insight and journal-analysis call sites show the server message
+  (`Profil > Privasi`) but do not open the dialog yet.
+- **Crisis resources**: the owner checked the sources and set `reviewed: true`
+  for `id-ID` and `en-US` (sela-server `a6dbc9e`, not deployed; it only changes
+  a startup log). `en` and `default` are still unreviewed.
+- **Rollout order matters**: the gate must not go live before an app version
+  with F24 is on the phones, or the Companion would show a refusal to people who
+  cannot agree. Plan: release 1.6.3 (needs an explicit yes), install it, then
+  deploy the server with the gate on. If the server is deployed earlier, set
+  `REQUIRE_CONSENT_FOR_AI=false` in `deploy/vps/.env.vps` on the VPS first.
+
 ## 2026-12-09: release 1.6.2
 
 - Published `v1.6.2` (non-draft, latest) on `ridwanafazn/sela-intelligence`:
@@ -50,9 +87,8 @@ Last updated: 2026-12-09 (release 1.6.2; server 85d7ab3; tracker phases 0 to 4 d
   afterwards): alcohol tracker shows "Berhenti mendadak dari alkohol bisa
   berbahaya..."; one Companion question after a restart with the tracker switch
   on got an answer in one voice (aku, kamu), no shame, no "back to zero".
-- Open: F29 (High, a sign-out wipe after a long offline stretch) was not in the
-  recaps and is still open; F24, F13; `resources.json` review (the flag only
-  logs a warning at startup, it changes nothing else at runtime).
+- Open then: F29, F24, F13, `resources.json` review. F29, F24 and the review
+  are handled in the next section.
 
 ## 2026-12-09: live evaluation of companion/v4, and a read-only A35 check of phase 4
 

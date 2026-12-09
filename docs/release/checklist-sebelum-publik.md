@@ -1,0 +1,77 @@
+# Checklist sebelum SELA dibuka untuk publik
+
+Dibuat 2026-12-09. File ini untuk Anda review dan perbarui. Isi kolom **Status**
+dengan: `belum`, `berjalan`, `selesai`, atau `ditolak`. Isi **Tanggal** dan
+**Oleh** saat mengubah status.
+
+Rilis saat ini: v1.6.2 (beta tertutup). Server di VPS: `85d7ab3`. Di `main` sudah ada F29 dan F24 (belum dirilis, belum di-deploy).
+
+## A. Tinjauan sumber krisis (tugas 3)
+
+File: `C:\Users\Ridwan\Git-v2\sela-server\internal\platform\safety\resources.json`
+
+Flag `reviewed` hanya memunculkan peringatan di log saat server menyala dan tidak
+mengubah perilaku lain. Jadi yang dinilai adalah kebenaran isinya. Claude tidak
+menyatakan nomor di bawah benar; peninjau yang mengonfirmasi dari sumber resmi.
+
+| # | Yang dicek | Nilai di file | Sumber untuk konfirmasi | Status | Tanggal | Oleh | Catatan |
+|---|---|---|---|---|---|---|---|
+| A1 | Nomor darurat Indonesia | `112 atau 119` | Kemkominfo atau layanan darurat setempat | selesai | 2026-12-09 | Anda | Dicek dari sumber, `true` |
+| A2 | SEJIWA, layanan konseling | `119 ekstensi 8` | Situs Kementerian Kesehatan atau pengumuman layanan 119 | selesai | 2026-12-09 | Anda | Dicek dari sumber, `true` |
+| A3 | Into The Light Indonesia | `https://www.intothelightid.org` | Buka tautan, cek deskripsi masih sesuai | selesai | 2026-12-09 | Anda | Dicek dari sumber, `true` |
+| A4 | Entri `en-US` (988) | `call or text 988` | Direktori 988 Lifeline resmi. Hanya bila ada pengguna AS | selesai | 2026-12-09 | Anda | Dicek dari sumber, `true` |
+| A5 | Entri `en` dan `default` | `findahelpline.com` | Buka tautan. Hanya bila ada pengguna di luar Indonesia | belum (tidak perlu sekarang) | | | |
+| A6 | Set `reviewed: true`, tulis peninjau dan tanggal di `notes` tiap locale yang ditinjau | | | selesai | 2026-12-09 | Claude | `id-ID` dan `en-US`, commit `a6dbc9e` |
+| A7 | Deploy ulang server | | Ikut deploy server saat pintu persetujuan dinyalakan (lihat B5) | menunggu | | | Hanya mengubah log awal |
+
+## B. F24: persetujuan usia dan syarat (tugas 4)
+
+Kodenya selesai 2026-12-09 (server `6becee9`, aplikasi `67ef879`) dan sudah
+diuji di browser dengan server lokal. Belum dirilis dan belum di-deploy.
+
+| # | Keputusan atau pekerjaan | Pilihan | Status | Tanggal | Oleh | Keputusan |
+|---|---|---|---|---|---|---|
+| B1 | Usia minimum | 18 (sesuai kotak "dewasa" sekarang), atau lain | selesai | 2026-12-09 | Anda | 17 tahun |
+| B2 | Teks syarat dan privasi final | Versi sekarang `2026-11-21`. Perlu teks final dan idealnya ditinjau pihak hukum | berjalan | 2026-12-09 | Anda | Teks sementara dari Claude dipakai. **Masih perlu ditinjau pihak hukum** sebelum publik |
+| B3 | Blokir fitur AI di server tanpa persetujuan | Ya (disarankan), atau hanya di aplikasi | selesai | 2026-12-09 | Anda | Ya, di server |
+| B4 | Kode: tanya saat daftar, blokir di server | Dikerjakan Claude | selesai | 2026-12-09 | Claude | Daftar, kartu di beranda, dialog saat Companion ditolak. Insight dan analisis jurnal baru menampilkan pesan, belum dialog |
+| B5 | Nyalakan pintu di server (`REQUIRE_CONSENT_FOR_AI=true`) | Setelah aplikasi dengan F24 terpasang di HP. Butuh izin Anda untuk rilis 1.6.3 dan deploy | belum | | | |
+
+## C. F29: kehilangan tulisan offline (temuan tambahan, prioritas Tinggi)
+
+Layar yang mendapat galat "tidak terautentikasi" memanggil `logout()` dan
+menghapus penyimpanan lokal. Tulisan offline yang melewati masa refresh token
+bisa hilang saat sinkron pertama. Belum ada di rekap sebelumnya.
+
+| # | Pekerjaan | Status | Tanggal | Oleh | Catatan |
+|---|---|---|---|---|---|
+| C1 | Setujui Claude memperbaikinya (jangan hapus data yang belum terkirim) | selesai | 2026-12-09 | Claude | Commit `b3bdbec`, dengan tes. Sisa: masuk ke akun lain membuang tulisan belum terkirim akun sebelumnya |
+
+## D. Rapikan lingkungan (tugas 5)
+
+| # | Pekerjaan | Perintah | Status | Tanggal | Oleh |
+|---|---|---|---|---|---|
+| D1 | Matikan Postgres lokal | `cd C:\Users\Ridwan\Git-v2\sela-server; docker compose down` | belum | | |
+| D2 | Lihat cabang yang sudah tergabung | `git branch --merged main` | belum | | |
+| D3 | Hapus cabang lama | `git branch -d feat/tracker fix/f18-memory-409 test/live-habit-eval` | belum | | |
+| D4 | Cek checkout git di VPS sebelum menarik | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git status --short && git log --oneline -1"` | belum | | |
+| D5 | Tarik `main` di VPS (hanya bila D4 bersih) | `ssh -i $HOME\.ssh\sela_vps_ed25519 root@191.222.34.92 "cd /opt/sela-server && git pull --ff-only origin main"` | belum | | |
+
+## E. Uji HP yang belum bisa dikerjakan Claude
+
+PIN aplikasi dan HP Anda menghalangi. Kerjakan sendiri di A35 (1.6.2). Tambahan setelah 1.6.3: daftar akun baru (kotak usia wajib) dan akun lama (kartu persetujuan di beranda).
+
+| # | Uji | Cara | Status | Tanggal | Hasil |
+|---|---|---|---|---|---|
+| E1 | Teks besar | Pengaturan HP > Tampilan > Ukuran font 1,3. Buka Jurnal, Memory, Pelacak, Profil | belum | | |
+| E2 | Pembaruan aplikasi | Profil > Pembaruan aplikasi. Harus menyatakan sudah versi terbaru (1.6.2) | belum | | |
+| E3 | Reboot | Nyalakan ulang HP, buka SELA. Harus minta PIN dan sesi tetap masuk | belum | | |
+| E4 | Satu pertanyaan Companion dengan "Pelacak dibaca AI" menyala | Di akun Anda, dengan tracker Anda sendiri | belum | | |
+
+## F. Dikerjakan nanti
+
+| # | Hal | Status |
+|---|---|---|
+| F1 | F13: gulir ke balasan baru yang punya sumber | ditunda |
+| F2 | Keputusan: apakah insight boleh membaca data pelacak | belum diputuskan |
+| F3 | Migrasi layar lain ke Riverpod (companion, search, insights, privacy, editor) | saat layar diubah |
