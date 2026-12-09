@@ -5,19 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../app/theme/app_colors.dart';
-import '../../core/api/api_exception.dart';
-import '../../core/providers.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../themes/theme_models.dart';
 import '../themes/theme_repository.dart';
 import '../themes/theme_widgets.dart';
+import 'journal_editor_controller.dart';
 import 'journal_models.dart';
 import 'journal_revision.dart';
 import 'journal_templates.dart';
-import 'offline_journal_repository.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -46,12 +43,10 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   final _titleController = TextEditingController();
   final _contentController = _TemplateTextController();
   final _contentFocus = FocusNode();
-  final Uuid _uuid = const Uuid();
 
   JournalEntry? _entry;
   _SaveState _saveState = _SaveState.idle;
   String? _error;
-  String? _idempotencyKey;
   DateTime? _lastSavedAt;
   Timer? _debounce;
   bool _loading = false;
@@ -62,11 +57,13 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   bool _pendingPop = false;
   bool _allowPop = false;
   String? _pendingStatus;
-  List<ThemeRef> _topics = const [];
 
   /// True once something was written, so other screens read it again.
   bool _changed = false;
   late final JournalRevision _revision;
+
+  JournalEditorController get _controller =>
+      ref.read(journalEditorProvider.notifier);
 
   @override
   void initState() {
@@ -118,30 +115,24 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     if (id == null || id.isEmpty) {
       return;
     }
-    try {
-      final entry = await ref.read(journalRepositoryProvider).get(id);
-      if (!mounted) {
-        return;
-      }
-      setState(() => _applyEntry(entry));
-      unawaited(_loadTopics());
-    } on ApiException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return;
-      }
-      setState(() => _error = error.userMessage);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Tidak bisa memuat jurnal.');
-      }
-    } finally {
-      if (mounted) {
+    final result = await _controller.load(id);
+    if (!mounted) {
+      return;
+    }
+    switch (result) {
+      case EditorLoaded(:final entry):
+        setState(() {
+          _applyEntry(entry);
+          _loading = false;
+        });
+        unawaited(_loadTopics());
+      case EditorLoadFailed(:final message):
+        setState(() {
+          _error = message;
+          _loading = false;
+        });
+      case EditorLoadSessionEnded():
         setState(() => _loading = false);
-      }
     }
   }
 
@@ -210,80 +201,46 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       _error = null;
     });
 
-    final repository = ref.read(journalRepositoryProvider);
-
     try {
-      if (_entry == null) {
-        _idempotencyKey ??= _uuid.v4();
-        final created = await repository.create(
-          title: titleAtSave,
-          content: contentAtSave,
-          status: statusAtSave,
-          idempotencyKey: _idempotencyKey,
-        );
-        if (!mounted) {
-          return false;
-        }
-        _entry = created;
-        _idempotencyKey = null;
-      } else {
-        final updated = await repository.update(
-          id: _entry!.id,
-          version: _entry!.version,
-          title: titleAtSave,
-          content: contentAtSave,
-          status: statusAtSave,
-        );
-        if (!mounted) {
-          return false;
-        }
-        _entry = updated;
-      }
-
-      _changed = true;
-      _lastSavedAt = DateTime.now();
-      _saveState = _SaveState.saved;
-      _dirty = !_matchesDraft(
-        titleAtSave: titleAtSave,
-        contentAtSave: contentAtSave,
+      final result = await _controller.save(
+        entry: _entry,
+        title: titleAtSave,
+        content: contentAtSave,
+        status: statusAtSave,
       );
-
-      setState(() {});
-      if (_dirty) {
-        _scheduleAutosave();
-      }
-      if (popOnSuccess && mounted) {
-        setState(() => _allowPop = true);
-        context.pop(true);
-      }
-      return true;
-    } on ApiException catch (error) {
       if (!mounted) {
         return false;
       }
-      if (error.isUnauthenticated) {
-        await ref.read(authControllerProvider.notifier).expireSession();
-        return false;
+      switch (result) {
+        case EditorSaved(:final entry):
+          _entry = entry;
+          _changed = true;
+          _lastSavedAt = DateTime.now();
+          _saveState = _SaveState.saved;
+          _dirty = !_matchesDraft(
+            titleAtSave: titleAtSave,
+            contentAtSave: contentAtSave,
+          );
+
+          setState(() {});
+          if (_dirty) {
+            _scheduleAutosave();
+          }
+          if (popOnSuccess && mounted) {
+            setState(() => _allowPop = true);
+            context.pop(true);
+          }
+          return true;
+        case EditorSaveFailed(:final message, :final conflict):
+          setState(() {
+            _saveState = _SaveState.failed;
+            if (conflict) _conflict = true;
+            _error = message;
+          });
+          return false;
+        case EditorSessionEnded():
+          return false;
       }
-      setState(() {
-        _saveState = _SaveState.failed;
-        if (error.isConflict || error.isPreconditionRequired) {
-          _conflict = true;
-          _error = 'Jurnal ini sudah diubah di tempat lain. Muat ulang sebelum menyimpan.';
-        } else {
-          _error = error.userMessage;
-        }
-      });
-      return false;
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _saveState = _SaveState.failed;
-          _error =
-              'Tidak bisa menyimpan jurnal. Periksa koneksi dan coba lagi.';
-        });
-      }
-      return false;
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -344,13 +301,8 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   /// Topics are extra: a server without them leaves the page as it is.
   Future<void> _loadTopics() async {
     final entry = _entry;
-    if (!mounted || entry == null || entry.pendingSync) return;
-    try {
-      final topics = await ref
-          .read(themeRepositoryProvider)
-          .forJournal(entry.remoteId ?? entry.id);
-      if (mounted) setState(() => _topics = topics);
-    } catch (_) {}
+    if (!mounted || entry == null) return;
+    await _controller.loadTopics(entry);
   }
 
   void _say(String message) {
@@ -383,14 +335,11 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       action: 'Tambah',
     );
     if (name == null || !mounted) return;
-    try {
-      await ref
-          .read(themeRepositoryProvider)
-          .add(entry.remoteId ?? entry.id, name);
+    final error = await _controller.addTopic(entry, name);
+    if (error == null) {
       _changed = true;
-      await _loadTopics();
-    } on ApiException catch (error) {
-      if (mounted) _say(error.userMessage);
+    } else if (mounted) {
+      _say(error);
     }
   }
 
@@ -510,22 +459,23 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     }
 
     setState(() => _loading = true);
-    try {
-      final latest = await ref.read(journalRepositoryProvider).get(entry.id);
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _applyEntry(latest);
-        _loading = false;
-      });
-    } on ApiException catch (error) {
-      if (mounted) {
+    final result = await _controller.load(entry.id);
+    if (!mounted) {
+      return;
+    }
+    switch (result) {
+      case EditorLoaded(:final entry):
+        setState(() {
+          _applyEntry(entry);
+          _loading = false;
+        });
+      case EditorLoadFailed(:final message):
         setState(() {
           _loading = false;
-          _error = error.userMessage;
+          _error = message;
         });
-      }
+      case EditorLoadSessionEnded():
+        setState(() => _loading = false);
     }
   }
 
@@ -605,6 +555,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final topics = ref.watch(journalEditorProvider);
     return PopScope(
       canPop: _allowPop || (!_dirty && !_saving),
       onPopInvokedWithResult: (didPop, result) async {
@@ -766,7 +717,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
                 ),
                 if (!_loading && !_loadFailed)
                   _Tray(
-                    topics: _topics,
+                    topics: topics,
                     onTemplates: _showTemplates,
                     onTopic: ref.watch(themeSupportProvider).value == true
                         ? _addTopic
