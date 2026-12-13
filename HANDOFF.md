@@ -1,6 +1,17 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-09 (release 1.6.4: Riverpod 20 of 20, insights read trackers, 50.6 MB APK; server `8fc4494` deployed with `insight/v4`)
+Last updated: 2026-12-13 (release 1.6.5: Companion replies no longer cut or hidden; server `7f5bf49` deployed)
+
+## 2026-12-13: release 1.6.5, cut and hidden Companion replies
+
+| Part | State |
+|---|---|
+| Release | `v1.6.5` (non-draft, latest) on `ridwanafazn/sela-intelligence`, target `bed2e0c`, `1.6.5+22`. `SELA-1.6.5.apk` and `SELA.apk`, 50,580,302 bytes, SHA-256 `43640CEC9C4EEA55E1D7D4CB4950072667023DC84285AA4014516F9179BBB21E` (matches GitHub's digest), signed with the release key. Notes: `build/release/notes-1.6.5.md` |
+| App | Opening a chat lands on its last line (the lazy list underestimated its height); `##` headings render |
+| Server | `7f5bf49`: a reply that reaches the output limit is continued once or says it was cut; limit 6000; the newest reply keeps its end in the history. On the live account, "lanjutkan" after a cut reply continued it correctly |
+| Verified | `flutter analyze`, 269 tests, APK signature, version and ARM-only libraries |
+| Not done | 1.6.5 is not installed on the A35 by Claude (update through Profil > Aplikasi > Pembaruan aplikasi); `SELA-1.6.5.apk` was not run on a device before publishing |
+| Product | A theory may be named once, at the right moment (decided 2026-12-13, prompts unchanged) |
 
 ## 2026-12-09 evening: release 1.6.4, insights read trackers, Riverpod 20 of 20
 
