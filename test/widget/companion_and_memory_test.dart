@@ -23,6 +23,14 @@ final _now = DateTime.utc(2026, 12, 4, 5);
 class _FakeCompanionRepository implements CompanionRepository {
   Completer<SendResult>? pending;
   List<CompanionMessage> history = const [];
+  String? replaced;
+  String? deleted;
+
+  @override
+  Future<void> deleteMessage(String messageId) async {
+    deleted = messageId;
+    history = const [];
+  }
 
   @override
   Future<List<Conversation>> listConversations({int limit = 20}) async => [
@@ -41,7 +49,9 @@ class _FakeCompanionRepository implements CompanionRepository {
     required String content,
     String? idempotencyKey,
     CancelToken? cancel,
+    String? replaceFrom,
   }) {
+    replaced = replaceFrom;
     pending = Completer<SendResult>();
     cancel?.whenCancel.then((error) {
       if (!pending!.isCompleted) pending!.completeError(error);
@@ -434,6 +444,73 @@ void main() {
     expect(find.text('SELA · menyiapkan jawaban'), findsOneWidget);
     repository.pending!.completeError(Exception('end'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a message can be edited, then deleted', (tester) async {
+    final repository = _FakeCompanionRepository()
+      ..history = [
+        CompanionMessage(
+          id: 'q1',
+          role: 'user',
+          content: 'Pertanyaan lama',
+          createdAt: _now,
+        ),
+        CompanionMessage(
+          id: 'r1',
+          role: 'assistant',
+          content: 'Jawaban lama',
+          createdAt: _now,
+        ),
+      ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          companionRepositoryProvider.overrideWithValue(repository),
+          companionSendDelayProvider.overrideWithValue(Duration.zero),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const CompanionScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Opsi pesan').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ubah'));
+    await tester.pumpAndSettle();
+    expect(_composerText(tester), 'Pertanyaan lama');
+    expect(
+      find.text('Mengubah pesan. Pesan sesudahnya akan diganti.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextField), 'Pertanyaan baru');
+    await tester.tap(find.byIcon(AppIcons.arrowUp));
+    await tester.pump();
+    await tester.pump();
+    expect(repository.replaced, 'q1');
+    expect(find.text('Jawaban lama'), findsNothing);
+
+    // No reply: the old exchange is back and the edit is still open.
+    await tester.tap(find.byTooltip('Hentikan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jawaban lama'), findsOneWidget);
+    expect(_composerText(tester), 'Pertanyaan baru');
+    await tester.tap(find.byTooltip('Batal mengubah'));
+    await tester.pumpAndSettle();
+    expect(_composerText(tester), '');
+
+    await tester.tap(find.byTooltip('Opsi pesan').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Ubah'), findsNothing);
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Hapus'));
+    await tester.pumpAndSettle();
+    expect(repository.deleted, 'r1');
+    expect(find.text('Jawaban lama'), findsNothing);
   });
 
   testWidgets('a suggestion fills the composer and sends nothing', (

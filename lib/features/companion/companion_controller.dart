@@ -22,6 +22,7 @@ class CompanionState {
     this.error,
     this.pendingMessage,
     this.newReplyId,
+    this.replacingFrom,
   });
 
   final List<Conversation> conversations;
@@ -43,6 +44,15 @@ class CompanionState {
   /// The newest reply, which the screen scrolls to from its first line.
   final String? newReplyId;
 
+  /// The message the pending one replaces. It and what follows are hidden while
+  /// the answer is on its way, and return if none comes.
+  final String? replacingFrom;
+
+  List<CompanionMessage> get shown {
+    final at = messages.indexWhere((message) => message.id == replacingFrom);
+    return at < 0 ? messages : messages.sublist(0, at);
+  }
+
   CompanionState copyWith({
     List<Conversation>? conversations,
     Conversation? selected,
@@ -56,6 +66,7 @@ class CompanionState {
     CompanionMessage? pendingMessage,
     bool clearPending = false,
     String? newReplyId,
+    String? replacingFrom,
   }) {
     return CompanionState(
       conversations: conversations ?? this.conversations,
@@ -69,6 +80,9 @@ class CompanionState {
           ? null
           : (pendingMessage ?? this.pendingMessage),
       newReplyId: newReplyId ?? this.newReplyId,
+      replacingFrom: clearPending
+          ? null
+          : (replacingFrom ?? this.replacingFrom),
     );
   }
 }
@@ -138,7 +152,9 @@ class CompanionController extends AsyncNotifier<CompanionState> {
 
   String? _pendingKey;
   String? _pendingContent;
+  String? _pendingReplace;
   CancelToken? _cancel;
+  bool _deleting = false;
 
   CompanionRepository get _repo => ref.read(companionRepositoryProvider);
 
@@ -283,16 +299,38 @@ class CompanionController extends AsyncNotifier<CompanionState> {
     }
   }
 
+  /// Removes the exchange [message] belongs to, then reads the chat again.
+  Future<void> deleteMessage(CompanionMessage message) async {
+    if (!canSend || _deleting) return;
+    final conversation = _current.selected!;
+    _deleting = true;
+    try {
+      await _repo.deleteMessage(message.id);
+      final messages = await _repo.listMessages(conversation.id);
+      if (!ref.mounted || _current.selected?.id != conversation.id) return;
+      state = AsyncData(
+        _current.copyWith(messages: messages, clearError: true),
+      );
+    } on ApiException catch (error) {
+      if (!ref.mounted || await _sessionEnded(error)) return;
+      state = AsyncData(_current.copyWith(error: error.userMessage));
+    } finally {
+      _deleting = false;
+    }
+  }
+
   /// Sends [content] to the open conversation. A retry of the same text keeps
   /// its idempotency key, so a message that did arrive is never made twice.
-  Future<SendOutcome> send(String content) async {
+  /// [replaceFrom] edits that message, or asks it again.
+  Future<SendOutcome> send(String content, {String? replaceFrom}) async {
     if (!canSend || content.isEmpty) return SendOutcome.ignored;
     final conversation = _current.selected!;
 
-    final key = _pendingContent == content
+    final key = _pendingContent == content && _pendingReplace == replaceFrom
         ? (_pendingKey ??= _uuid.v4())
         : (_pendingKey = _uuid.v4());
     _pendingContent = content;
+    _pendingReplace = replaceFrom;
     final cancel = _cancel = CancelToken();
     final repo = _repo;
     final delay = ref.read(companionSendDelayProvider);
@@ -302,6 +340,7 @@ class CompanionController extends AsyncNotifier<CompanionState> {
         sending: true,
         holding: delay > Duration.zero,
         clearError: true,
+        replacingFrom: replaceFrom,
         pendingMessage: CompanionMessage(
           id: 'pending-$key',
           role: 'user',
@@ -331,6 +370,7 @@ class CompanionController extends AsyncNotifier<CompanionState> {
         content: content,
         idempotencyKey: key,
         cancel: cancel,
+        replaceFrom: replaceFrom,
       );
       if (!ref.mounted) return SendOutcome.sent;
       _pendingKey = null;
@@ -339,11 +379,7 @@ class CompanionController extends AsyncNotifier<CompanionState> {
       state = AsyncData(
         _current.copyWith(
           messages: here
-              ? [
-                  ..._current.messages,
-                  result.userMessage,
-                  result.assistantMessage,
-                ]
+              ? [..._current.shown, result.userMessage, result.assistantMessage]
               : null,
           clearPending: true,
           newReplyId: here ? result.assistantMessage.id : null,

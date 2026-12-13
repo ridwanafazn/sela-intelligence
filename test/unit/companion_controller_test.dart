@@ -28,6 +28,7 @@ class _Repo implements CompanionRepository {
   Object? deleteError;
   Completer<void>? gate;
   final keys = <String?>[];
+  final replaced = <String?>[];
   final created = <String>[];
   final deleted = <String>[];
   var sent = 0;
@@ -82,8 +83,10 @@ class _Repo implements CompanionRepository {
     required String content,
     String? idempotencyKey,
     CancelToken? cancel,
+    String? replaceFrom,
   }) async {
     keys.add(idempotencyKey);
+    replaced.add(replaceFrom);
     final held = gate;
     if (held != null) await Future.any([held.future, cancel!.whenCancel]);
     if (cancel?.isCancelled ?? false) {
@@ -96,6 +99,17 @@ class _Repo implements CompanionRepository {
       userMessage: _message('u$sent', 'user', content),
       assistantMessage: _message('a$sent', 'assistant', 'Jawab $sent'),
     );
+  }
+
+  @override
+  Future<void> deleteMessage(String messageId) async {
+    final error = deleteError;
+    if (error is ApiException) throw error;
+    deleted.add(messageId);
+    messages['c1'] = [
+      for (final m in messages['c1']!)
+        if (m.id != messageId) m,
+    ];
   }
 
   @override
@@ -362,5 +376,57 @@ void main() {
     expect(_now_(c).error, contains('Tidak bisa terhubung'));
     expect(_now_(c).conversations, hasLength(2));
     expect(_now_(c).selected?.id, 'c1');
+  });
+
+  test('an edit hides what it replaces and drops it once answered', () async {
+    final (c, repo) = await _setup(arrange: (r) => r.gate = Completer<void>());
+
+    final future = _ctl(c).send('Halo lagi', replaceFrom: 'm1');
+
+    expect(_now_(c).shown, isEmpty);
+    expect(_now_(c).messages, hasLength(1));
+    repo.gate!.complete();
+    expect(await future, SendOutcome.sent);
+    expect(repo.replaced, ['m1']);
+    expect(_now_(c).messages.map((m) => m.id), ['u1', 'a1']);
+    expect(_now_(c).replacingFrom, isNull);
+  });
+
+  test('a stopped or failed edit shows the old messages again', () async {
+    final (c, repo) = await _setup(delay: const Duration(minutes: 1));
+
+    final future = _ctl(c).send('Halo lagi', replaceFrom: 'm1');
+    _ctl(c).stop();
+
+    expect(await future, SendOutcome.cancelled);
+    expect(_now_(c).shown.map((m) => m.id), ['m1']);
+    expect(repo.keys, isEmpty);
+  });
+
+  test('the same text as an edit does not reuse a plain send key', () async {
+    final (c, repo) = await _setup(arrange: (r) => r.sendError = _offline);
+
+    await _ctl(c).send('Halo');
+    await _ctl(c).send('Halo', replaceFrom: 'm1');
+
+    expect(repo.keys[1], isNot(repo.keys[0]));
+  });
+
+  test('deleting a message reads the chat again', () async {
+    final (c, repo) = await _setup();
+
+    await _ctl(c).deleteMessage(_now_(c).messages.single);
+
+    expect(repo.deleted, ['m1']);
+    expect(_now_(c).messages, isEmpty);
+  });
+
+  test('a refused message delete says why and keeps it', () async {
+    final (c, _) = await _setup(arrange: (r) => r.deleteError = _offline);
+
+    await _ctl(c).deleteMessage(_now_(c).messages.single);
+
+    expect(_now_(c).error, contains('Tidak bisa terhubung'));
+    expect(_now_(c).messages, hasLength(1));
   });
 }

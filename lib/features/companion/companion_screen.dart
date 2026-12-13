@@ -35,6 +35,9 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   final _scrollController = ScrollController();
   final _newReplyKey = GlobalKey();
 
+  /// The message being rewritten in the composer.
+  CompanionMessage? _editing;
+
   CompanionController get _controller => ref.read(companionProvider.notifier);
 
   @override
@@ -62,6 +65,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   }
 
   Future<void> _select(Conversation conversation) async {
+    _stopEditing();
     await _controller.select(conversation);
     if (mounted) _scrollToBottom();
   }
@@ -137,8 +141,111 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       return;
     }
 
+    _stopEditing();
     await _controller.deleteSelected();
     if (mounted) _scrollToBottom();
+  }
+
+  Future<void> _newConversation() async {
+    _stopEditing();
+    await _controller.newConversation();
+  }
+
+  void _stopEditing() {
+    if (_editing == null) return;
+    _inputController.clear();
+    setState(() => _editing = null);
+  }
+
+  Future<void> _onMessageAction(
+    _MessageAction action,
+    CompanionMessage message,
+  ) async {
+    final messages = ref.read(companionProvider).value?.messages ?? const [];
+    // The person's message this one belongs to: itself, or the one a reply
+    // answers.
+    var at = messages.indexWhere((item) => item.id == message.id);
+    while (at > 0 && !messages[at].isUser) {
+      at--;
+    }
+    if (at < 0 || !messages[at].isUser) return;
+    final asked = messages[at];
+
+    switch (action) {
+      case _MessageAction.edit:
+        setState(() => _editing = asked);
+        _inputController.text = asked.content;
+        _composerFocus.requestFocus();
+      case _MessageAction.replay:
+        var end = at + 1;
+        while (end < messages.length && !messages[end].isUser) {
+          end++;
+        }
+        final later = messages.length - end;
+        if (later > 0 &&
+            !await _confirm(
+              'Ulang dari sini?',
+              '$later pesan sesudah bagian ini akan dihapus, lalu SELA '
+                  'menjawab lagi.',
+              'Ulang',
+            )) {
+          return;
+        }
+        if (!mounted) return;
+        _stopEditing();
+        _scrollToBottom();
+        final outcome = await _controller.send(
+          asked.content,
+          replaceFrom: asked.id,
+        );
+        if (!mounted) return;
+        if (outcome == SendOutcome.sent) _scrollToNewReply();
+        if (outcome == SendOutcome.needsConsent) await _askConsent();
+      case _MessageAction.delete:
+        if (!await _confirm(
+          'Hapus pesan ini?',
+          'Pesanmu dan balasan SELA untuknya dihapus permanen. Ingatan yang '
+              'sudah kamu konfirmasi tetap ada untuk kamu tinjau.',
+          'Hapus',
+        )) {
+          return;
+        }
+        if (!mounted) return;
+        _stopEditing();
+        await _controller.deleteMessage(message);
+    }
+  }
+
+  Future<bool> _confirm(String title, String body, String action) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
+  }
+
+  /// The server keeps AI closed until age and terms are agreed.
+  Future<void> _askConsent() async {
+    final saved = await askConsent(context, ref);
+    if (saved != null && mounted) {
+      _controller.consentSaved();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tersimpan. Kirim pesannya lagi.')),
+      );
+    }
   }
 
   Future<void> _send() async {
@@ -147,10 +254,16 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       return;
     }
     _inputController.clear();
+    final editing = _editing;
+    if (editing != null) setState(() => _editing = null);
     _scrollToBottom();
-    final outcome = await _controller.send(content);
+    final outcome = await _controller.send(content, replaceFrom: editing?.id);
     if (!mounted) {
       return;
+    }
+    // Nothing changed on the server, so the edit is still open.
+    if (editing != null && outcome != SendOutcome.sent) {
+      setState(() => _editing = editing);
     }
     switch (outcome) {
       case SendOutcome.sent:
@@ -159,15 +272,8 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         _restorePending(content);
       case SendOutcome.needsConsent:
         _restorePending(content);
-        // The server keeps AI closed until age and terms are agreed. Ask now;
-        // the message is back in the composer, so one tap sends it.
-        final saved = await askConsent(context, ref);
-        if (saved != null && mounted) {
-          _controller.consentSaved();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Tersimpan. Kirim pesannya lagi.')),
-          );
-        }
+        // Ask now; the message is back in the composer, so one tap sends it.
+        await _askConsent();
       case SendOutcome.ignored || SendOutcome.sessionEnded:
         break;
     }
@@ -230,7 +336,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     });
     final async = ref.watch(companionProvider);
     final state = async.value ?? const CompanionState();
-    final messages = state.messages;
+    final messages = state.shown;
     final pending = state.pendingMessage;
     return Scaffold(
       body: SafeArea(
@@ -276,6 +382,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                                 final bubble = _Bubble(
                                   key: ValueKey(message.id),
                                   message: message,
+                                  onAction: state.sending
+                                      ? null
+                                      : (action) =>
+                                            _onMessageAction(action, message),
                                 );
                                 return message.id == state.newReplyId
                                     ? KeyedSubtree(
@@ -315,6 +425,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                         ),
                       ),
                     ),
+                  if (_editing != null) _buildEditingBar(theme),
                   _buildComposer(theme, state),
                 ],
               ),
@@ -347,7 +458,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         SoftIconButton(
           icon: AppIcons.plus,
           tooltip: 'Percakapan baru',
-          onPressed: state.loading ? null : _controller.newConversation,
+          onPressed: state.loading ? null : _newConversation,
         ),
       ],
     );
@@ -374,6 +485,31 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
             onSelected: (_) => _select(conversation),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildEditingBar(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 12, 0),
+      child: Row(
+        children: [
+          const Icon(AppIcons.pencil, size: 16, color: AppColors.primaryDeep),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Mengubah pesan. Pesan sesudahnya akan diganti.',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: AppColors.muted,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Batal mengubah',
+            icon: const Icon(AppIcons.close, size: 18),
+            onPressed: _stopEditing,
+          ),
+        ],
       ),
     );
   }
@@ -458,10 +594,15 @@ class _SendButton extends StatelessWidget {
   }
 }
 
+enum _MessageAction { edit, replay, delete }
+
 class _Bubble extends StatelessWidget {
-  const _Bubble({super.key, required this.message});
+  const _Bubble({super.key, required this.message, this.onAction});
 
   final CompanionMessage message;
+
+  /// Null while a message is on its way, and on that message itself.
+  final ValueChanged<_MessageAction>? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -507,16 +648,51 @@ class _Bubble extends StatelessWidget {
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 5, left: 4, right: 4),
-            child: Text(
-              isUser ? time : 'SELA · $time',
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontSize: 10,
-                color: AppColors.muted,
-                letterSpacing: isUser ? 0 : 0.6,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  isUser ? time : 'SELA · $time',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                    color: AppColors.muted,
+                    letterSpacing: isUser ? 0 : 0.6,
+                  ),
+                ),
               ),
-            ),
+              if (onAction != null)
+                PopupMenuButton<_MessageAction>(
+                  tooltip: 'Opsi pesan',
+                  onSelected: onAction,
+                  itemBuilder: (context) => [
+                    if (isUser)
+                      const PopupMenuItem(
+                        value: _MessageAction.edit,
+                        child: Text('Ubah'),
+                      ),
+                    const PopupMenuItem(
+                      value: _MessageAction.replay,
+                      child: Text('Ulang dari sini'),
+                    ),
+                    const PopupMenuItem(
+                      value: _MessageAction.delete,
+                      child: Text('Hapus'),
+                    ),
+                  ],
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    child: Icon(
+                      AppIcons.more,
+                      size: 18,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(height: 30),
+            ],
           ),
           bubble,
           if (callable.isNotEmpty) CrisisCallButtons(numbers: callable),

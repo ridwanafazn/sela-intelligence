@@ -642,7 +642,10 @@ class DemoCompanionRepository implements CompanionRepository {
     required String content,
     String? idempotencyKey,
     CancelToken? cancel,
+    String? replaceFrom,
   }) async {
+    final at = _messages.indexWhere((message) => message.id == replaceFrom);
+    if (at >= 0) _messages.removeRange(at, _messages.length);
     final user = CompanionMessage(
       id: 'u${_messages.length}',
       role: 'user',
@@ -657,6 +660,20 @@ class DemoCompanionRepository implements CompanionRepository {
     );
     _messages.addAll([user, reply]);
     return SendResult(userMessage: user, assistantMessage: reply);
+  }
+
+  @override
+  Future<void> deleteMessage(String messageId) async {
+    var at = _messages.indexWhere((message) => message.id == messageId);
+    if (at < 0) return;
+    while (at > 0 && !_messages[at].isUser) {
+      at--;
+    }
+    var end = at + 1;
+    while (end < _messages.length && !_messages[end].isUser) {
+      end++;
+    }
+    _messages.removeRange(at, end);
   }
 
   @override

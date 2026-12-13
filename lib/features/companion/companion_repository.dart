@@ -29,7 +29,14 @@ abstract class CompanionRepository {
     required String content,
     String? idempotencyKey,
     CancelToken? cancel,
+
+    /// A message of the user that this one takes the place of, along with
+    /// everything after it.
+    String? replaceFrom,
   });
+
+  /// Removes one exchange: the user's message and the reply to it.
+  Future<void> deleteMessage(String messageId);
 
   Future<void> submitFeedback({
     required String messageId,
@@ -102,14 +109,20 @@ class HttpCompanionRepository implements CompanionRepository {
     required String content,
     String? idempotencyKey,
     CancelToken? cancel,
+    String? replaceFrom,
   }) async {
     final response = await _api.post(
       '/conversations/$conversationId/messages',
       headers: {'Idempotency-Key': idempotencyKey ?? _uuid.v4()},
-      data: {'content': content},
+      data: {'content': content, 'replace_from': ?replaceFrom},
       cancelToken: cancel,
     );
     return SendResult.fromJson(dataMap(response));
+  }
+
+  @override
+  Future<void> deleteMessage(String messageId) async {
+    await _api.delete('/messages/$messageId');
   }
 
   @override
