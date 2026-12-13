@@ -1,6 +1,17 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-13 (release 1.6.5: Companion replies no longer cut or hidden; server `7f5bf49` deployed)
+Last updated: 2026-12-13 (release 1.6.6: take back or stop a Companion send; server `9371a8b` deployed)
+
+## 2026-12-13: release 1.6.6, take back and stop
+
+| Part | State |
+|---|---|
+| Release | `v1.6.6` (non-draft, latest) on `ridwanafazn/sela-intelligence`, target `d8226f3`, `1.6.6+23`. `SELA-1.6.6.apk` and `SELA.apk`, 50,580,990 bytes, SHA-256 `0019B2A62FD7A3174F137CC398983B2C7A863F94B21B6DAD3857A72145757BD8` |
+| App | A sent message waits 3 seconds with "Batalkan"; then a stop button; suggestions only fill the composer |
+| Server | `companion/v5`; a stopped or failed send stores nothing; cut insight, analysis, summary and extraction answers are asked again with more room |
+| Verified | `flutter analyze`, 277 tests, take back in the demo build (stop too, with a slowed reply), APK signature, version and ARM-only libraries; server unit and integration tests and CI |
+| Not done | 1.6.6 is not installed or tried on a device by Claude; a stop through the real server is untested |
+| Next | Response style choice (3.2), stored theory names and knowledge cards (4), insights that suggest an effort (5), first-day value (6), edit and replay (7) |
 
 ## 2026-12-13: release 1.6.5, cut and hidden Companion replies
 
