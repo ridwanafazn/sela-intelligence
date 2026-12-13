@@ -150,6 +150,32 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     message: 'Insight tersimpan tetap bisa dibaca. Membuat insight baru memerlukan koneksi.',
                   ),
                   ..._themeSection(theme, state.overview),
+                  SoftCard(
+                    onTap: () => context.push('/steps'),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Langkahku',
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Hal kecil yang sedang kamu coba',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(AppIcons.arrowRight, size: 18),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   SectionTitle(
                     'Insight',
                     action: state.requesting ? 'Memproses...' : 'Buat insight',
@@ -219,10 +245,16 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       ),
                     )
                   else if (state.items.isEmpty)
-                    const EmptyState(
+                    EmptyState(
                       icon: AppIcons.sparkle,
                       title: 'Belum ada insight',
-                      message: 'Setelah beberapa jurnal, minta SELA merangkum pola yang muncul.',
+                      message:
+                          'Insight butuh minimal dua tulisan. Sambil menunggu, '
+                          'ceritakan satu hal ke Companion.',
+                      action: OutlinedButton(
+                        onPressed: () => context.go('/companion'),
+                        child: const Text('Ceritakan satu hal'),
+                      ),
                     )
                   else
                     for (final item in state.items)

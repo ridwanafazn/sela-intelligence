@@ -100,7 +100,7 @@ enum SendOutcome {
 /// How long a message waits on the phone after Send, so a slip can be taken
 /// back before anything reads it.
 final companionSendDelayProvider = Provider<Duration>(
-  (ref) => const Duration(seconds: 3),
+  (ref) => const Duration(milliseconds: 1500),
 );
 
 /// Dropped with the screen, so the next person to sign in on this phone never

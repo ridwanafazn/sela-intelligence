@@ -113,6 +113,7 @@ class InsightDetail {
     required this.confidenceLabel,
     required this.reflectionQuestion,
     required this.suggestedDirection,
+    this.efforts = const [],
     required this.periodStart,
     required this.periodEnd,
     required this.generationType,
@@ -132,6 +133,9 @@ class InsightDetail {
   final String confidenceLabel;
   final String reflectionQuestion;
   final String suggestedDirection;
+
+  /// Small things to try. Empty for older insights.
+  final List<String> efforts;
   final String? periodStart;
   final String? periodEnd;
   final String generationType;
@@ -158,6 +162,11 @@ class InsightDetail {
       confidenceLabel: json['confidence_label'] as String? ?? 'limited',
       reflectionQuestion: json['reflection_question'] as String? ?? '',
       suggestedDirection: json['suggested_direction'] as String? ?? 'accept',
+      efforts:
+          (json['efforts'] as List?)?.whereType<String>().toList(
+            growable: false,
+          ) ??
+          const [],
       periodStart: json['period_start'] as String?,
       periodEnd: json['period_end'] as String?,
       generationType: json['generation_type'] as String? ?? 'on_demand',

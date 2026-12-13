@@ -10,6 +10,8 @@ import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../companion/companion_draft.dart';
+import '../steps/step_controller.dart';
+import '../steps/step_models.dart';
 import 'insight_detail_controller.dart';
 import 'insight_models.dart';
 
@@ -234,6 +236,11 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                           title: 'Untuk dipikirkan',
                           body: insight.reflectionQuestion,
                         ),
+                        if (insight.efforts.isNotEmpty)
+                          _Efforts(
+                            insightId: insight.id,
+                            efforts: insight.efforts,
+                          ),
                         const SizedBox(height: 14),
                         Row(
                           children: [
@@ -397,6 +404,61 @@ class _Evidence extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// What could be tried, each one a tap away from "Langkahku".
+class _Efforts extends ConsumerWidget {
+  const _Efforts({required this.insightId, required this.efforts});
+
+  final String insightId;
+  final List<String> efforts;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final kept = {
+      for (final step in ref.watch(stepsProvider).value ?? const <SavedStep>[])
+        if (step.isOpen) step.text.toLowerCase(),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: SoftCard(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Yang bisa dicoba', style: theme.textTheme.titleMedium),
+            for (final effort in efforts) ...[
+              const SizedBox(height: 8),
+              Text(effort, style: theme.textTheme.bodyMedium),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: kept.contains(effort.toLowerCase())
+                    ? TextButton(
+                        onPressed: () => context.push('/steps'),
+                        child: const Text('Tersimpan di Langkahku'),
+                      )
+                    : TextButton(
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          final error = await ref
+                              .read(stepsProvider.notifier)
+                              .add(effort, insightId: insightId);
+                          if (error != null) {
+                            messenger.showSnackBar(
+                              SnackBar(content: Text(error)),
+                            );
+                          }
+                        },
+                        child: const Text('Simpan sebagai langkah'),
+                      ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

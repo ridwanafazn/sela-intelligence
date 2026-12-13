@@ -25,6 +25,7 @@ import '../core/notifications/notification_service.dart';
 import '../core/offline/local_journal_store_memory.dart';
 import '../core/offline/local_store_provider.dart';
 import '../core/providers.dart';
+import '../features/steps/step_repository.dart';
 import '../features/companion/companion_repository.dart';
 import '../features/insights/insight_repository.dart';
 import '../features/journal/journal_analysis_repository.dart';
@@ -81,8 +82,12 @@ Future<void> main() async {
       localJournalStoreProvider.overrideWithValue(
         MemoryJournalStore(available: false),
       ),
-      insightRepositoryProvider.overrideWithValue(DemoInsightRepository()),
-      companionRepositoryProvider.overrideWithValue(DemoCompanionRepository()),
+      insightRepositoryProvider.overrideWithValue(
+        DemoInsightRepository(empty: _dayOne),
+      ),
+      companionRepositoryProvider.overrideWithValue(
+        DemoCompanionRepository(empty: _dayOne),
+      ),
       memoryRepositoryProvider.overrideWithValue(DemoMemoryRepository()),
       searchRepositoryProvider.overrideWithValue(DemoSearchRepository()),
       accountRepositoryProvider.overrideWithValue(
@@ -95,6 +100,9 @@ Future<void> main() async {
         DemoAnalysisRepository(),
       ),
       trackerRepositoryProvider.overrideWithValue(DemoTrackerRepository()),
+      stepRepositoryProvider.overrideWithValue(
+        DemoStepRepository(empty: _dayOne),
+      ),
       if (!_native)
         notificationServiceProvider.overrideWithValue(
           DemoNotificationService(),

@@ -12,6 +12,8 @@ import '../../core/api/api_exception.dart';
 import '../privacy/consent.dart';
 import '../../shared/widgets/offline_notice.dart';
 import 'companion_controller.dart';
+import '../journal/journal_list_controller.dart';
+import '../themes/home_pattern.dart' show patternThreshold;
 import 'companion_draft.dart';
 import 'companion_markdown.dart';
 import 'companion_models.dart';
@@ -250,7 +252,19 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                     _buildConversationChips(theme, state),
                   Expanded(
                     child: messages.isEmpty && pending == null
-                        ? _Welcome(onPrompt: _usePrompt)
+                        ? _Welcome(
+                            onPrompt: _usePrompt,
+                            // Someone who has barely written is not asked about
+                            // their writing.
+                            newWriter:
+                                (ref
+                                        .watch(journalListProvider)
+                                        .value
+                                        ?.items
+                                        .length ??
+                                    patternThreshold) <
+                                patternThreshold,
+                          )
                         : ListView.builder(
                             controller: _scrollController,
                             padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
@@ -899,18 +913,25 @@ class _MessageFeedbackState extends ConsumerState<_MessageFeedback> {
 }
 
 class _Welcome extends StatelessWidget {
-  const _Welcome({required this.onPrompt});
+  const _Welcome({required this.onPrompt, required this.newWriter});
 
   final ValueChanged<String> onPrompt;
+  final bool newWriter;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const prompts = [
-      'Apa yang sering muncul di tulisanku?',
-      'Temani aku merapikan pikiran.',
-      'Aku ingin menenangkan diri sebentar.',
-    ];
+    final prompts = newWriter
+        ? const [
+            'Ada yang mengganjal hari ini.',
+            'Aku butuh saran soal satu hal.',
+            'Aku cuma mau cerita.',
+          ]
+        : const [
+            'Apa yang sering muncul di tulisanku?',
+            'Temani aku merapikan pikiran.',
+            'Aku ingin menenangkan diri sebentar.',
+          ];
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
@@ -926,7 +947,9 @@ class _Welcome extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Ceritakan apa yang sedang kamu pikirkan. Aku tidak menggantikan bantuan profesional.',
+              newWriter
+                  ? 'Satu cerita sudah cukup, tidak perlu menulis jurnal dulu. Aku tidak menggantikan bantuan profesional.'
+                  : 'Ceritakan apa yang sedang kamu pikirkan. Aku tidak menggantikan bantuan profesional.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppColors.muted,

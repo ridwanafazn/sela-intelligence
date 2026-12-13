@@ -20,6 +20,8 @@ import '../features/profile/account_models.dart';
 import '../features/profile/account_repository.dart';
 import '../features/search/search_models.dart';
 import '../features/search/search_repository.dart';
+import '../features/steps/step_models.dart';
+import '../features/steps/step_repository.dart';
 import '../features/themes/theme_models.dart';
 import '../features/themes/theme_repository.dart';
 import '../features/trackers/tracker_models.dart';
@@ -432,6 +434,10 @@ const _insightSummary =
     'mundur.';
 
 class DemoInsightRepository implements InsightRepository {
+  /// [empty] is a new account.
+  DemoInsightRepository({this.empty = false});
+
+  final bool empty;
   InsightFeedback _feedback = const InsightFeedback(
     status: 'none',
     note: null,
@@ -469,6 +475,10 @@ class DemoInsightRepository implements InsightRepository {
     confidenceLabel: 'moderate',
     reflectionQuestion: 'Apa yang terjadi kalau balasannya menunggu pagi?',
     suggestedDirection: 'accept',
+    efforts: const [
+      'Balas revisi yang masuk setelah jam 21.00 besok pagi saja.',
+      'Taruh HP di luar kamar sebelum tidur malam ini.',
+    ],
     periodStart: _iso(_day(11)),
     periodEnd: _iso(_now),
     generationType: 'on_demand',
@@ -497,7 +507,8 @@ class DemoInsightRepository implements InsightRepository {
     String period = 'all',
     String? cursor,
     int limit = 20,
-  }) async => InsightPage(items: [_item], nextCursor: null, hasMore: false);
+  }) async =>
+      InsightPage(items: [if (!empty) _item], nextCursor: null, hasMore: false);
 
   @override
   Future<InsightAccepted> request({
@@ -568,13 +579,19 @@ class DemoInsightRepository implements InsightRepository {
 }
 
 class DemoCompanionRepository implements CompanionRepository {
+  /// [empty] is a new account.
+  DemoCompanionRepository({this.empty = false});
+
+  final bool empty;
   final _conversation = Conversation(
     id: 'c1',
     title: 'Soal masa SMA',
     createdAt: _ago(1),
     updatedAt: _ago(1),
   );
-  late final List<CompanionMessage> _messages = [
+  late final List<CompanionMessage> _messages = [if (!empty) ..._sample];
+
+  late final List<CompanionMessage> _sample = [
     CompanionMessage(
       id: 'm1',
       role: 'user',
@@ -601,7 +618,7 @@ class DemoCompanionRepository implements CompanionRepository {
 
   @override
   Future<List<Conversation>> listConversations({int limit = 20}) async => [
-    _conversation,
+    if (!empty) _conversation,
   ];
   @override
   Future<Conversation> createConversation({String? title}) async =>
@@ -890,6 +907,67 @@ class DemoNotificationService implements NotificationService {
 }
 
 /// Three trackers with some history, kept in memory.
+class DemoStepRepository implements StepRepository {
+  /// [empty] is a new account.
+  DemoStepRepository({bool empty = false}) {
+    if (!empty) {
+      _items.add(
+        SavedStep(
+          id: 's1',
+          text: 'Berhenti membuka laptop setelah jam 21.00.',
+          status: 'open',
+          note: null,
+          due: true,
+          createdAt: _day(3),
+        ),
+      );
+    }
+  }
+
+  final List<SavedStep> _items = [];
+  int _next = 2;
+
+  @override
+  Future<List<SavedStep>> list() async => [..._items];
+
+  @override
+  Future<SavedStep> create(String text, {String? insightId}) async {
+    final step = SavedStep(
+      id: 's${_next++}',
+      text: text,
+      status: 'open',
+      note: null,
+      due: false,
+      createdAt: _now,
+    );
+    _items.insert(0, step);
+    return step;
+  }
+
+  @override
+  Future<SavedStep> update(
+    String id, {
+    String? status,
+    String? note,
+    bool later = false,
+  }) async {
+    final index = _items.indexWhere((step) => step.id == id);
+    final old = _items[index];
+    return _items[index] = SavedStep(
+      id: old.id,
+      text: old.text,
+      status: status ?? old.status,
+      note: note ?? old.note,
+      due: status == null && !later && old.due,
+      createdAt: old.createdAt,
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async =>
+      _items.removeWhere((step) => step.id == id);
+}
+
 class DemoTrackerRepository implements TrackerRepository {
   DemoTrackerRepository() {
     final now = DateTime.now().toUtc();

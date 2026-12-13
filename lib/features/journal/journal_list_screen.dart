@@ -26,6 +26,8 @@ import 'journal_models.dart';
 import 'journal_revision.dart';
 import 'sync_controller.dart';
 import 'widgets_home.dart';
+import '../steps/step_card.dart';
+import '../steps/step_controller.dart';
 
 class JournalListScreen extends ConsumerStatefulWidget {
   const JournalListScreen({super.key});
@@ -164,6 +166,12 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     final overview = themes.overview;
     final privacy = themes.privacy;
     final draft = _items.where((entry) => entry.isDraft).firstOrNull;
+    // One question at a time; a failed load simply shows nothing here.
+    final due = ref
+        .watch(stepsProvider)
+        .value
+        ?.where((step) => step.isOpen && step.due)
+        .firstOrNull;
     final young = overview != null && overview.journalCount < patternThreshold;
     final ready = overview != null && HomePattern.ready(overview);
     final canAsk =
@@ -230,6 +238,16 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                             minimumSize: const Size(48, 50),
                           ),
                           iconAlignment: IconAlignment.end,
+                          onPressed: () => context.go('/companion'),
+                          icon: const Icon(AppIcons.arrowRight, size: 18),
+                          label: const Text('Ceritakan satu hal ke SELA'),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(48, 50),
+                          ),
+                          iconAlignment: IconAlignment.end,
                           onPressed: () => context.push('/journal/paste'),
                           icon: const Icon(AppIcons.arrowRight, size: 18),
                           label: const Text('Tempel tulisan lamamu'),
@@ -237,6 +255,14 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
                         const SizedBox(height: 12),
                       ],
                       const ConsentCard(),
+                      if (due != null) ...[
+                        StepCard(
+                          key: ValueKey(due.id),
+                          step: due,
+                          asking: true,
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       _buildAsk(theme),
                       if (draft != null) ...[
                         const SizedBox(height: 10),
