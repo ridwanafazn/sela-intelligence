@@ -1,6 +1,16 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-13 (release 1.6.7: steps, insight efforts, first-story start; server `3f05443` deployed, schema 29)
+Last updated: 2026-12-13 (release 1.6.8: edit, delete and ask again; server `5c6c136` deployed, schema 30)
+
+## 2026-12-13: release 1.6.8, edit, delete and ask again
+
+| Part | State |
+|---|---|
+| Server | `5c6c136` deployed, CI green, migration 30, OpenAPI 1.14.0. Rollback image `sela-server:prev-3f05443`; see the server HANDOFF (do not run plain `up` with an old image) |
+| Release | `v1.6.8` (latest), commit `a4581d6`, `1.6.8+25`, SHA-256 `1DD173BDEF601B67D56BE7023B706F063879859B7B033084AEFBDA7C77481689` |
+| New | A menu on each Companion message: edit, ask again from here, delete the exchange. Old messages are dropped only once the new reply is stored |
+| Verified | `flutter analyze`, 285 tests, release certificate, edit and delete walked in the demo; installed on the A35 and the version read back |
+| Not done | Not opened or used on the A35 by Claude. "Ulang dari sini" was walked only up to its confirmation in the demo. A stop through the real server is still untested |
 
 ## 2026-12-13: release 1.6.7, Langkahku and the first day
 

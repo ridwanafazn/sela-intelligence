@@ -25,7 +25,8 @@ Implemented in this repository:
   create, edit, delete, server-side draft autosave after two seconds, save
   status, optimistic concurrency (`If-Match`), and unsaved-changes protection.
 - Companion conversation list, continuous chat, idempotent sends, rename, and
-  delete.
+  delete. Each message can be edited, asked again from that point, or deleted
+  with its reply (needs a server with schema 30).
 - Profile overview, editing, privacy center, legal consent, export, and
   entitlement display.
 - Insights list, request, polling, detail, evidence, feedback, delete, and
