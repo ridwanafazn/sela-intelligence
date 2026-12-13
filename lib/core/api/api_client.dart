@@ -48,8 +48,15 @@ class ApiClient {
     String path, {
     Object? data,
     Map<String, String>? headers,
+    CancelToken? cancelToken,
   }) {
-    return _send('POST', path, data: data, headers: headers);
+    return _send(
+      'POST',
+      path,
+      data: data,
+      headers: headers,
+      cancelToken: cancelToken,
+    );
   }
 
   Future<Response<dynamic>> patch(
@@ -83,6 +90,7 @@ class ApiClient {
     Map<String, dynamic>? query,
     Map<String, String>? headers,
     bool allowRefresh = true,
+    CancelToken? cancelToken,
   }) async {
     final pair = await _tokens.read();
     final mergedHeaders = <String, String>{
@@ -97,6 +105,7 @@ class ApiClient {
         data: data,
         queryParameters: query,
         options: Options(method: method, headers: mergedHeaders),
+        cancelToken: cancelToken,
       );
       await _writeCache(method, path, query, response.data);
       return response;
@@ -122,6 +131,7 @@ class ApiClient {
               data: data,
               queryParameters: query,
               options: Options(method: method, headers: retryHeaders),
+              cancelToken: cancelToken,
             );
             await _writeCache(method, path, query, response.data);
             return response;

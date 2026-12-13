@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -27,6 +28,7 @@ abstract class CompanionRepository {
     required String conversationId,
     required String content,
     String? idempotencyKey,
+    CancelToken? cancel,
   });
 
   Future<void> submitFeedback({
@@ -99,11 +101,13 @@ class HttpCompanionRepository implements CompanionRepository {
     required String conversationId,
     required String content,
     String? idempotencyKey,
+    CancelToken? cancel,
   }) async {
     final response = await _api.post(
       '/conversations/$conversationId/messages',
       headers: {'Idempotency-Key': idempotencyKey ?? _uuid.v4()},
       data: {'content': content},
+      cancelToken: cancel,
     );
     return SendResult.fromJson(dataMap(response));
   }

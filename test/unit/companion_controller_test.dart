@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sela/core/api/api_exception.dart';
@@ -80,9 +81,14 @@ class _Repo implements CompanionRepository {
     required String conversationId,
     required String content,
     String? idempotencyKey,
+    CancelToken? cancel,
   }) async {
     keys.add(idempotencyKey);
-    await gate?.future;
+    final held = gate;
+    if (held != null) await Future.any([held.future, cancel!.whenCancel]);
+    if (cancel?.isCancelled ?? false) {
+      throw const ApiException(code: 'CANCELLED', message: 'cancelled');
+    }
     final error = sendError;
     if (error is ApiException) throw error;
     sent++;
@@ -102,12 +108,16 @@ class _Repo implements CompanionRepository {
 
 Future<(ProviderContainer, _Repo)> _setup({
   Object? listError,
+  Duration delay = Duration.zero,
   void Function(_Repo)? arrange,
 }) async {
   final repo = _Repo()..listError = listError;
   arrange?.call(repo);
   final container = ProviderContainer(
-    overrides: [companionRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      companionRepositoryProvider.overrideWithValue(repo),
+      companionSendDelayProvider.overrideWithValue(delay),
+    ],
   );
   addTearDown(container.dispose);
   // autoDispose: something has to listen, as the screen does.
@@ -183,6 +193,63 @@ void main() {
     repo.gate!.complete();
     await future;
     expect(_now_(c).pendingMessage, isNull);
+  });
+
+  test('stopping drops the question, and a resend keeps its key', () async {
+    final (c, repo) = await _setup(arrange: (r) => r.gate = Completer<void>());
+
+    final future = _ctl(c).send('Apa kabar');
+    _ctl(c).stop();
+
+    expect(await future, SendOutcome.cancelled);
+    expect(_now_(c).messages.map((m) => m.id), ['m1']);
+    expect(_now_(c).pendingMessage, isNull);
+    expect(_now_(c).sending, isFalse);
+    expect(_now_(c).error, isNull);
+
+    repo.gate = null;
+    expect(await _ctl(c).send('Apa kabar'), SendOutcome.sent);
+    expect(repo.keys[1], repo.keys[0]);
+  });
+
+  test('taking a message back in time sends nothing', () async {
+    final (c, repo) = await _setup(delay: const Duration(minutes: 1));
+
+    final future = _ctl(c).send('Apa kabar');
+    expect(_now_(c).holding, isTrue);
+    expect(_now_(c).pendingMessage?.content, 'Apa kabar');
+    _ctl(c).stop();
+
+    expect(await future, SendOutcome.cancelled);
+    expect(repo.keys, isEmpty);
+    expect(_now_(c).pendingMessage, isNull);
+    expect(_now_(c).holding, isFalse);
+    expect(_ctl(c).canSend, isTrue);
+  });
+
+  test('a message goes out once the wait is over', () async {
+    final (c, repo) = await _setup(delay: const Duration(milliseconds: 10));
+
+    expect(await _ctl(c).send('Apa kabar'), SendOutcome.sent);
+
+    expect(repo.keys, hasLength(1));
+    expect(_now_(c).holding, isFalse);
+  });
+
+  test('a reply stored before the stop arrived is shown', () async {
+    final (c, repo) = await _setup(arrange: (r) => r.gate = Completer<void>());
+
+    final future = _ctl(c).send('Apa kabar');
+    repo.messages['c1'] = [
+      ...repo.messages['c1']!,
+      _message('u9', 'user', 'Apa kabar'),
+      _message('a9', 'assistant', 'Baik'),
+    ];
+    _ctl(c).stop();
+
+    expect(await future, SendOutcome.sent);
+    expect(_now_(c).messages.map((m) => m.id), ['m1', 'u9', 'a9']);
+    expect(_now_(c).newReplyId, 'a9');
   });
 
   test('a retry of the same text keeps its idempotency key', () async {

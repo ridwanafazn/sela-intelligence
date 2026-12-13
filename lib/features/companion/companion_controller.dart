@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -15,6 +18,7 @@ class CompanionState {
     this.messages = const [],
     this.loading = false,
     this.sending = false,
+    this.holding = false,
     this.error,
     this.pendingMessage,
     this.newReplyId,
@@ -27,6 +31,9 @@ class CompanionState {
   /// Another conversation is being opened.
   final bool loading;
   final bool sending;
+
+  /// The message has not left the phone yet and can still be taken back.
+  final bool holding;
   final String? error;
 
   /// The user's message while its answer is on the way. Shown right away so
@@ -43,6 +50,7 @@ class CompanionState {
     List<CompanionMessage>? messages,
     bool? loading,
     bool? sending,
+    bool? holding,
     String? error,
     bool clearError = false,
     CompanionMessage? pendingMessage,
@@ -55,6 +63,7 @@ class CompanionState {
       messages: messages ?? this.messages,
       loading: loading ?? this.loading,
       sending: sending ?? this.sending,
+      holding: holding ?? this.holding,
       error: clearError ? null : (error ?? this.error),
       pendingMessage: clearPending
           ? null
@@ -82,7 +91,17 @@ enum SendOutcome {
 
   /// The session ended, which the app handles.
   sessionEnded,
+
+  /// The person stopped the wait before a reply was stored. The screen puts the
+  /// text back.
+  cancelled,
 }
+
+/// How long a message waits on the phone after Send, so a slip can be taken
+/// back before anything reads it.
+final companionSendDelayProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 3),
+);
 
 /// Dropped with the screen, so the next person to sign in on this phone never
 /// sees the last person's conversations.
@@ -119,6 +138,7 @@ class CompanionController extends AsyncNotifier<CompanionState> {
 
   String? _pendingKey;
   String? _pendingContent;
+  CancelToken? _cancel;
 
   CompanionRepository get _repo => ref.read(companionRepositoryProvider);
 
@@ -273,10 +293,14 @@ class CompanionController extends AsyncNotifier<CompanionState> {
         ? (_pendingKey ??= _uuid.v4())
         : (_pendingKey = _uuid.v4());
     _pendingContent = content;
+    final cancel = _cancel = CancelToken();
+    final repo = _repo;
+    final delay = ref.read(companionSendDelayProvider);
 
     state = AsyncData(
       _current.copyWith(
         sending: true,
+        holding: delay > Duration.zero,
         clearError: true,
         pendingMessage: CompanionMessage(
           id: 'pending-$key',
@@ -288,28 +312,47 @@ class CompanionController extends AsyncNotifier<CompanionState> {
     );
 
     try {
-      final result = await _repo.sendMessage(
+      if (delay > Duration.zero) {
+        await _hold(delay, cancel);
+        if (cancel.isCancelled) {
+          // Nothing left the phone, so there is nothing to read back.
+          if (ref.mounted) {
+            state = AsyncData(_current.copyWith(clearPending: true));
+          }
+          return SendOutcome.cancelled;
+        }
+        // Leaving the screen is not taking it back: it is still sent.
+        if (ref.mounted) {
+          state = AsyncData(_current.copyWith(holding: false));
+        }
+      }
+      final result = await repo.sendMessage(
         conversationId: conversation.id,
         content: content,
         idempotencyKey: key,
+        cancel: cancel,
       );
       if (!ref.mounted) return SendOutcome.sent;
       _pendingKey = null;
       _pendingContent = null;
+      final here = _current.selected?.id == conversation.id;
       state = AsyncData(
         _current.copyWith(
-          messages: [
-            ..._current.messages,
-            result.userMessage,
-            result.assistantMessage,
-          ],
+          messages: here
+              ? [
+                  ..._current.messages,
+                  result.userMessage,
+                  result.assistantMessage,
+                ]
+              : null,
           clearPending: true,
-          newReplyId: result.assistantMessage.id,
+          newReplyId: here ? result.assistantMessage.id : null,
         ),
       );
       return SendOutcome.sent;
     } on ApiException catch (error) {
       if (!ref.mounted) return SendOutcome.failed;
+      if (cancel.isCancelled) return _stopped(conversation);
       if (await _sessionEnded(error)) return SendOutcome.sessionEnded;
       state = AsyncData(
         _current.copyWith(clearPending: true, error: error.userMessage),
@@ -319,15 +362,61 @@ class CompanionController extends AsyncNotifier<CompanionState> {
           : SendOutcome.failed;
     } catch (_) {
       if (!ref.mounted) return SendOutcome.failed;
+      if (cancel.isCancelled) return _stopped(conversation);
       state = AsyncData(
         _current.copyWith(clearPending: true, error: 'Pesan gagal dikirim.'),
       );
       return SendOutcome.failed;
     } finally {
       if (ref.mounted && state.hasValue) {
-        state = AsyncData(_current.copyWith(sending: false));
+        state = AsyncData(_current.copyWith(sending: false, holding: false));
       }
     }
+  }
+
+  /// Takes back a message still waiting on the phone, or stops waiting for the
+  /// reply to one already sent.
+  void stop() => _cancel?.cancel();
+
+  Future<void> _hold(Duration delay, CancelToken cancel) async {
+    final elapsed = Completer<void>();
+    final timer = Timer(delay, elapsed.complete);
+    await Future.any([elapsed.future, cancel.whenCancel]);
+    timer.cancel();
+  }
+
+  /// The server drops a send it has no reply for. It may have stored one just
+  /// before the stop arrived, so the chat is read again. Without a stored reply
+  /// the key is kept: if the stop never reached the server, sending the text
+  /// again then gets the same reply instead of making a second message.
+  Future<SendOutcome> _stopped(Conversation conversation) async {
+    var stored = const <CompanionMessage>[];
+    try {
+      stored = await _repo.listMessages(conversation.id);
+    } catch (_) {
+      // Unreadable now; the next time the chat opens shows what was kept.
+    }
+    if (!ref.mounted) return SendOutcome.cancelled;
+    final known = {for (final message in _current.messages) message.id};
+    final reply =
+        _current.selected?.id == conversation.id &&
+            stored.isNotEmpty &&
+            !stored.last.isUser &&
+            !known.contains(stored.last.id)
+        ? stored.last
+        : null;
+    if (reply != null) {
+      _pendingKey = null;
+      _pendingContent = null;
+    }
+    state = AsyncData(
+      _current.copyWith(
+        messages: reply == null ? null : stored,
+        clearPending: true,
+        newReplyId: reply?.id,
+      ),
+    );
+    return reply == null ? SendOutcome.cancelled : SendOutcome.sent;
   }
 
   /// The composer changed. Text other than the one that failed is a new

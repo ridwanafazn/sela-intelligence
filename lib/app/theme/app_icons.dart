@@ -65,6 +65,7 @@ abstract final class AppIcons {
   static const flag = Symbols.flag_rounded;
   static const checkCircle = Symbols.check_circle_rounded;
   static const arrowUp = Symbols.arrow_upward_rounded;
+  static const stop = Symbols.stop_rounded;
   static const cloudCheck = Symbols.cloud_done_rounded;
   static const compare = Symbols.compare_arrows_rounded;
   static const people = Symbols.people_rounded;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sela/app/theme/app_icons.dart';
 import 'package:sela/app/theme/app_theme.dart';
+import 'package:sela/features/companion/companion_controller.dart';
 import 'package:sela/features/companion/companion_models.dart';
 import 'package:sela/features/companion/companion_repository.dart';
 import 'package:sela/features/companion/crisis_call.dart';
@@ -38,8 +40,12 @@ class _FakeCompanionRepository implements CompanionRepository {
     required String conversationId,
     required String content,
     String? idempotencyKey,
+    CancelToken? cancel,
   }) {
     pending = Completer<SendResult>();
+    cancel?.whenCancel.then((error) {
+      if (!pending!.isCompleted) pending!.completeError(error);
+    });
     return pending!.future;
   }
 
@@ -127,12 +133,14 @@ class _FakeMemoryRepository implements MemoryRepository {
 Future<_FakeCompanionRepository> _pumpCompanion(
   WidgetTester tester, {
   List<String>? dialled,
+  Duration delay = Duration.zero,
 }) async {
   final repository = _FakeCompanionRepository();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         companionRepositoryProvider.overrideWithValue(repository),
+        companionSendDelayProvider.overrideWithValue(delay),
         if (dialled != null)
           dialProvider.overrideWithValue((number) async {
             dialled.add(number);
@@ -272,12 +280,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     CompanionMessage message(String id, String role, String content) =>
-        CompanionMessage(
-          id: id,
-          role: role,
-          content: content,
-          createdAt: _now,
-        );
+        CompanionMessage(id: id, role: role, content: content, createdAt: _now);
     // Short messages first and a long last reply: the list underestimates its
     // height until the end has been built.
     final long = List.generate(40, (i) => 'Baris ${i + 1}.').join('\n\n');
@@ -289,7 +292,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [companionRepositoryProvider.overrideWithValue(repository)],
-        child: MaterialApp(theme: AppTheme.light, home: const CompanionScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const CompanionScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -385,6 +391,71 @@ void main() {
 
     expect(find.text('Telepon 112'), findsOneWidget);
     expect(dialled, ['119']);
+  });
+
+  testWidgets('stop puts the question back without an error', (tester) async {
+    await _pumpCompanion(tester);
+
+    await tester.tap(find.byTooltip('Hentikan'));
+    await tester.pumpAndSettle();
+
+    expect(_composerText(tester), 'Kenapa aku menunda?');
+    expect(find.text('SELA · menyiapkan jawaban'), findsNothing);
+    expect(find.text('Pesan gagal dikirim.'), findsNothing);
+    expect(find.byTooltip('Kirim pesan'), findsOneWidget);
+  });
+
+  testWidgets('a slip can be taken back before it is sent', (tester) async {
+    final repository = await _pumpCompanion(
+      tester,
+      delay: const Duration(seconds: 3),
+    );
+
+    expect(find.text('SELA · menyiapkan jawaban'), findsNothing);
+    await tester.tap(find.text('Batalkan'));
+    await tester.pumpAndSettle();
+
+    expect(repository.pending, isNull);
+    expect(_composerText(tester), 'Kenapa aku menunda?');
+  });
+
+  testWidgets('a message left alone is sent after the wait', (tester) async {
+    final repository = await _pumpCompanion(
+      tester,
+      delay: const Duration(seconds: 3),
+    );
+    expect(repository.pending, isNull);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+
+    expect(repository.pending, isNotNull);
+    expect(find.text('Batalkan'), findsNothing);
+    expect(find.text('SELA · menyiapkan jawaban'), findsOneWidget);
+    repository.pending!.completeError(Exception('end'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a suggestion fills the composer and sends nothing', (
+    tester,
+  ) async {
+    final repository = _FakeCompanionRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [companionRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const CompanionScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Temani aku merapikan pikiran.'));
+    await tester.pump();
+
+    expect(_composerText(tester), 'Temani aku merapikan pikiran.');
+    expect(repository.pending, isNull);
   });
 
   testWidgets('companion restores the question when sending fails', (

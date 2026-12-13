@@ -1,5 +1,6 @@
 // Synthetic data and in-memory repositories for the browser preview only.
 // Nothing in lib/main.dart imports this file, so it never ships.
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:intl/intl.dart';
 
 import '../core/auth/auth_models.dart';
@@ -623,6 +624,7 @@ class DemoCompanionRepository implements CompanionRepository {
     required String conversationId,
     required String content,
     String? idempotencyKey,
+    CancelToken? cancel,
   }) async {
     final user = CompanionMessage(
       id: 'u${_messages.length}',

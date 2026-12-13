@@ -29,6 +29,7 @@ class CompanionScreen extends ConsumerStatefulWidget {
 
 class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   final _inputController = TextEditingController();
+  final _composerFocus = FocusNode();
   final _scrollController = ScrollController();
   final _newReplyKey = GlobalKey();
 
@@ -53,6 +54,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   @override
   void dispose() {
     _inputController.dispose();
+    _composerFocus.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -151,7 +153,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     switch (outcome) {
       case SendOutcome.sent:
         _scrollToNewReply();
-      case SendOutcome.failed:
+      case SendOutcome.failed || SendOutcome.cancelled:
         _restorePending(content);
       case SendOutcome.needsConsent:
         _restorePending(content);
@@ -169,12 +171,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     }
   }
 
-  /// Puts an unsent message back in the composer so the user can retry it
-  /// with the same idempotency key.
+  /// Puts an unsent message back in the composer, above anything typed while it
+  /// was on its way. The server keeps nothing of it, so this is the only copy.
   void _restorePending(String content) {
-    if (_inputController.text.trim().isEmpty) {
-      _inputController.text = content;
-    }
+    final typed = _inputController.text.trim();
+    _inputController.text = typed.isEmpty || typed == content
+        ? content
+        : '$content\n\n$typed';
   }
 
   /// A new reply is read from its first line. Landing at the bottom would hide
@@ -273,7 +276,9 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                                   message: pending,
                                 );
                               }
-                              return const _ThinkingBubble();
+                              return state.holding
+                                  ? _UndoSend(onUndo: _controller.stop)
+                                  : const _ThinkingBubble();
                             },
                           ),
                   ),
@@ -374,6 +379,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
           Expanded(
             child: TextField(
               controller: _inputController,
+              focusNode: _composerFocus,
               minLines: 1,
               maxLines: 4,
               textInputAction: TextInputAction.newline,
@@ -388,36 +394,52 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
             ),
           ),
           const SizedBox(width: 4),
-          _SendButton(sending: state.sending, onPressed: _send),
+          _SendButton(
+            sending: state.sending,
+            holding: state.holding,
+            onSend: _send,
+            onStop: _controller.stop,
+          ),
         ],
       ),
     );
   }
 
+  /// A suggestion only fills the composer: the person sends it, or changes it
+  /// first.
   void _usePrompt(String prompt) {
     _inputController.text = prompt;
-    _send();
+    _composerFocus.requestFocus();
   }
 }
 
 class _SendButton extends StatelessWidget {
-  const _SendButton({required this.sending, required this.onPressed});
+  const _SendButton({
+    required this.sending,
+    required this.holding,
+    required this.onSend,
+    required this.onStop,
+  });
 
   final bool sending;
-  final VoidCallback onPressed;
+  final bool holding;
+  final VoidCallback onSend;
+  final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
     return IconButton.filled(
-      tooltip: 'Kirim pesan',
-      onPressed: sending ? null : onPressed,
-      icon: sending
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(AppIcons.arrowUp, size: 20),
+      tooltip: !sending
+          ? 'Kirim pesan'
+          : holding
+          ? 'Batalkan kiriman'
+          : 'Hentikan',
+      onPressed: sending ? onStop : onSend,
+      icon: Icon(
+        sending ? AppIcons.stop : AppIcons.arrowUp,
+        size: 20,
+        fill: sending ? 1 : 0,
+      ),
     );
   }
 }
@@ -488,6 +510,31 @@ class _Bubble extends StatelessWidget {
             _SourcesCard(sources: message.sources),
           if (!isUser)
             _MessageFeedback(key: ValueKey(message.id), message: message),
+        ],
+      ),
+    );
+  }
+}
+
+/// Under a message that has not left the phone yet.
+class _UndoSend extends StatelessWidget {
+  const _UndoSend({required this.onUndo});
+
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Text(
+            'Segera dikirim',
+            style: theme.textTheme.labelSmall?.copyWith(color: AppColors.muted),
+          ),
+          TextButton(onPressed: onUndo, child: const Text('Batalkan')),
         ],
       ),
     );

@@ -1,6 +1,30 @@
 # Session Handoff
 
-Last updated: 2026-12-13 (cut Companion replies fixed and deployed; OpenAPI 1.12.1)
+Last updated: 2026-12-13 (stopped sends and cut answers handled, deployed; OpenAPI 1.12.1)
+
+## 2026-12-13: stopped and failed sends, cut answers
+
+| Part | State |
+|---|---|
+| What changed | A Companion send that fails or is canceled stores nothing (never a crisis message). A canceled request does not count against the circuit breaker. Insight, journal analysis, summary, extraction and safety-check answers cut by the output limit are asked once more with twice the room; an empty Companion reply too. No migration, no contract change |
+| Verified | `go test ./...` and the integration suite, including `test/integration/companion_cancel_test.go`; CI green on `9371a8b`; after the deploy: api healthy, health ready, no errors in the logs |
+| Not verified | A stop through Caddy from a phone. Look for "companion send stopped by the client" in the api logs after the first one |
+| Deployed | 2026-12-13: image `VERSION=9371a8b` on api, worker and scheduler |
+| Rollback | `sela-server:prev-62454a5` is on the VPS; tag it as `sela-server:vps`, then `up -d --no-build` |
+| Left as is | User messages left behind by failed sends before this deploy |
+| Next | Response style choice (3.2), named theories stored and knowledge cards (4), insights that suggest an effort (5), edit and replay (7) |
+
+## 2026-12-13: companion/v5 and the security patch
+
+| Part | State |
+|---|---|
+| What changed | `companion/v5`: reasons and one to three steps when asked, a theory only when it helps (at most once, with its strength of support), the crisis number in every prompt, history budget 4000 tokens. Go 1.26.12 and `golang.org/x/net` 0.64.0 (PR #1). No migration, no contract change |
+| Verified | `go test ./...`, the integration suite, CI green on `62454a5` including the vulnerability scan; after the deploy: api healthy, `/api/v1/health/ready` ok, no errors in the logs |
+| Model checks | `test/eval/companion_v5.v1.json` and `internal/evaluation/live_habits_test.go`, numbers in `docs/shared/05-ai-system-design.md`. No message was sent through production |
+| Deployed | 2026-12-13: image `VERSION=62454a5` on api, worker and scheduler |
+| Rollback | `sela-server:prev-7f5bf49` is on the VPS; tag it as `sela-server:vps`, then `up -d --no-build` |
+| Watch | Input tokens per reply can grow by up to about 2,500 in long chats. A fitting theory is not always named unasked, which the owner accepts |
+| Next | Cancel and stop a send; insights that do not repeat and suggest an effort; edit and replay. Mobile `docs/backend` has not been synced since `b67fb75` |
 
 ## 2026-12-13: Companion replies no longer end mid-word
 
@@ -11,7 +35,7 @@ Last updated: 2026-12-13 (cut Companion replies fixed and deployed; OpenAPI 1.12
 | Cause | Inferred from the code and from a reply that stopped mid-word; the stored token count of that reply was not read |
 | Deployed | 2026-12-13: image `VERSION=7f5bf49`, shipped with `docker save \| gzip \| ssh docker load`, `up -d --no-build` |
 | Rollback | `sela-server:prev-8fc4494` is on the VPS; tag it as `sela-server:vps`, then `up -d --no-build` |
-| Open | CI's vulnerability scan fails on advisories for Go 1.26.11 and `golang.org/x/net` 0.60.0 (fixed in 1.26.12 and 0.64.0). The mobile display fix (chat opens at its last line, headings) is not released yet |
+| Open | CI's vulnerability scan is fixed by Go 1.26.12 and `golang.org/x/net` 0.64.0; the VPS image deployed on 2026-12-13 (`7f5bf49`) is still built with Go 1.26.11 and `x/net` 0.60.0 until the next deploy. The mobile display fix (chat opens at its last line, headings) is not released yet |
 
 ## 2026-12-09: insights read trackers (`insight/v4`)
 
