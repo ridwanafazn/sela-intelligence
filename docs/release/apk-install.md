@@ -1,12 +1,12 @@
 # SELA APK - Sideload Install
 
-Build: `1.6.6+23` (`versionCode` 23), built 2026-12-13, commit `d8226f3`
-File: `build/release/SELA-1.6.6.apk`
-SHA-256: `0019B2A62FD7A3174F137CC398983B2C7A863F94B21B6DAD3857A72145757BD8`
-Size: 50,580,990 bytes (about 48.2 MiB)
-Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.6.6/SELA-1.6.6.apk`
+Build: `1.6.7+24` (`versionCode` 24), built 2026-12-13, commit `65ded16`
+File: `build/release/SELA-1.6.7.apk`
+SHA-256: `CC37344E4523C79B82701102D1B1D43E54A98F96317CC5C4210881AD26437A45`
+Size: 50,679,294 bytes (about 48.3 MiB)
+Release: `https://github.com/ridwanafazn/sela-intelligence/releases/download/v1.6.7/SELA-1.6.7.apk`
 Always the newest: `https://github.com/ridwanafazn/sela-intelligence/releases/latest/download/SELA.apk`
-Previous published build: `1.6.5+22` (v1.6.5, 50,580,302 bytes).
+Previous published build: `1.6.6+23` (v1.6.6, 50,580,990 bytes).
 
 Why 1.6.1 and not 1.6.0: test build `1.6.0+15` was put on the owner's phone,
 and the in-app check compares only `major.minor.patch`, so a v1.6.0 release

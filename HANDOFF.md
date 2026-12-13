@@ -1,6 +1,16 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-13 (release 1.6.6: take back or stop a Companion send; server `9371a8b` deployed)
+Last updated: 2026-12-13 (release 1.6.7: steps, insight efforts, first-story start; server `3f05443` deployed, schema 29)
+
+## 2026-12-13: release 1.6.7, Langkahku and the first day
+
+| Part | State |
+|---|---|
+| Server | `3f05443` deployed, CI green, migration 29, OpenAPI 1.13.0. Rollback: see the server HANDOFF (do not run plain `up` with an old image) |
+| Release | `v1.6.7` (latest), commit `65ded16`, `1.6.7+24`, SHA-256 `CC37344E4523C79B82701102D1B1D43E54A98F96317CC5C4210881AD26437A45` |
+| New | Langkahku (`/steps`, entry from Pola, a due card on the home screen), efforts on insight detail, first-story start on home, Companion and Pola; undo wait 1.5 s |
+| Verified | `flutter analyze`, 279 tests, release certificate, demo walked in the browser; installed on the A35 and the version read back |
+| Not done | Not opened or used on the A35 by Claude. A stop through the real server is still untested. No push notification for steps; the 3-day wait is a default |
 
 ## 2026-12-13: release 1.6.6, take back and stop
 
