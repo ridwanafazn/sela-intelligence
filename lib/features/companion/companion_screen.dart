@@ -198,16 +198,19 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     });
   }
 
-  void _scrollToBottom() {
+  /// Lands on the last line. The list builds lazily, so its end is only an
+  /// estimate until the items there exist: jump until it stops moving.
+  void _scrollToBottom([int attempt = 0]) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollController.hasClients) {
+      if (!mounted || !_scrollController.hasClients) {
         return;
       }
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
+      final position = _scrollController.position;
+      if (position.pixels >= position.maxScrollExtent || attempt >= 10) {
+        return;
+      }
+      _scrollController.jumpTo(position.maxScrollExtent);
+      _scrollToBottom(attempt + 1);
     });
   }
 

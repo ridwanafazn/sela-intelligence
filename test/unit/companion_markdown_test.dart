@@ -28,6 +28,17 @@ void main() {
     expect(joined, contains('•  '));
   });
 
+  test('headings render bold, without the hash marks', () {
+    final spans = buildCompanionMarkdownSpans(
+      '## Di mana\nBaris biasa #1',
+      const TextStyle(fontSize: 14),
+    ).whereType<TextSpan>().toList();
+
+    expect(spans.first.text, 'Di mana');
+    expect(spans.first.style?.fontWeight, FontWeight.w700);
+    expect(spans.map((s) => s.text).join(), 'Di mana\nBaris biasa #1');
+  });
+
   test('unmatched markers are left as plain text', () {
     final spans = buildCompanionMarkdownSpans(
       'Ini **tidak ditutup',

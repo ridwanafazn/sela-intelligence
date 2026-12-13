@@ -20,6 +20,7 @@ final _now = DateTime.utc(2026, 12, 4, 5);
 
 class _FakeCompanionRepository implements CompanionRepository {
   Completer<SendResult>? pending;
+  List<CompanionMessage> history = const [];
 
   @override
   Future<List<Conversation>> listConversations({int limit = 20}) async => [
@@ -30,7 +31,7 @@ class _FakeCompanionRepository implements CompanionRepository {
   Future<List<CompanionMessage>> listMessages(
     String conversationId, {
     int limit = 50,
-  }) async => const [];
+  }) async => history;
 
   @override
   Future<SendResult> sendMessage({
@@ -264,6 +265,44 @@ void main() {
     expect(top.dy, lessThan(800));
     final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(scroll.position.pixels, lessThan(scroll.position.maxScrollExtent));
+  });
+
+  testWidgets('a stored chat opens at its very end', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    CompanionMessage message(String id, String role, String content) =>
+        CompanionMessage(
+          id: id,
+          role: role,
+          content: content,
+          createdAt: _now,
+        );
+    // Short messages first and a long last reply: the list underestimates its
+    // height until the end has been built.
+    final long = List.generate(40, (i) => 'Baris ${i + 1}.').join('\n\n');
+    final repository = _FakeCompanionRepository()
+      ..history = [
+        for (var i = 0; i < 12; i++) message('u$i', 'user', 'Pesan $i'),
+        message('a', 'assistant', '$long\n\nPENUTUP BALASAN'),
+      ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [companionRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(theme: AppTheme.light, home: const CompanionScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(
+      scroll.position.pixels,
+      moreOrLessEquals(scroll.position.maxScrollExtent, epsilon: 1),
+    );
+    expect(
+      find.textContaining('PENUTUP BALASAN', findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a short reply still ends up fully in view', (tester) async {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// A small, dependency-free renderer for the markdown the Companion commonly
-/// emits: **bold**, *italic*, and dash/star bullets. It intentionally does not
+/// emits: **bold**, *italic*, headings, and dash/star bullets. It does not
 /// attempt to render tables, code blocks, or links.
 class CompanionMarkdownText extends StatelessWidget {
   const CompanionMarkdownText({super.key, required this.text, this.style});
@@ -29,7 +29,11 @@ List<InlineSpan> buildCompanionMarkdownSpans(String text, TextStyle? style) {
   for (var index = 0; index < lines.length; index++) {
     final line = lines[index];
     final bullet = _bulletPrefix(line);
-    if (bullet != null) {
+    final heading = _heading.firstMatch(line);
+    if (heading != null) {
+      // Headings are set in bold at body size; chat text has no other levels.
+      _appendInline(spans, heading[1]!, bold, bold, italic);
+    } else if (bullet != null) {
       spans.add(TextSpan(text: '•  ', style: normal));
       _appendInline(spans, bullet, normal, bold, italic);
     } else {
@@ -41,6 +45,8 @@ List<InlineSpan> buildCompanionMarkdownSpans(String text, TextStyle? style) {
   }
   return spans;
 }
+
+final _heading = RegExp(r'^#{1,6}\s+(.*)$');
 
 String? _bulletPrefix(String line) {
   for (final marker in ['- ', '* ', '• ']) {
