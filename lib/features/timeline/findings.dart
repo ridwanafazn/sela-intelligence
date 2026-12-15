@@ -5,11 +5,7 @@ typedef Finding = ({String figure, String meaning});
 
 /// Counted from the moments themselves, never written by a model. [items] come
 /// latest year first, and [stages] holds the stage going on at each.
-List<Finding> findings(
-  List<LifeMoment> items,
-  List<String?> stages, {
-  int? bornYear,
-}) {
+List<Finding> findings(List<LifeMoment> items, List<String?> stages) {
   if (items.isEmpty) return const [];
   final found = <Finding>[];
 
@@ -44,11 +40,20 @@ List<Finding> findings(
       figure: '$silent th',
       meaning: 'belum ada cerita, $from–${from + silent - 1}',
     ));
-  } else if (bornYear != null && years.first - bornYear > 6) {
-    found.add((
-      figure: '${years.first}',
-      meaning: 'sebelum tahun ini belum ada cerita',
-    ));
+  } else {
+    // Most moments read from one writing say the line is thin, not the life.
+    final perWriting = <String, int>{};
+    for (final item in items) {
+      final id = item.sourceId;
+      if (id != null) perWriting[id] = (perWriting[id] ?? 0) + 1;
+    }
+    final most = perWriting.values.fold(0, (a, b) => a > b ? a : b);
+    if (most > 2 && most * 2 >= items.length) {
+      found.add((
+        figure: '1',
+        meaning: 'tulisan jadi sumber $most momen. Tulis lagi agar garis kaya',
+      ));
+    }
   }
 
   final latest = stages.first;

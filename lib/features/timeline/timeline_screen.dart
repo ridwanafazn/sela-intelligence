@@ -260,11 +260,7 @@ class TimelineScreen extends ConsumerWidget {
             onPressed: () => edit(context, ref),
           ),
         ] else ...[
-          for (final (index, finding) in findings(
-            items,
-            during,
-            bornYear: born?.year,
-          ).indexed)
+          for (final (index, finding) in findings(items, during).indexed)
             _FindingTile(finding, _stageColors[index % _stageColors.length]),
           if (stages.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -397,10 +393,10 @@ class _MomentChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: color.$2,
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           child: Row(
@@ -413,7 +409,7 @@ class _MomentChip extends StatelessWidget {
               Flexible(
                 child: Text(
                   moment.title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
