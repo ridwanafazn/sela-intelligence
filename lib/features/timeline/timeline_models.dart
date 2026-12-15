@@ -7,6 +7,7 @@ class LifeMoment {
     this.note,
     this.stage,
     this.source,
+    this.sourceId,
   });
 
   final String id;
@@ -21,6 +22,9 @@ class LifeMoment {
   /// `habit`, or `step`. Null for the person's own.
   final String? source;
 
+  /// The writing that was read, when there is one to open.
+  final String? sourceId;
+
   factory LifeMoment.fromJson(Map<String, dynamic> json) {
     return LifeMoment(
       id: json['id'] as String? ?? '',
@@ -29,6 +33,7 @@ class LifeMoment {
       note: json['note'] as String?,
       stage: json['stage'] as String?,
       source: json['source'] as String?,
+      sourceId: json['source_id'] as String?,
     );
   }
 }

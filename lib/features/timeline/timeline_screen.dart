@@ -14,6 +14,7 @@ import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import 'fill_sources.dart';
+import 'findings.dart';
 import 'timeline_controller.dart';
 import 'timeline_models.dart';
 
@@ -133,6 +134,71 @@ class TimelineScreen extends ConsumerWidget {
     ),
   );
 
+  /// A moment up close, with the way back to what it was read from.
+  Future<void> _open(
+    BuildContext context,
+    WidgetRef ref,
+    LifeMoment moment, {
+    required String caption,
+  }) async {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.muted);
+    final writing = moment.source == 'journal' ? moment.sourceId : null;
+    final action = await showModalBottomSheet<_Action>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(caption, style: muted),
+              const SizedBox(height: 4),
+              Text(moment.title, style: theme.textTheme.titleLarge),
+              if (moment.note != null) ...[
+                const SizedBox(height: 6),
+                Text(moment.note!, style: theme.textTheme.bodyMedium),
+              ],
+              if (moment.source != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Diisi SELA dari '
+                  '${fillSourceNames[moment.source] ?? moment.source}',
+                  style: muted,
+                ),
+              ],
+              const SizedBox(height: 14),
+              if (writing != null) ...[
+                GradientButton(
+                  label: 'Buka tulisannya',
+                  icon: AppIcons.journal,
+                  onPressed: () => Navigator.pop(sheet, _Action.read),
+                ),
+                const SizedBox(height: 8),
+              ],
+              OutlinedButton(
+                onPressed: () => Navigator.pop(sheet, _Action.change),
+                child: const Text('Ubah atau hapus'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case _Action.read:
+        await context.push('/journal/$writing');
+      case _Action.change:
+        await edit(context, ref, moment);
+      case null:
+        break;
+    }
+  }
+
   /// [items] come latest year first.
   Widget _line(
     BuildContext context,
@@ -141,10 +207,7 @@ class TimelineScreen extends ConsumerWidget {
     DateTime? born,
   ) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: AppColors.muted,
-      height: 1.5,
-    );
+    final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.muted);
     // A moment without a stage belongs to the stage that was going on, so
     // walk in the order life went. Colours follow that order too.
     final stages = <String>[];
@@ -155,38 +218,23 @@ class TimelineScreen extends ConsumerWidget {
       during[index] =
           own ?? (index + 1 < items.length ? during[index + 1] : null);
     }
+    (Color, Color) colorOf(String? stage) => stage == null
+        ? (AppColors.primary, AppColors.primaryContainer)
+        : _stageColors[stages.indexOf(stage) % _stageColors.length];
     final now = DateTime.now();
     final age = born == null
         ? null
         : now.year -
               born.year -
               (now.isBefore(DateTime(now.year, born.month, born.day)) ? 1 : 0);
-    final summary = [
-      if (age != null) '$age tahun',
-      ?during.firstOrNull,
-    ].join(', ');
+    int? ageIn(int year) =>
+        born == null || year < born.year ? null : year - born.year;
 
-    final rows = <Widget>[];
-    for (final (index, item) in items.indexed) {
-      final stage = during[index];
-      final color = stage == null
-          ? (AppColors.primary, AppColors.primaryContainer)
-          : _stageColors[stages.indexOf(stage) % _stageColors.length];
-      if (stage != null && (index == 0 || during[index - 1] != stage)) {
-        rows.add(_StageTag(stage, color));
-      }
-      rows.add(
-        _MomentRow(
-          moment: item,
-          age: born == null || item.year < born.year
-              ? null
-              : item.year - born.year,
-          color: color.$1,
-          last: index == items.length - 1,
-          onTap: () => edit(context, ref, item),
-        ),
-      );
+    final years = <int, List<int>>{};
+    for (var index = 0; index < items.length; index++) {
+      years.putIfAbsent(items[index].year, () => []).add(index);
     }
+
     return ListView(
       padding: EdgeInsets.fromLTRB(
         embedded ? 18 : 20,
@@ -195,14 +243,14 @@ class TimelineScreen extends ConsumerWidget {
         embedded ? MediaQuery.paddingOf(context).bottom + 16 : 40,
       ),
       children: [
-        if (summary.isNotEmpty) Text('Sekarang: $summary', style: muted),
+        if (age != null) Text('Sekarang $age tahun', style: muted),
         if (born == null)
           Text(
             'Isi tanggal lahir di Edit profil untuk melihat usiamu di tiap '
             'tahun.',
             style: muted,
           ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         if (items.isEmpty) ...[
           Text('Garis hidupmu masih kosong.', style: muted),
           const SizedBox(height: 10),
@@ -211,11 +259,169 @@ class TimelineScreen extends ConsumerWidget {
             icon: AppIcons.plus,
             onPressed: () => edit(context, ref),
           ),
-        ] else
+        ] else ...[
+          for (final (index, finding) in findings(
+            items,
+            during,
+            bornYear: born?.year,
+          ).indexed)
+            _FindingTile(finding, _stageColors[index % _stageColors.length]),
+          if (stages.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final stage in stages) _StageTag(stage, colorOf(stage)),
+              ],
+            ),
+          ],
+          const SizedBox(height: 16),
+          for (final entry in years.entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 48,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${entry.key}',
+                            style: theme.textTheme.labelMedium,
+                          ),
+                          if (ageIn(entry.key) != null)
+                            Text('${ageIn(entry.key)} th', style: muted),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final index in entry.value)
+                          _MomentChip(
+                            moment: items[index],
+                            color: colorOf(during[index]),
+                            onTap: () => _open(
+                              context,
+                              ref,
+                              items[index],
+                              caption: [
+                                '${entry.key}',
+                                if (ageIn(entry.key) != null)
+                                  '${ageIn(entry.key)} tahun',
+                                ?during[index],
+                              ].join(' · '),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (items.any((item) => item.source != null))
+            Row(
+              children: [
+                const Icon(AppIcons.sparkle, size: 14, color: AppColors.muted),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text('diisi SELA · ketuk untuk membuka', style: muted),
+                ),
+              ],
+            ),
+          const SizedBox(height: 16),
           const _Conclusion(),
-        ...rows,
+        ],
         const FillSources(),
       ],
+    );
+  }
+}
+
+enum _Action { read, change }
+
+class _FindingTile extends StatelessWidget {
+  const _FindingTile(this.finding, this.color);
+
+  final Finding finding;
+  final (Color, Color) color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.$2,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 72,
+            child: Text(
+              finding.figure,
+              style: theme.textTheme.titleLarge?.copyWith(color: color.$1),
+            ),
+          ),
+          Expanded(
+            child: Text(finding.meaning, style: theme.textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MomentChip extends StatelessWidget {
+  const _MomentChip({
+    required this.moment,
+    required this.color,
+    required this.onTap,
+  });
+
+  final LifeMoment moment;
+  final (Color, Color) color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color.$2,
+      borderRadius: BorderRadius.circular(99),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(99),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (moment.source != null) ...[
+                Icon(AppIcons.sparkle, size: 13, color: color.$1),
+                const SizedBox(width: 5),
+              ],
+              Flexible(
+                child: Text(
+                  moment.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -240,7 +446,7 @@ class _Conclusion extends ConsumerWidget {
     }
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 8),
       child: SoftCard(
         onTap: () => context.push('/insights/${latest.id}'),
         child: Column(
@@ -269,104 +475,16 @@ class _StageTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.$2,
-          borderRadius: BorderRadius.circular(99),
-        ),
-        child: Text(
-          stage,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: color.$1),
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.$2,
+        borderRadius: BorderRadius.circular(99),
       ),
-    );
-  }
-}
-
-class _MomentRow extends StatelessWidget {
-  const _MomentRow({
-    required this.moment,
-    required this.age,
-    required this.color,
-    required this.last,
-    required this.onTap,
-  });
-
-  final LifeMoment moment;
-  final int? age;
-  final Color color;
-  final bool last;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.muted);
-    return InkWell(
-      onTap: onTap,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: 46,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${moment.year}', style: theme.textTheme.labelMedium),
-                  if (age != null) Text('$age th', style: muted),
-                ],
-              ),
-            ),
-            SizedBox(
-              width: 22,
-              child: Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(top: 4),
-                    width: 11,
-                    height: 11,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  if (!last)
-                    Expanded(
-                      child: Container(
-                        width: 2,
-                        color: AppColors.surfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(moment.title, style: theme.textTheme.bodyLarge),
-                    if (moment.note != null) Text(moment.note!, style: muted),
-                    if (moment.source != null)
-                      Text(
-                        'Diisi SELA dari '
-                        '${fillSourceNames[moment.source] ?? moment.source}',
-                        style: muted,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+      child: Text(
+        stage,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color.$1),
       ),
     );
   }
