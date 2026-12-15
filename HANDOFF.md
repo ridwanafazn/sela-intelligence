@@ -1,16 +1,17 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-15 (build 1.6.9 on the A35 only, not released; server `f9ea1e3` deployed, schema 34)
+Last updated: 2026-12-15 (build 1.6.9 on the A35 only, not released; server `6f0649a` deployed, schema 34)
 
 ## 2026-12-15: build 1.6.9, not released
 
 | Part | State |
 |---|---|
-| Server | `f9ea1e3` deployed, migrations 31–34, OpenAPI 1.20.0, `REFERENCE_SEARCH_ENABLED=true`. Rollback image `sela-server:prev-5c6c136`; database dumped before migrating |
+| Server | `6f0649a` deployed, migrations 31–34, OpenAPI 1.20.0, `REFERENCE_SEARCH_ENABLED=true`. Rollback image `sela-server:prev-5c6c136`; database dumped before migrating |
 | Build | `1.6.9+26`, SHA-256 `0BEF8B2D92AC086AE8F5A54D60E843BD73B725C0E1CEDFBA010B54CDD1E5807D`. Installed on the A35 only; no GitHub release, so the in-app update still offers 1.6.8 |
 | New | Trackers to the minute; five entries a page; Pola has Tema, Hidup and Kebiasaan; the life line fills itself; Companion chats are named; about-you fields, insight lens, source links |
 | Verified | `flutter analyze`, 304 tests, server integration suite, version read back on the A35, health check |
-| Not done | Not opened on the A35 by Claude. Filling the life line has not run against the live server for a real account |
+| On the A35 | Entry pages, tracker time and picker, life line filled from real writing, a new chat named; all seen on the phone |
+| Not done | Editing or removing a moment was not saved on the phone |
 
 ## 2026-12-13: release 1.6.8, edit, delete and ask again
 
