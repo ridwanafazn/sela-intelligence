@@ -1,6 +1,10 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-15 (1.6.10 released; server `9d084cb` deployed, schema 34)
+Last updated: 2026-12-15 (1.6.11 released; server `9d084cb` deployed, schema 34)
+
+## 2026-12-15: release 1.6.11
+
+Moment chips on the life line take two lines. The "nothing told before this year" finding is gone; when most moments were read from one writing, the line says so instead. Build `1.6.11+28`, SHA-256 `1D10BDC44B77D71F47AB7171EEB07D36EDEDC7AA371DE974A7583CCE21AADF8D`. Published as `v1.6.11` (latest) on `ridwanafazn/sela-intelligence`, signed with the release key `BCBABB81...FDDD`, notes `build/release/notes-1.6.11.md`; installed on the A35. The new finding was not seen on the phone (the app asked for its PIN after the install).
 
 ## 2026-12-15: release 1.6.10
 
