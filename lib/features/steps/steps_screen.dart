@@ -14,8 +14,18 @@ import 'step_card.dart';
 import 'step_controller.dart';
 import 'step_models.dart';
 
-class StepsScreen extends ConsumerWidget {
+class StepsScreen extends ConsumerStatefulWidget {
   const StepsScreen({super.key});
+
+  @override
+  ConsumerState<StepsScreen> createState() => _StepsScreenState();
+}
+
+class _StepsScreenState extends ConsumerState<StepsScreen> {
+  static const _page = 10;
+
+  /// How many finished or dropped steps are on screen.
+  int _closedShown = _page;
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -31,7 +41,7 @@ class StepsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final steps = ref.watch(stepsProvider);
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -120,10 +130,15 @@ class StepsScreen extends ConsumerWidget {
         if (closed.isNotEmpty) ...[
           const SectionTitle('Sebelumnya'),
           const SizedBox(height: 8),
-          for (final step in closed) ...[
+          for (final step in closed.take(_closedShown)) ...[
             StepCard(key: ValueKey(step.id), step: step),
             const SizedBox(height: 10),
           ],
+          if (closed.length > _closedShown)
+            TextButton(
+              onPressed: () => setState(() => _closedShown += _page),
+              child: const Text('Muat lebih banyak'),
+            ),
         ],
       ],
     );

@@ -29,30 +29,43 @@ JournalEntry _entry() => JournalEntry(
 );
 
 class _Companion implements CompanionRepository {
+  @override
+  Future<Conversation> nameConversation(String conversationId) async =>
+      Conversation(
+        id: conversationId,
+        title: null,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+
   String owner = 'A';
 
   @override
-  Future<List<Conversation>> listConversations({int limit = 20}) async => [
+  Future<ConversationPage> listConversations({
+    int limit = 20,
+    String? cursor,
+  }) async => ConversationPage([
     Conversation(
       id: 'c-$owner',
       title: 'Punya $owner',
       createdAt: _now,
       updatedAt: _now,
     ),
-  ];
+  ]);
 
   @override
-  Future<List<CompanionMessage>> listMessages(
+  Future<MessagePage> listMessages(
     String conversationId, {
     int limit = 50,
-  }) async => [
+    String? before,
+  }) async => MessagePage([
     CompanionMessage(
       id: 'm-$owner',
       role: 'user',
       content: 'Rahasia $owner',
       createdAt: _now,
     ),
-  ];
+  ]);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -105,7 +118,11 @@ void main() {
       container.listen(journalAnalysisProvider('j1'), (_, _) {}),
       container.listen(journalEditorProvider, (_, _) {}),
     ];
-    final a = await container.read(companionProvider.future);
+    var a = await container.read(companionProvider.future);
+    await container
+        .read(companionProvider.notifier)
+        .select(a.conversations.single);
+    a = container.read(companionProvider).requireValue;
     final analysisA = await container.read(
       journalAnalysisProvider('j1').future,
     );
@@ -129,7 +146,12 @@ void main() {
     container.listen(journalEditorProvider, (_, _) {});
 
     expect(container.read(journalEditorProvider), isEmpty);
-    final b = await container.read(companionProvider.future);
+    var b = await container.read(companionProvider.future);
+    expect(b.messages, isEmpty);
+    await container
+        .read(companionProvider.notifier)
+        .select(b.conversations.single);
+    b = container.read(companionProvider).requireValue;
     final analysisB = await container.read(
       journalAnalysisProvider('j1').future,
     );

@@ -37,6 +37,7 @@ class _Account implements AccountRepository {
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
     bool? trackerContextEnabled,
+    bool? profileContextEnabled,
   }) async {
     final error = updateError;
     if (error is ApiException) throw error;

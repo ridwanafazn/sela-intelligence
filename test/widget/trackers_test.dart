@@ -94,6 +94,19 @@ Finder _inSheet(String text) =>
     find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
 
 void main() {
+  test('elapsed time leaves out the parts that are zero', () {
+    final from = DateTime.utc(2026, 1, 1, 8);
+    expect(
+      elapsedText(from, DateTime.utc(2026, 1, 13, 13, 30)),
+      '12 hari 5 jam 30 menit',
+    );
+    expect(elapsedText(from, DateTime.utc(2026, 1, 1, 8, 4)), '4 menit');
+    expect(
+      elapsedText(from, DateTime.utc(2026, 1, 2, 8)),
+      '1 hari 0 jam 0 menit',
+    );
+  });
+
   setUpAll(() => initializeDateFormatting('id_ID'));
 
   testWidgets('the list shows a tracker with a plain day count', (
@@ -102,8 +115,10 @@ void main() {
     await _pump(tester, repo: FakeTrackerRepository(trackers: [_tracker()]));
 
     expect(find.text('Rokok'), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
-    expect(find.text('hari'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^12 hari \d+ jam \d+ menit$')),
+      findsOneWidget,
+    );
     expect(find.textContaining('lencana'), findsNothing);
   });
 
@@ -114,7 +129,7 @@ void main() {
     );
 
     expect(find.text('Rokok'), findsOneWidget);
-    expect(find.text('12'), findsNothing);
+    expect(find.textContaining('12 hari'), findsNothing);
   });
 
   testWidgets('with no tracker the list invites a first one', (tester) async {

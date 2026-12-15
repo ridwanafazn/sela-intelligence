@@ -63,6 +63,7 @@ class _Account implements AccountRepository {
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
     bool? trackerContextEnabled,
+    bool? profileContextEnabled,
   }) => throw UnimplementedError();
 
   @override

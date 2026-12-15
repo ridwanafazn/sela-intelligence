@@ -9,6 +9,7 @@ import '../../core/api/api_exception.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/gradient_button.dart';
+import '../../shared/widgets/minute_tick.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
@@ -18,11 +19,33 @@ import 'tracker_models.dart';
 /// The habits the user follows. No scores and no badges: a figure is a plain
 /// count, and a tracker can hide it.
 class TrackerListScreen extends ConsumerWidget {
-  const TrackerListScreen({super.key});
+  const TrackerListScreen({super.key, this.embedded = false});
+
+  /// Inside the Pola tab, which has its own header.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trackers = ref.watch(trackersProvider);
+    final body = trackers.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => _Failed(
+        message: error is ApiException
+            ? error.userMessage
+            : 'Tidak bisa memuat pelacak.',
+        onRetry: () => ref.invalidate(trackersProvider),
+      ),
+      data: (state) => state.supported
+          ? _Body(state: state, embedded: embedded)
+          : const EmptyState(
+              icon: AppIcons.tracker,
+              title: 'Belum tersedia',
+              message:
+                  'Pelacak belum bisa dipakai di server yang terhubung '
+                  'dengan aplikasi ini.',
+            ),
+    );
+    if (embedded) return body;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DawnBackground(
@@ -41,27 +64,7 @@ class TrackerListScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              Expanded(
-                child: trackers.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (error, _) => _Failed(
-                    message: error is ApiException
-                        ? error.userMessage
-                        : 'Tidak bisa memuat pelacak.',
-                    onRetry: () => ref.invalidate(trackersProvider),
-                  ),
-                  data: (state) => state.supported
-                      ? _Body(state: state)
-                      : const EmptyState(
-                          icon: AppIcons.tracker,
-                          title: 'Belum tersedia',
-                          message:
-                              'Pelacak belum bisa dipakai di server yang '
-                              'terhubung dengan aplikasi ini.',
-                        ),
-                ),
-              ),
+              Expanded(child: body),
             ],
           ),
         ),
@@ -100,9 +103,10 @@ class _Failed extends StatelessWidget {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body({required this.state});
+  const _Body({required this.state, required this.embedded});
 
   final TrackersState state;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -133,10 +137,17 @@ class _Body extends ConsumerWidget {
         }
       },
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
+        padding: EdgeInsets.fromLTRB(
+          embedded ? 18 : 20,
+          14,
+          embedded ? 18 : 20,
+          embedded ? MediaQuery.paddingOf(context).bottom + 16 : 40,
+        ),
         children: [
-          const AccentHeading('Hal yang ingin *kamu ubah*'),
-          const SizedBox(height: 6),
+          if (!embedded) ...[
+            const AccentHeading('Hal yang ingin *kamu ubah*'),
+            const SizedBox(height: 6),
+          ],
           Text(
             'Catatan pribadi. Kamu bisa mulai lagi kapan saja.',
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -193,15 +204,19 @@ class _TrackerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return MinuteTick(builder: _card);
+  }
+
+  Widget _card(BuildContext context, DateTime now) {
     final theme = Theme.of(context);
-    final days = tracker.runDays(now);
-    final since = DateFormat('d MMM y', 'id_ID').format(
-      (tracker.summary.currentRunStartedAt ?? tracker.startedAt).toLocal(),
-    );
-    final figure = !tracker.showDays
+    final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.muted);
+    final from = tracker.summary.currentRunStartedAt ?? tracker.startedAt;
+    final since = DateFormat('d MMM y, HH.mm', 'id_ID').format(from.toLocal());
+    final running = tracker.showDays && tracker.isQuit
+        ? elapsedText(from, now)
+        : null;
+    final figure = !tracker.showDays || tracker.isQuit
         ? null
-        : tracker.isQuit
-        ? (days == null ? null : ('$days', 'hari'))
         : ('${tracker.summary.urges30d}', 'dorongan, 30 hari');
     return SoftCard(
       onTap: () => context.push('/trackers/${tracker.id}'),
@@ -223,12 +238,14 @@ class _TrackerCard extends StatelessWidget {
               children: [
                 Text(tracker.title, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 2),
-                Text(
-                  '${tracker.goal.label} · sejak $since',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.muted,
+                if (running != null)
+                  Text(
+                    running,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: AppColors.primary,
+                    ),
                   ),
-                ),
+                Text('${tracker.goal.label} · sejak $since', style: muted),
               ],
             ),
           ),
@@ -238,12 +255,7 @@ class _TrackerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(figure.$1, style: theme.textTheme.titleLarge),
-                Text(
-                  figure.$2,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.muted,
-                  ),
-                ),
+                Text(figure.$2, style: muted),
               ],
             ),
           ],

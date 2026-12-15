@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_icons.dart';
 import '../../core/api/api_exception.dart';
+import '../../shared/widgets/pick_moment.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/sela_ui.dart';
@@ -28,22 +29,17 @@ class _TrackerCreateScreenState extends ConsumerState<TrackerCreateScreen> {
   TrackerGoal _goal = TrackerGoal.quit;
   bool _goalChosen = false;
   bool _showDays = true;
-  late DateTime _from = _today();
+
+  /// When it began; null means now.
+  DateTime? _from;
   bool _saving = false;
   String? _error;
-
-  static DateTime _today() {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day);
-  }
 
   @override
   void dispose() {
     _name.dispose();
     super.dispose();
   }
-
-  bool get _isToday => _from == _today();
 
   void _pick(TrackerKind kind) {
     setState(() {
@@ -53,17 +49,9 @@ class _TrackerCreateScreenState extends ConsumerState<TrackerCreateScreen> {
     });
   }
 
-  Future<void> _pickDate() async {
-    final today = _today();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _from,
-      firstDate: DateTime(today.year - 10),
-      lastDate: today,
-    );
-    if (picked != null) {
-      setState(() => _from = DateTime(picked.year, picked.month, picked.day));
-    }
+  Future<void> _pickStart() async {
+    final picked = await pickMoment(context, initial: _from);
+    if (picked != null) setState(() => _from = picked);
   }
 
   Future<void> _save() async {
@@ -81,18 +69,7 @@ class _TrackerCreateScreenState extends ConsumerState<TrackerCreateScreen> {
       _error = null;
     });
     try {
-      // A day in the past starts at this time of day, so the count is whole
-      // days from then.
-      final now = DateTime.now();
-      final startedAt = _isToday
-          ? null
-          : DateTime(
-              _from.year,
-              _from.month,
-              _from.day,
-              now.hour,
-              now.minute,
-            ).toUtc();
+      final startedAt = _from?.toUtc();
       final tracker = await ref
           .read(trackersProvider.notifier)
           .create(
@@ -201,7 +178,7 @@ class _TrackerCreateScreenState extends ConsumerState<TrackerCreateScreen> {
                     ),
                     const SizedBox(height: 10),
                     SoftCard(
-                      onTap: _pickDate,
+                      onTap: _pickStart,
                       child: Row(
                         children: [
                           Expanded(
@@ -214,12 +191,12 @@ class _TrackerCreateScreenState extends ConsumerState<TrackerCreateScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  _isToday
-                                      ? 'Hari ini'
+                                  _from == null
+                                      ? 'Sekarang'
                                       : DateFormat(
-                                          'd MMMM y',
+                                          'd MMMM y, HH.mm',
                                           'id_ID',
-                                        ).format(_from),
+                                        ).format(_from!),
                                   style: muted,
                                 ),
                               ],

@@ -8,6 +8,8 @@ import '../../app/theme/app_icons.dart';
 import '../../core/api/api_exception.dart';
 import '../../shared/widgets/dawn_background.dart';
 import '../../shared/widgets/gradient_button.dart';
+import '../../shared/widgets/minute_tick.dart';
+import '../../shared/widgets/pick_moment.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import 'tracker_controller.dart';
@@ -33,11 +35,12 @@ class TrackerDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     TrackerEventKind kind, {
     String? note,
+    DateTime? at,
   }) async {
     try {
       final sent = await ref
           .read(trackersProvider.notifier)
-          .log(trackerId, kind, note: note);
+          .log(trackerId, kind, note: note, occurredAt: at);
       if (context.mounted) {
         _say(
           context,
@@ -52,30 +55,58 @@ class TrackerDetailScreen extends ConsumerWidget {
   Future<void> _urge(BuildContext context, WidgetRef ref) =>
       _log(context, ref, TrackerEventKind.urge);
 
+  DateTime? _began(WidgetRef ref) => ref
+      .read(trackersProvider)
+      .value
+      ?.find(trackerId, DateTime.now().toUtc())
+      ?.startedAt;
+
+  /// An urge that happened earlier than now.
+  Future<void> _earlierUrge(BuildContext context, WidgetRef ref) async {
+    final at = await pickMoment(context, first: _began(ref));
+    if (at != null && context.mounted) {
+      await _log(context, ref, TrackerEventKind.urge, at: at);
+    }
+  }
+
   Future<void> _slip(BuildContext context, WidgetRef ref) async {
-    final note = await _askNote(
+    final entry = await _askNote(
       context,
+      first: _began(ref),
       title: 'Mulai lagi?',
       message:
           'Hitungan hari dimulai dari awal. Riwayatmu tetap ada, dan '
           'rentang terpanjangmu tidak hilang.',
       confirm: 'Mulai lagi',
     );
-    if (note != null && context.mounted) {
-      await _log(context, ref, TrackerEventKind.slip, note: note);
+    if (entry != null && context.mounted) {
+      await _log(
+        context,
+        ref,
+        TrackerEventKind.slip,
+        note: entry.note,
+        at: entry.at,
+      );
     }
   }
 
   Future<void> _note(BuildContext context, WidgetRef ref) async {
-    final note = await _askNote(
+    final entry = await _askNote(
       context,
+      first: _began(ref),
       title: 'Catatan',
       message: 'Apa yang sedang kamu rasakan atau pikirkan?',
       confirm: 'Simpan',
       required: true,
     );
-    if (note != null && context.mounted) {
-      await _log(context, ref, TrackerEventKind.note, note: note);
+    if (entry != null && context.mounted) {
+      await _log(
+        context,
+        ref,
+        TrackerEventKind.note,
+        note: entry.note,
+        at: entry.at,
+      );
     }
   }
 
@@ -263,6 +294,7 @@ class TrackerDetailScreen extends ConsumerWidget {
                         tracker: tracker,
                         now: now,
                         onUrge: () => _urge(context, ref),
+                        onEarlierUrge: () => _earlierUrge(context, ref),
                         onSlip: () => _slip(context, ref),
                         onNote: () => _note(context, ref),
                         onRemoveEvent: (event) =>
@@ -277,17 +309,21 @@ class TrackerDetailScreen extends ConsumerWidget {
   }
 }
 
-/// A short sheet with a note field. Null when cancelled; an empty string when
-/// confirmed without a note.
-Future<String?> _askNote(
+typedef _Entry = ({String note, DateTime? at});
+
+/// A short sheet with a note and when it happened. Null when cancelled; no time
+/// means now.
+Future<_Entry?> _askNote(
   BuildContext context, {
   required String title,
   required String message,
   required String confirm,
   bool required = false,
+  DateTime? first,
 }) {
   final controller = TextEditingController();
-  return showModalBottomSheet<String>(
+  DateTime? at;
+  return showModalBottomSheet<_Entry>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -322,12 +358,31 @@ Future<String?> _askNote(
                 labelText: required ? 'Catatan' : 'Catatan (boleh kosong)',
               ),
             ),
+            TextButton.icon(
+              onPressed: () async {
+                final picked = await pickMoment(
+                  sheet,
+                  initial: at,
+                  first: first,
+                );
+                if (picked != null) setState(() => at = picked);
+              },
+              icon: const Icon(AppIcons.schedule, size: 18),
+              label: Text(
+                at == null
+                    ? 'Waktu: sekarang'
+                    : 'Waktu: ${DateFormat('d MMM, HH.mm', 'id_ID').format(at!)}',
+              ),
+            ),
             const SizedBox(height: 8),
             GradientButton(
               label: confirm,
               onPressed: required && controller.text.trim().isEmpty
                   ? null
-                  : () => Navigator.pop(sheet, controller.text.trim()),
+                  : () => Navigator.pop(sheet, (
+                      note: controller.text.trim(),
+                      at: at,
+                    )),
             ),
           ],
         ),
@@ -341,6 +396,7 @@ class _Body extends ConsumerWidget {
     required this.tracker,
     required this.now,
     required this.onUrge,
+    required this.onEarlierUrge,
     required this.onSlip,
     required this.onNote,
     required this.onRemoveEvent,
@@ -349,6 +405,7 @@ class _Body extends ConsumerWidget {
   final Tracker tracker;
   final DateTime now;
   final VoidCallback onUrge;
+  final VoidCallback onEarlierUrge;
   final VoidCallback onSlip;
   final VoidCallback onNote;
   final void Function(TrackerEvent event) onRemoveEvent;
@@ -405,7 +462,9 @@ class _Body extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 14),
-          _Figure(tracker: tracker, now: now),
+          MinuteTick(
+            builder: (_, now) => _Figure(tracker: tracker, now: now),
+          ),
           if (tracker.pending > 0) ...[
             const SizedBox(height: 10),
             Text('${tracker.pending} catatan menunggu koneksi.', style: muted),
@@ -416,7 +475,12 @@ class _Body extends ConsumerWidget {
             icon: AppIcons.urge,
             onPressed: onUrge,
           ),
-          const SizedBox(height: 8),
+          Align(
+            child: TextButton(
+              onPressed: onEarlierUrge,
+              child: const Text('Dorongan tadi? Pilih jamnya'),
+            ),
+          ),
           Row(
             children: [
               Expanded(
@@ -503,7 +567,7 @@ class _Figure extends StatelessWidget {
     final summary = tracker.summary;
     final days = tracker.runDays(now);
     final longest = tracker.longestDays(now);
-    final from = DateFormat('d MMM y', 'id_ID');
+    final from = DateFormat('d MMM y, HH.mm', 'id_ID');
 
     final String big;
     final String caption;
@@ -511,10 +575,11 @@ class _Figure extends StatelessWidget {
       big = '';
       caption = 'Hitungan disembunyikan.';
     } else if (tracker.isQuit && days != null) {
-      big = '$days';
+      final since = summary.currentRunStartedAt ?? tracker.startedAt;
+      big = elapsedText(since, now);
       caption =
-          'hari berjalan, sejak '
-          '${from.format((summary.currentRunStartedAt ?? tracker.startedAt).toLocal())}';
+          'berjalan, sejak '
+          '${from.format(since.toLocal())}';
     } else {
       big = '${summary.urges30d}';
       caption = 'dorongan dalam 30 hari terakhir';
@@ -537,7 +602,7 @@ class _Figure extends StatelessWidget {
           if (big.isNotEmpty)
             Text(
               big,
-              style: theme.textTheme.displaySmall?.copyWith(
+              style: theme.textTheme.headlineMedium?.copyWith(
                 color: AppColors.deep,
               ),
             ),

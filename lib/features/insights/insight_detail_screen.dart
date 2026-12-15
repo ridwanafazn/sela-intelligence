@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../shared/widgets/compact_toggle.dart';
 import '../../shared/widgets/gradient_button.dart';
 import '../../shared/widgets/sela_ui.dart';
 import '../../shared/widgets/soft_card.dart';
 import '../../shared/widgets/soft_icon_button.dart';
 import '../../shared/widgets/status_chip.dart';
 import '../companion/companion_draft.dart';
+import '../companion/reference_list.dart';
 import '../steps/step_controller.dart';
 import '../steps/step_models.dart';
 import 'insight_detail_controller.dart';
@@ -28,6 +30,8 @@ class InsightDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
+  bool _answering = false;
+
   InsightDetailController get _controller =>
       ref.read(insightDetailProvider(widget.insightId).notifier);
 
@@ -227,6 +231,7 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                           body: insight.interpretation,
                           note: 'Ini tafsiran, bukan fakta.',
                         ),
+                        if (insight.lens != null) _Lens(insight.lens!),
                         if (insight.hypothesis != null)
                           _DetailSection(
                             title: 'Hipotesis',
@@ -242,35 +247,41 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
                             efforts: insight.efforts,
                           ),
                         const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            for (final (label, action, status) in const [
-                              ('Sesuai', 'confirm', 'confirmed'),
-                              ('Koreksi', 'correct', 'corrected'),
-                              ('Tolak', 'reject', 'rejected'),
-                            ]) ...[
-                              if (action != 'confirm') const SizedBox(width: 8),
-                              Expanded(
-                                child: _FeedbackButton(
-                                  label: label,
-                                  chosen: insight.feedback.status == status,
-                                  onPressed: working
-                                      ? null
-                                      : action == 'correct'
-                                      ? _correct
-                                      : () => _feedback(action),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        if (insight.feedback.status != 'none') ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            'Tanggapan terakhir: ${_feedbackStatus(insight.feedback.status)}',
-                            style: theme.textTheme.labelSmall,
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: CompactToggle(
+                            label: insight.feedback.status == 'none'
+                                ? 'Beri tanggapan'
+                                : 'Tanggapan: ${_feedbackStatus(insight.feedback.status)}',
+                            open: _answering,
+                            onTap: () =>
+                                setState(() => _answering = !_answering),
                           ),
-                        ],
+                        ),
+                        if (_answering)
+                          Row(
+                            children: [
+                              for (final (label, action, status) in const [
+                                ('Sesuai', 'confirm', 'confirmed'),
+                                ('Koreksi', 'correct', 'corrected'),
+                                ('Tolak', 'reject', 'rejected'),
+                              ]) ...[
+                                if (action != 'confirm')
+                                  const SizedBox(width: 8),
+                                Expanded(
+                                  child: _FeedbackButton(
+                                    label: label,
+                                    chosen: insight.feedback.status == status,
+                                    onPressed: working
+                                        ? null
+                                        : action == 'correct'
+                                        ? _correct
+                                        : () => _feedback(action),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         const SizedBox(height: 12),
                         GradientButton(
                           label: 'Bahas dengan Companion',
@@ -331,29 +342,74 @@ class _InsightDetailScreenState extends ConsumerState<InsightDetailScreen> {
 }
 
 /// The writing behind an insight, oldest first.
-class _Evidence extends StatelessWidget {
+/// The theory behind the insight, with its reading closed until asked for.
+class _Lens extends StatefulWidget {
+  const _Lens(this.lens);
+
+  final InsightLens lens;
+
+  @override
+  State<_Lens> createState() => _LensState();
+}
+
+class _LensState extends State<_Lens> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final references = widget.lens.references;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _DetailSection(title: 'Teori terkait', body: widget.lens.text),
+        if (references.isNotEmpty)
+          CompactToggle(
+            label: 'Bacaan (${references.length})',
+            open: _open,
+            onTap: () => setState(() => _open = !_open),
+          ),
+        if (_open) ReferenceList(references: references),
+      ],
+    );
+  }
+}
+
+class _Evidence extends StatefulWidget {
   const _Evidence(this.evidence);
 
   final List<InsightEvidence> evidence;
 
   @override
+  State<_Evidence> createState() => _EvidenceState();
+}
+
+class _EvidenceState extends State<_Evidence> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final items = [...evidence]
+    if (widget.evidence.isEmpty) return const SizedBox.shrink();
+    final toggle = Align(
+      alignment: Alignment.centerLeft,
+      child: CompactToggle(
+        label: 'Sumber (${widget.evidence.length})',
+        open: _open,
+        onTap: () => setState(() => _open = !_open),
+      ),
+    );
+    if (!_open) return toggle;
+    final items = [...widget.evidence]
       ..sort(
         (a, b) => (a.sourceDate ?? DateTime(9999)).compareTo(
           b.sourceDate ?? DateTime(9999),
         ),
       );
-    return SoftCard(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+    final card = SoftCard(
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
-            child: Text('Sumber', style: theme.textTheme.titleMedium),
-          ),
           for (final item in items)
             InkWell(
               onTap: item.sourceType == 'journal' && !item.sourceDeleted
@@ -405,6 +461,10 @@ class _Evidence extends StatelessWidget {
             ),
         ],
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [toggle, card],
     );
   }
 }

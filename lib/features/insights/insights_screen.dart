@@ -15,10 +15,12 @@ import '../../shared/widgets/status_chip.dart';
 import '../themes/theme_models.dart';
 import '../themes/theme_widgets.dart';
 import '../privacy/consent.dart';
+import '../timeline/timeline_screen.dart';
+import '../trackers/tracker_list_screen.dart';
 import 'insight_models.dart';
 import 'insights_controller.dart';
 
-/// The Pola tab: every theme with its days, then the insights.
+/// The Pola tab: what keeps coming back, the life line, and the habits.
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key});
 
@@ -32,6 +34,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   /// Only how much of the theme list is open; everything else is in
   /// [insightsProvider].
   bool _allThemes = false;
+
+  _Section _section = _Section.themes;
 
   InsightsController get _controller => ref.read(insightsProvider.notifier);
 
@@ -126,167 +130,197 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           PageHeader(
             title: 'Pola',
             actions: [
-              SoftIconButton(
-                icon: AppIcons.notification,
-                tooltip: 'Jadwal insight',
-                onPressed: () => context.push('/insights/schedule'),
-              ),
+              switch (_section) {
+                _Section.themes => SoftIconButton(
+                  icon: AppIcons.notification,
+                  tooltip: 'Jadwal insight',
+                  onPressed: () => context.push('/insights/schedule'),
+                ),
+                _Section.life => SoftIconButton(
+                  icon: AppIcons.plus,
+                  tooltip: 'Tambah momen',
+                  onPressed: () => const TimelineScreen().edit(context, ref),
+                ),
+                _Section.habits => SoftIconButton(
+                  icon: AppIcons.plus,
+                  tooltip: 'Buat pelacak',
+                  onPressed: () => context.push('/trackers/new'),
+                ),
+              },
             ],
           ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _controller.refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  18,
-                  4,
-                  18,
-                  MediaQuery.paddingOf(context).bottom + 16,
-                ),
-                children: [
-                  const OfflineNotice(
-                    feature: 'Insight',
-                    message: 'Insight tersimpan tetap bisa dibaca. Membuat insight baru memerlukan koneksi.',
+          _SectionPicker(
+            selected: _section,
+            onSelected: (section) => setState(() => _section = section),
+          ),
+          if (_section == _Section.life)
+            const Expanded(child: TimelineScreen(embedded: true)),
+          if (_section == _Section.habits) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+              child: _stepsCard(theme),
+            ),
+            const Expanded(child: TrackerListScreen(embedded: true)),
+          ],
+          if (_section == _Section.themes)
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _controller.refresh,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    18,
+                    4,
+                    18,
+                    MediaQuery.paddingOf(context).bottom + 16,
                   ),
-                  ..._themeSection(theme, state.overview),
-                  SoftCard(
-                    onTap: () => context.push('/steps'),
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Langkahku',
-                                style: theme.textTheme.titleMedium,
+                  children: [
+                    const OfflineNotice(
+                      feature: 'Insight',
+                      message: 'Insight tersimpan tetap bisa dibaca. Membuat insight baru memerlukan koneksi.',
+                    ),
+                    ..._themeSection(theme, state.overview),
+                    SectionTitle(
+                      'Insight',
+                      action: state.requesting
+                          ? 'Memproses...'
+                          : 'Buat insight',
+                      onAction: state.requesting ? null : _createInsight,
+                    ),
+                    if (state.statusMessage != null) ...[
+                      SoftCard(
+                        padding: const EdgeInsets.all(14),
+                        color: AppColors.accentSoft,
+                        child: Row(
+                          children: [
+                            if (state.requesting)
+                              const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            else
+                              const Icon(
+                                AppIcons.info,
+                                size: 18,
+                                color: AppColors.warning,
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Hal kecil yang sedang kamu coba',
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                state.statusMessage!,
                                 style: theme.textTheme.bodySmall,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const Icon(AppIcons.arrowRight, size: 18),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final option in const [
+                          ('all', 'Semua'),
+                          ('weekly', 'Mingguan'),
+                          ('monthly', 'Bulanan'),
+                        ])
+                          ChoiceChip(
+                            label: Text(option.$2),
+                            selected: state.period == option.$1,
+                            showCheckmark: false,
+                            onSelected: (_) =>
+                                _controller.reload(period: option.$1),
+                          ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  SectionTitle(
-                    'Insight',
-                    action: state.requesting ? 'Memproses...' : 'Buat insight',
-                    onAction: state.requesting ? null : _createInsight,
-                  ),
-                  if (state.statusMessage != null) ...[
-                    SoftCard(
-                      padding: const EdgeInsets.all(14),
-                      color: AppColors.accentSoft,
-                      child: Row(
-                        children: [
-                          if (state.requesting)
-                            const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          else
-                            const Icon(
-                              AppIcons.info,
-                              size: 18,
-                              color: AppColors.warning,
-                            ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              state.statusMessage!,
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     const SizedBox(height: 10),
+                    if (state.loading)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 40),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (state.error != null && state.items.isEmpty)
+                      EmptyState(
+                        icon: AppIcons.cloudOff,
+                        title: 'Tidak bisa memuat insight',
+                        message: state.error!,
+                        action: OutlinedButton(
+                          onPressed: _controller.reload,
+                          child: const Text('Coba lagi'),
+                        ),
+                      )
+                    else if (state.items.isEmpty)
+                      EmptyState(
+                        icon: AppIcons.sparkle,
+                        title: 'Belum ada insight',
+                        message:
+                            'Insight butuh minimal dua tulisan. Sambil menunggu, '
+                            'ceritakan satu hal ke Companion.',
+                        action: OutlinedButton(
+                          onPressed: () => context.go('/companion'),
+                          child: const Text('Ceritakan satu hal'),
+                        ),
+                      )
+                    else
+                      for (final item in state.items)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _InsightCard(
+                            item: item,
+                            onTap: () async {
+                              await context.push('/insights/${item.id}');
+                              await _controller.reload();
+                            },
+                          ),
+                        ),
+                    if (state.hasMore && !state.loading)
+                      Center(
+                        child: TextButton(
+                          onPressed: state.loadingMore
+                              ? null
+                              : _controller.loadMore,
+                          child: Text(
+                            state.loadingMore
+                                ? 'Memuat...'
+                                : 'Muat lebih banyak',
+                          ),
+                        ),
+                      ),
                   ],
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final option in const [
-                        ('all', 'Semua'),
-                        ('weekly', 'Mingguan'),
-                        ('monthly', 'Bulanan'),
-                      ])
-                        ChoiceChip(
-                          label: Text(option.$2),
-                          selected: state.period == option.$1,
-                          showCheckmark: false,
-                          onSelected: (_) =>
-                              _controller.reload(period: option.$1),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  if (state.loading)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 40),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (state.error != null && state.items.isEmpty)
-                    EmptyState(
-                      icon: AppIcons.cloudOff,
-                      title: 'Tidak bisa memuat insight',
-                      message: state.error!,
-                      action: OutlinedButton(
-                        onPressed: _controller.reload,
-                        child: const Text('Coba lagi'),
-                      ),
-                    )
-                  else if (state.items.isEmpty)
-                    EmptyState(
-                      icon: AppIcons.sparkle,
-                      title: 'Belum ada insight',
-                      message:
-                          'Insight butuh minimal dua tulisan. Sambil menunggu, '
-                          'ceritakan satu hal ke Companion.',
-                      action: OutlinedButton(
-                        onPressed: () => context.go('/companion'),
-                        child: const Text('Ceritakan satu hal'),
-                      ),
-                    )
-                  else
-                    for (final item in state.items)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _InsightCard(
-                          item: item,
-                          onTap: () async {
-                            await context.push('/insights/${item.id}');
-                            await _controller.reload();
-                          },
-                        ),
-                      ),
-                  if (state.hasMore && !state.loading)
-                    Center(
-                      child: TextButton(
-                        onPressed: state.loadingMore
-                            ? null
-                            : _controller.loadMore,
-                        child: Text(
-                          state.loadingMore ? 'Memuat...' : 'Muat lebih banyak',
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
   }
+
+  /// What the person is trying now, above the habits they follow.
+  Widget _stepsCard(ThemeData theme) => SoftCard(
+    onTap: () => context.push('/steps'),
+    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Langkahku', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 2),
+              Text(
+                'Hal kecil yang sedang kamu coba',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        const Icon(AppIcons.arrowRight, size: 18),
+      ],
+    ),
+  );
 
   List<Widget> _themeSection(ThemeData theme, ThemeOverview? overview) {
     if (overview == null) return const [];
@@ -294,7 +328,6 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final themes = overview.themes;
     final shown = _allThemes ? themes : themes.take(_themesShown).toList();
     return [
-      const SectionTitle('Tema'),
       const SizedBox(height: 8),
       if (themes.isEmpty)
         SoftCard(
@@ -466,5 +499,68 @@ class _InsightCard extends StatelessWidget {
       'maintain' => 'Jaga',
       _ => 'Terima',
     };
+  }
+}
+
+enum _Section {
+  themes('Tema'),
+  life('Hidup'),
+  habits('Kebiasaan');
+
+  const _Section(this.label);
+
+  final String label;
+}
+
+class _SectionPicker extends StatelessWidget {
+  const _SectionPicker({required this.selected, required this.onSelected});
+
+  final _Section selected;
+  final ValueChanged<_Section> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelLarge;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 4),
+      child: Material(
+        color: AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(99),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Row(
+            children: [
+              for (final section in _Section.values)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: section == selected,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(99),
+                      onTap: () => onSelected(section),
+                      child: Container(
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: section == selected ? AppColors.deep : null,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          section.label,
+                          style: style?.copyWith(
+                            color: section == selected
+                                ? Colors.white
+                                : AppColors.primaryDeep,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

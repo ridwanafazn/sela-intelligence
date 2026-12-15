@@ -33,6 +33,7 @@ import '../features/search/search_screen.dart';
 import '../features/shell/home_shell.dart';
 import '../features/themes/theme_detail_screen.dart';
 import '../features/steps/steps_screen.dart';
+import '../features/timeline/timeline_screen.dart';
 import '../features/trackers/tracker_create_screen.dart';
 import '../features/trackers/tracker_detail_screen.dart';
 import '../features/trackers/tracker_list_screen.dart';
@@ -149,6 +150,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/steps',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const StepsScreen(),
+      ),
+      GoRoute(
+        path: '/timeline',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const TimelineScreen(),
       ),
       GoRoute(
         path: '/insights/schedule',

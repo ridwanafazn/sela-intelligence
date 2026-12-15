@@ -18,7 +18,9 @@ import 'companion_draft.dart';
 import 'companion_markdown.dart';
 import 'companion_models.dart';
 import 'crisis_call.dart';
+import 'reference_list.dart';
 import '../../shared/widgets/soft_icon_button.dart';
+import '../../shared/widgets/compact_toggle.dart';
 
 import 'package:sela/app/theme/app_icons.dart';
 
@@ -34,6 +36,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   final _composerFocus = FocusNode();
   final _scrollController = ScrollController();
   final _newReplyKey = GlobalKey();
+  static const _firstPage = ValueKey('first-page');
 
   /// The message being rewritten in the composer.
   CompanionMessage? _editing;
@@ -53,6 +56,9 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     final draft = ref.read(companionDraftProvider);
     if (draft == null) return;
     ref.read(companionDraftProvider.notifier).clear();
+    // What another screen suggests starts a chat of its own.
+    final state = ref.read(companionProvider).value;
+    if (state?.selected != null && !state!.sending) unawaited(_close());
     if (_inputController.text.trim().isEmpty) _inputController.text = draft;
   }
 
@@ -70,11 +76,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     if (mounted) _scrollToBottom();
   }
 
-  Future<void> _renameSelected() async {
-    final conversation = ref.read(companionProvider).value?.selected;
-    if (conversation == null) {
-      return;
-    }
+  Future<void> _rename(Conversation conversation) async {
     final controller = TextEditingController(text: conversation.title ?? '');
     final title = await showDialog<String>(
       context: context,
@@ -109,46 +111,32 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       return;
     }
 
-    await _controller.rename(title);
+    await _controller.rename(conversation, title);
   }
 
-  Future<void> _deleteSelected() async {
-    if (ref.read(companionProvider).value?.selected == null) {
+  Future<void> _delete(Conversation conversation) async {
+    if (!await _confirm(
+          'Hapus percakapan?',
+          'Semua pesan dalam percakapan ini akan dihapus dari akunmu.',
+          'Hapus',
+        ) ||
+        !mounted) {
       return;
     }
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Hapus percakapan?'),
-          content: const Text(
-            'Semua pesan dalam percakapan ini akan dihapus dari akunmu.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Hapus'),
-            ),
-          ],
-        );
-      },
-    );
-    if (confirmed != true || !mounted) {
-      return;
+    if (ref.read(companionProvider).value?.selected?.id == conversation.id) {
+      _stopEditing();
     }
+    await _controller.delete(conversation);
+  }
 
+  Future<void> _close() async {
     _stopEditing();
-    await _controller.deleteSelected();
-    if (mounted) _scrollToBottom();
+    await _controller.close();
   }
 
   Future<void> _newConversation() async {
-    _stopEditing();
-    await _controller.newConversation();
+    _composerFocus.requestFocus();
+    await _close();
   }
 
   void _stopEditing() {
@@ -331,14 +319,17 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     ref.listen(companionDraftProvider, (_, next) {
       if (next != null) Future.microtask(_takeDraft);
     });
-    ref.listen(companionProvider, (previous, next) {
-      if (previous?.isLoading == true && next.hasValue) _scrollToBottom();
-    });
     final async = ref.watch(companionProvider);
     final state = async.value ?? const CompanionState();
     final messages = state.shown;
-    final pending = state.pendingMessage;
-    return Scaffold(
+    final pending = state.pendingHere;
+    final inChat = state.inChat;
+    // Someone who has barely written is not asked about their writing.
+    final newWriter =
+        (ref.watch(journalListProvider).value?.items.length ??
+            patternThreshold) <
+        patternThreshold;
+    final screen = Scaffold(
       body: SafeArea(
         // The bottom inset is the floating navigation bar.
         top: false,
@@ -354,57 +345,12 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                       message: 'Riwayat percakapan tersimpan tetap bisa dibaca. Mengirim pesan baru memerlukan koneksi.',
                     ),
                   ),
-                  if (state.conversations.length > 1)
-                    _buildConversationChips(theme, state),
                   Expanded(
-                    child: messages.isEmpty && pending == null
-                        ? _Welcome(
-                            onPrompt: _usePrompt,
-                            // Someone who has barely written is not asked about
-                            // their writing.
-                            newWriter:
-                                (ref
-                                        .watch(journalListProvider)
-                                        .value
-                                        ?.items
-                                        .length ??
-                                    patternThreshold) <
-                                patternThreshold,
-                          )
-                        : ListView.builder(
-                            controller: _scrollController,
-                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                            itemCount:
-                                messages.length + (pending == null ? 0 : 2),
-                            itemBuilder: (context, index) {
-                              if (index < messages.length) {
-                                final message = messages[index];
-                                final bubble = _Bubble(
-                                  key: ValueKey(message.id),
-                                  message: message,
-                                  onAction: state.sending
-                                      ? null
-                                      : (action) =>
-                                            _onMessageAction(action, message),
-                                );
-                                return message.id == state.newReplyId
-                                    ? KeyedSubtree(
-                                        key: _newReplyKey,
-                                        child: bubble,
-                                      )
-                                    : bubble;
-                              }
-                              if (index == messages.length) {
-                                return _Bubble(
-                                  key: ValueKey(pending!.id),
-                                  message: pending,
-                                );
-                              }
-                              return state.holding
-                                  ? _UndoSend(onUndo: _controller.stop)
-                                  : const _ThinkingBubble();
-                            },
-                          ),
+                    child: !inChat
+                        ? _buildLanding(theme, state, newWriter)
+                        : messages.isEmpty && pending == null
+                        ? _EmptyChat(onPrompt: _usePrompt, newWriter: newWriter)
+                        : _buildMessages(state),
                   ),
                   if (state.error != null)
                     Container(
@@ -431,58 +377,171 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               ),
       ),
     );
+    // The phone's back button leaves a chat for the list.
+    return PopScope(
+      canPop: !inChat || state.selected == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_close());
+      },
+      child: screen,
+    );
+  }
+
+  Widget _buildMessages(CompanionState state) {
+    final messages = state.shown;
+    final pending = state.pendingHere;
+    // Messages before this index were loaded later, by scrolling up.
+    final split = messages.indexWhere(
+      (message) => message.id == state.firstPageId,
+    );
+    final start = split < 0 ? 0 : split;
+
+    Widget bubbleAt(int index) {
+      final message = messages[index];
+      final bubble = _Bubble(
+        key: ValueKey(message.id),
+        message: message,
+        onAction: state.sending
+            ? null
+            : (action) => _onMessageAction(action, message),
+      );
+      return message.id == state.newReplyId
+          ? KeyedSubtree(key: _newReplyKey, child: bubble)
+          : bubble;
+    }
+
+    return NotificationListener<ScrollUpdateNotification>(
+      onNotification: (notification) {
+        final metrics = notification.metrics;
+        if (state.olderCursor != null &&
+            metrics.axis == Axis.vertical &&
+            metrics.pixels <= metrics.minScrollExtent + 200) {
+          unawaited(_controller.loadOlder());
+        }
+        return false;
+      },
+      child: CustomScrollView(
+        // A new one for each chat, so it starts from its own first page.
+        key: ValueKey(state.selected?.id),
+        controller: _scrollController,
+        center: _firstPage,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            // Grows upwards: index 0 sits next to the first page.
+            sliver: SliverList.builder(
+              itemCount: start + (state.loadingOlder ? 1 : 0),
+              itemBuilder: (context, index) => index < start
+                  ? bubbleAt(start - 1 - index)
+                  : const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Center(
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+          SliverPadding(
+            key: _firstPage,
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            sliver: SliverList.builder(
+              itemCount: messages.length - start + (pending == null ? 0 : 2),
+              itemBuilder: (context, index) {
+                final at = start + index;
+                if (at < messages.length) return bubbleAt(at);
+                if (at == messages.length) {
+                  return _Bubble(key: ValueKey(pending!.id), message: pending);
+                }
+                return state.holding
+                    ? _UndoSend(onUndo: _controller.stop)
+                    : const _ThinkingBubble();
+              },
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildHeader(ThemeData theme, CompanionState state) {
+    final selected = state.selected;
     return PageHeader(
       title: 'Companion',
       actions: [
-        if (state.selected != null)
-          PopupMenuButton<String>(
+        if (selected != null) ...[
+          SoftIconButton(
+            icon: AppIcons.arrowBack,
+            tooltip: 'Semua percakapan',
+            onPressed: _close,
+          ),
+          const SizedBox(width: 4),
+          _ChatMenu(
             tooltip: 'Opsi percakapan',
             style: SoftIconButton.style,
-            icon: const Icon(AppIcons.more),
-            onSelected: (value) {
-              if (value == 'rename') {
-                _renameSelected();
-              } else if (value == 'delete') {
-                _deleteSelected();
-              }
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'rename', child: Text('Ubah nama')),
-              PopupMenuItem(value: 'delete', child: Text('Hapus percakapan')),
-            ],
+            onRename: () => _rename(selected),
+            onDelete: () => _delete(selected),
           ),
-        const SizedBox(width: 4),
-        SoftIconButton(
-          icon: AppIcons.plus,
-          tooltip: 'Percakapan baru',
-          onPressed: state.loading ? null : _newConversation,
-        ),
+          const SizedBox(width: 4),
+          SoftIconButton(
+            icon: AppIcons.plus,
+            tooltip: 'Percakapan baru',
+            onPressed: _newConversation,
+          ),
+        ],
       ],
     );
   }
 
-  Widget _buildConversationChips(ThemeData theme, CompanionState state) {
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: state.conversations.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
+  /// What the tab opens with: a greeting, ways to begin, and the chats so far.
+  Widget _buildLanding(ThemeData theme, CompanionState state, bool newWriter) {
+    final chats = state.conversations;
+    if (chats.isEmpty) {
+      return _EmptyChat(onPrompt: _usePrompt, newWriter: newWriter);
+    }
+    // Short, so the chats are in sight without scrolling.
+    final greeting = _Greeting(
+      onPrompt: _usePrompt,
+      newWriter: newWriter,
+      compact: true,
+    );
+    return NotificationListener<ScrollUpdateNotification>(
+      onNotification: (notification) {
+        final metrics = notification.metrics;
+        if (metrics.axis == Axis.vertical &&
+            metrics.pixels >= metrics.maxScrollExtent - 300) {
+          unawaited(_controller.loadMoreConversations());
+        }
+        return false;
+      },
+      child: ListView.builder(
+        key: const PageStorageKey('chats'),
+        padding: const EdgeInsets.only(bottom: 12),
+        itemCount: chats.length + 2 + (state.loadingConversations ? 1 : 0),
         itemBuilder: (context, index) {
-          final conversation = state.conversations[index];
-          final selected = state.selected?.id == conversation.id;
-          return ChoiceChip(
-            label: Text(
-              conversation.displayTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            selected: selected,
-            onSelected: (_) => _select(conversation),
+          if (index == 0) return greeting;
+          if (index == 1) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: Text('Obrolanmu', style: theme.textTheme.titleMedium),
+            );
+          }
+          if (index - 2 == chats.length) {
+            return const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            );
+          }
+          final chat = chats[index - 2];
+          return _ChatCard(
+            key: ValueKey(chat.id),
+            conversation: chat,
+            onOpen: () => _select(chat),
+            onRename: () => _rename(chat),
+            onDelete: () => _delete(chat),
           );
         },
       ),
@@ -534,8 +593,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               maxLines: 4,
               textInputAction: TextInputAction.newline,
               onChanged: _controller.typed,
-              decoration: const InputDecoration(
-                hintText: 'Tulis pesan...',
+              decoration: InputDecoration(
+                hintText: state.inChat
+                    ? 'Tulis pesan...'
+                    : 'Tulis untuk obrolan baru...',
                 filled: false,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -696,12 +757,66 @@ class _Bubble extends StatelessWidget {
           ),
           bubble,
           if (callable.isNotEmpty) CrisisCallButtons(numbers: callable),
-          if (!isUser && message.sources.isNotEmpty)
-            _SourcesCard(sources: message.sources),
           if (!isUser)
-            _MessageFeedback(key: ValueKey(message.id), message: message),
+            _ReplyExtras(key: ValueKey(message.id), message: message),
         ],
       ),
+    );
+  }
+}
+
+/// Sources and feedback under a reply, closed until asked for.
+class _ReplyExtras extends StatefulWidget {
+  const _ReplyExtras({super.key, required this.message});
+
+  final CompanionMessage message;
+
+  @override
+  State<_ReplyExtras> createState() => _ReplyExtrasState();
+}
+
+class _ReplyExtrasState extends State<_ReplyExtras> {
+  bool _sources = false;
+  bool _references = false;
+  bool _feedback = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = widget.message;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 4,
+          children: [
+            if (message.hasSources)
+              CompactToggle(
+                label: 'Sumber (${message.sources.length})',
+                open: _sources,
+                onTap: () => setState(() => _sources = !_sources),
+              ),
+            if (message.hasReferences)
+              CompactToggle(
+                label: 'Bacaan (${message.references.length})',
+                open: _references,
+                onTap: () => setState(() => _references = !_references),
+              ),
+            CompactToggle(
+              label: 'Masukan',
+              open: _feedback,
+              onTap: () => setState(() => _feedback = !_feedback),
+            ),
+          ],
+        ),
+        if (_sources) _SourcesCard(sources: message.sources),
+        if (_references) ReferenceList(references: message.references),
+        // Kept while closed, so what was ticked or sent is not forgotten.
+        Visibility(
+          visible: _feedback,
+          maintainState: true,
+          child: _MessageFeedback(message: message),
+        ),
+      ],
     );
   }
 }
@@ -846,7 +961,7 @@ class _SourcesCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 300),
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: 2, bottom: 4),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -908,7 +1023,7 @@ class _SourcesCard extends StatelessWidget {
 }
 
 class _MessageFeedback extends ConsumerStatefulWidget {
-  const _MessageFeedback({super.key, required this.message});
+  const _MessageFeedback({required this.message});
 
   final CompanionMessage message;
 
@@ -987,7 +1102,7 @@ class _MessageFeedbackState extends ConsumerState<_MessageFeedback> {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 300),
-      margin: const EdgeInsets.only(top: 7),
+      margin: const EdgeInsets.only(top: 2),
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -1088,8 +1203,29 @@ class _MessageFeedbackState extends ConsumerState<_MessageFeedback> {
   }
 }
 
-class _Welcome extends StatelessWidget {
-  const _Welcome({required this.onPrompt, required this.newWriter});
+/// A chat with nothing in it yet.
+class _EmptyChat extends StatelessWidget {
+  const _EmptyChat({required this.onPrompt, required this.newWriter});
+
+  final ValueChanged<String> onPrompt;
+  final bool newWriter;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      child: _Greeting(onPrompt: onPrompt, newWriter: newWriter),
+    ),
+  );
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting({
+    required this.onPrompt,
+    required this.newWriter,
+    this.compact = false,
+  });
+
+  final bool compact;
 
   final ValueChanged<String> onPrompt;
   final bool newWriter;
@@ -1108,44 +1244,168 @@ class _Welcome extends StatelessWidget {
             'Temani aku merapikan pikiran.',
             'Aku ingin menenangkan diri sebentar.',
           ];
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SelaMark(size: 72),
-            const SizedBox(height: 22),
-            Text(
-              'Mau mulai dari mana?',
-              style: theme.textTheme.headlineSmall,
-              textAlign: TextAlign.center,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(28, compact ? 0 : 16, 28, compact ? 8 : 20),
+      child: Column(
+        children: [
+          SelaMark(size: compact ? 36 : 72),
+          SizedBox(height: compact ? 8 : 22),
+          Text(
+            'Mau mulai dari mana?',
+            style: theme.textTheme.headlineSmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            newWriter
+                ? 'Satu cerita sudah cukup, tidak perlu menulis jurnal dulu. Aku tidak menggantikan bantuan profesional.'
+                : 'Ceritakan apa yang sedang kamu pikirkan. Aku tidak menggantikan bantuan profesional.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.muted,
+              height: 1.55,
             ),
-            const SizedBox(height: 8),
-            Text(
-              newWriter
-                  ? 'Satu cerita sudah cukup, tidak perlu menulis jurnal dulu. Aku tidak menggantikan bantuan profesional.'
-                  : 'Ceritakan apa yang sedang kamu pikirkan. Aku tidak menggantikan bantuan profesional.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.muted,
-                height: 1.55,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
+          ),
+          SizedBox(height: compact ? 8 : 20),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final prompt in prompts.take(compact ? 2 : 3))
+                ActionChip(
+                  label: Text(prompt),
+                  onPressed: () => onPrompt(prompt),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChatMenu extends StatelessWidget {
+  const _ChatMenu({
+    required this.tooltip,
+    required this.onRename,
+    required this.onDelete,
+    this.style,
+  });
+
+  final String tooltip;
+  final VoidCallback onRename;
+  final VoidCallback onDelete;
+  final ButtonStyle? style;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<String>(
+    tooltip: tooltip,
+    style: style,
+    icon: const Icon(AppIcons.more),
+    onSelected: (value) => value == 'rename' ? onRename() : onDelete(),
+    itemBuilder: (context) => const [
+      PopupMenuItem(value: 'rename', child: Text('Ubah nama')),
+      PopupMenuItem(value: 'delete', child: Text('Hapus percakapan')),
+    ],
+  );
+}
+
+class _ChatCard extends StatelessWidget {
+  const _ChatCard({
+    super.key,
+    required this.conversation,
+    required this.onOpen,
+    required this.onRename,
+    required this.onDelete,
+  });
+
+  final Conversation conversation;
+  final VoidCallback onOpen;
+  final VoidCallback onRename;
+  final VoidCallback onDelete;
+
+  String _when() {
+    final at = conversation.updatedAt.toLocal();
+    final now = DateTime.now();
+    final days = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime(at.year, at.month, at.day)).inDays;
+    if (days <= 0) return DateFormat('HH.mm').format(at);
+    if (days == 1) return 'Kemarin';
+    return DateFormat(
+      at.year == now.year ? 'd MMM' : 'd MMM yyyy',
+      'id_ID',
+    ).format(at);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final title = conversation.title?.trim() ?? '';
+    final preview = (conversation.preview ?? '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    // A chat nobody named is known by how it began.
+    final heading = title.isNotEmpty
+        ? title
+        : preview.isNotEmpty
+        ? preview
+        : 'Percakapan';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 4, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final prompt in prompts)
-                  ActionChip(
-                    label: Text(prompt),
-                    onPressed: () => onPrompt(prompt),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        heading,
+                        maxLines: title.isEmpty ? 2 : 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _when(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    _ChatMenu(
+                      tooltip: 'Opsi $heading',
+                      onRename: onRename,
+                      onDelete: onDelete,
+                    ),
+                  ],
+                ),
+                if (title.isNotEmpty && preview.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Text(
+                      preview,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.muted,
+                      ),
+                    ),
                   ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

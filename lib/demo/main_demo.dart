@@ -26,6 +26,7 @@ import '../core/offline/local_journal_store_memory.dart';
 import '../core/offline/local_store_provider.dart';
 import '../core/providers.dart';
 import '../features/steps/step_repository.dart';
+import '../features/timeline/timeline_repository.dart';
 import '../features/companion/companion_repository.dart';
 import '../features/insights/insight_repository.dart';
 import '../features/journal/journal_analysis_repository.dart';
@@ -102,6 +103,9 @@ Future<void> main() async {
       trackerRepositoryProvider.overrideWithValue(DemoTrackerRepository()),
       stepRepositoryProvider.overrideWithValue(
         DemoStepRepository(empty: _dayOne),
+      ),
+      timelineRepositoryProvider.overrideWithValue(
+        DemoTimelineRepository(empty: _dayOne),
       ),
       if (!_native)
         notificationServiceProvider.overrideWithValue(

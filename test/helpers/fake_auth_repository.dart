@@ -57,6 +57,9 @@ class FakeAuthRepository implements AuthRepository {
     return _me;
   }
 
+  /// The optional facts sent with each profile update.
+  final sentAbout = <AboutYou?>[];
+
   @override
   Future<Me> me() async {
     meCalls++;
@@ -73,7 +76,9 @@ class FakeAuthRepository implements AuthRepository {
     required String language,
     required String timezone,
     required String communicationStyle,
+    AboutYou? about,
   }) async {
+    sentAbout.add(about);
     _me = Me(
       user: _me.user,
       profile: Profile(
@@ -81,6 +86,9 @@ class FakeAuthRepository implements AuthRepository {
         language: language,
         timezone: timezone,
         communicationStyle: communicationStyle,
+        gender: about == null ? _me.profile.gender : about.gender,
+        birthDate: about == null ? _me.profile.birthDate : about.birthDate,
+        city: about == null ? _me.profile.city : about.city,
       ),
     );
     return _me;

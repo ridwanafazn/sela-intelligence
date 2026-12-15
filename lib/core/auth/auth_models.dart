@@ -34,6 +34,9 @@ class Profile {
     required this.language,
     required this.timezone,
     required this.communicationStyle,
+    this.gender,
+    this.birthDate,
+    this.city,
   });
 
   final String? displayName;
@@ -41,14 +44,38 @@ class Profile {
   final String timezone;
   final String communicationStyle;
 
+  /// Optional things the person told about themselves. [gender] is `female` or
+  /// `male`, [birthDate] is `yyyy-MM-dd`.
+  final String? gender;
+  final String? birthDate;
+  final String? city;
+
   factory Profile.fromJson(Map<String, dynamic> json) {
     return Profile(
       displayName: json['display_name'] as String?,
       language: json['language'] as String? ?? 'id',
       timezone: json['timezone'] as String? ?? 'Asia/Jakarta',
       communicationStyle: json['communication_style'] as String? ?? 'adaptive',
+      gender: json['gender'] as String?,
+      birthDate: json['birth_date'] as String?,
+      city: json['city'] as String?,
     );
   }
+}
+
+/// The optional facts as the edit screen sends them; null clears one.
+class AboutYou {
+  const AboutYou({this.gender, this.birthDate, this.city});
+
+  final String? gender;
+  final String? birthDate;
+  final String? city;
+
+  Map<String, dynamic> toJson() => {
+    'gender': gender,
+    'birth_date': birthDate,
+    'city': city,
+  };
 }
 
 class Me {

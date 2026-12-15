@@ -31,6 +31,7 @@ class _Account implements AccountRepository {
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
     bool? trackerContextEnabled,
+    bool? profileContextEnabled,
   }) async {
     sent.add(trackerContextEnabled);
     preferences = PrivacyPreferences(

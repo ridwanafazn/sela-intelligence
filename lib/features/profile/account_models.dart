@@ -9,6 +9,7 @@ class PrivacyPreferences {
     required this.updatedAt,
     this.themeExtractionEnabled,
     this.trackerContextEnabled,
+    this.profileContextEnabled,
   });
 
   final String aiContextMode;
@@ -20,6 +21,10 @@ class PrivacyPreferences {
   /// have trackers yet.
   final bool? trackerContextEnabled;
   final bool memoryExtractionEnabled;
+
+  /// Whether SELA may answer with the person's age, gender and city in mind.
+  /// Null when the server does not keep those yet.
+  final bool? profileContextEnabled;
   final bool sensitiveMemoryGranted;
   final bool adultConfirmed;
   final String? termsVersion;
@@ -30,6 +35,7 @@ class PrivacyPreferences {
     return PrivacyPreferences(
       themeExtractionEnabled: json['theme_extraction_enabled'] as bool?,
       trackerContextEnabled: json['tracker_context_enabled'] as bool?,
+      profileContextEnabled: json['profile_context_enabled'] as bool?,
       aiContextMode:
           json['ai_context_mode'] as String? ?? 'journals_and_memories',
       memoryExtractionEnabled:

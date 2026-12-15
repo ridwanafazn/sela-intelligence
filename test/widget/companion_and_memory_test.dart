@@ -12,6 +12,7 @@ import 'package:sela/features/companion/companion_controller.dart';
 import 'package:sela/features/companion/companion_models.dart';
 import 'package:sela/features/companion/companion_repository.dart';
 import 'package:sela/features/companion/crisis_call.dart';
+import 'package:sela/features/companion/open_reference.dart';
 import 'package:sela/features/companion/companion_screen.dart';
 import 'package:sela/features/memory/memory_detail_screen.dart';
 import 'package:sela/features/memory/memory_list_screen.dart';
@@ -21,8 +22,18 @@ import 'package:sela/features/memory/memory_repository.dart';
 final _now = DateTime.utc(2026, 12, 4, 5);
 
 class _FakeCompanionRepository implements CompanionRepository {
+  @override
+  Future<Conversation> nameConversation(String conversationId) async =>
+      Conversation(
+        id: conversationId,
+        title: null,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+
   Completer<SendResult>? pending;
   List<CompanionMessage> history = const [];
+  List<CompanionMessage> older = const [];
   String? replaced;
   String? deleted;
 
@@ -33,15 +44,25 @@ class _FakeCompanionRepository implements CompanionRepository {
   }
 
   @override
-  Future<List<Conversation>> listConversations({int limit = 20}) async => [
+  Future<ConversationPage> listConversations({
+    int limit = 20,
+    String? cursor,
+  }) async => ConversationPage([
     Conversation(id: 'c1', title: null, createdAt: _now, updatedAt: _now),
-  ];
+  ]);
 
   @override
-  Future<List<CompanionMessage>> listMessages(
+  Future<Conversation> createConversation({String? title}) async =>
+      Conversation(id: 'c2', title: null, createdAt: _now, updatedAt: _now);
+
+  @override
+  Future<MessagePage> listMessages(
     String conversationId, {
     int limit = 50,
-  }) async => history;
+    String? before,
+  }) async => before == null
+      ? MessagePage(history, olderCursor: older.isEmpty ? null : 'older')
+      : MessagePage(older);
 
   @override
   Future<SendResult> sendMessage({
@@ -163,6 +184,8 @@ Future<_FakeCompanionRepository> _pumpCompanion(
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextField), 'Kenapa aku menunda?');
   await tester.tap(find.byIcon(AppIcons.arrowUp));
+  // A new chat is made first, then the message goes to it.
+  await tester.pump();
   await tester.pump();
   return repository;
 }
@@ -195,6 +218,12 @@ Future<_FakeMemoryRepository> _pumpMemoryDetail(WidgetTester tester) async {
   await tester.tap(find.text('Konfirmasi'));
   await tester.pumpAndSettle();
   return repository;
+}
+
+/// The tab opens on the list; the one chat in it has no name yet.
+Future<void> _openChat(WidgetTester tester) async {
+  await tester.tap(find.text('Percakapan'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -309,6 +338,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _openChat(tester);
 
     final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(
@@ -368,6 +398,47 @@ void main() {
     );
     expect(crisisNumbers('Kamu sudah di halaman 119.'), isEmpty);
     expect(crisisNumbers('Dana darurat Rp 119.000 atau 1.112.'), isEmpty);
+  });
+
+  testWidgets('reading material stays closed until asked for', (tester) async {
+    final opened = <String>[];
+    final reply = CompanionMessage.fromJson({
+      'id': 'a1',
+      'role': 'assistant',
+      'content': 'Ini mirip demand-withdraw pattern.',
+      'references': [
+        {
+          'title': 'Gender and social structure',
+          'authors': 'Christensen & Heavey',
+          'year': 1990,
+          'url': 'https://example.org/paper',
+        },
+      ],
+    });
+    final repository = _FakeCompanionRepository()..history = [reply];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          companionRepositoryProvider.overrideWithValue(repository),
+          openReferenceProvider.overrideWithValue(
+            (url) async => opened.add(url),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const CompanionScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openChat(tester);
+
+    expect(find.text('Gender and social structure'), findsNothing);
+    await tester.tap(find.text('Bacaan (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Christensen & Heavey · 1990'), findsOneWidget);
+    await tester.tap(find.text('Gender and social structure'));
+    expect(opened, ['https://example.org/paper']);
   });
 
   testWidgets('a crisis number in a reply can be tapped to dial', (
@@ -475,6 +546,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _openChat(tester);
 
     await tester.tap(find.byTooltip('Opsi pesan').first);
     await tester.pumpAndSettle();
@@ -513,6 +585,125 @@ void main() {
     expect(find.text('Jawaban lama'), findsNothing);
   });
 
+  testWidgets(
+    'sources stay closed until asked, older messages load on scroll',
+    (tester) async {
+      CompanionMessage message(String id, String role, String content) =>
+          CompanionMessage(
+            id: id,
+            role: role,
+            content: content,
+            createdAt: _now,
+          );
+      final repository = _FakeCompanionRepository()
+        ..older = [message('old', 'user', 'Pesan paling lama')]
+        ..history = [
+          for (var i = 0; i < 12; i++)
+            message('m$i', i.isEven ? 'user' : 'assistant', 'Pesan $i'),
+        ];
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            companionRepositoryProvider.overrideWithValue(repository),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const CompanionScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openChat(tester);
+
+      expect(find.text('Membantu?'), findsNothing);
+      await tester.tap(find.text('Masukan').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Membantu?'), findsOneWidget);
+
+      expect(find.text('Pesan paling lama'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Pesan paling lama'),
+        -300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Pesan paling lama'), findsOneWidget);
+    },
+  );
+
+  testWidgets('the tab greets first and lists the chats', (tester) async {
+    final repository = _FakeCompanionRepository()
+      ..history = [
+        CompanionMessage(
+          id: 'q1',
+          role: 'user',
+          content: 'Isi yang belum dibuka',
+          createdAt: _now,
+        ),
+      ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [companionRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const CompanionScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mau mulai dari mana?'), findsOneWidget);
+    expect(find.text('Obrolanmu'), findsOneWidget);
+    expect(find.text('Isi yang belum dibuka'), findsNothing);
+
+    await _openChat(tester);
+    expect(find.text('Isi yang belum dibuka'), findsOneWidget);
+
+    // The phone's back button returns to the list.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Obrolanmu'), findsOneWidget);
+    expect(find.text('Isi yang belum dibuka'), findsNothing);
+  });
+
+  testWidgets('back leaves a chat inside the tabbed router', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/companion',
+      routes: [
+        StatefulShellRoute.indexedStack(
+          builder: (_, _, shell) => shell,
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/companion',
+                  builder: (_, _) => const CompanionScreen(),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          companionRepositoryProvider.overrideWithValue(
+            _FakeCompanionRepository(),
+          ),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openChat(tester);
+    expect(find.text('Obrolanmu'), findsNothing);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Obrolanmu'), findsOneWidget);
+  });
+
   testWidgets('a suggestion fills the composer and sends nothing', (
     tester,
   ) async {
@@ -527,6 +718,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _openChat(tester);
 
     await tester.tap(find.text('Temani aku merapikan pikiran.'));
     await tester.pump();

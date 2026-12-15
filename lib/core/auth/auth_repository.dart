@@ -22,6 +22,7 @@ abstract class AuthRepository {
     required String language,
     required String timezone,
     required String communicationStyle,
+    AboutYou? about,
   });
 
   Future<void> logout();
@@ -93,6 +94,7 @@ class HttpAuthRepository implements AuthRepository {
     required String language,
     required String timezone,
     required String communicationStyle,
+    AboutYou? about,
   }) async {
     final trimmed = displayName.trim();
     final response = await _api.patch(
@@ -102,6 +104,7 @@ class HttpAuthRepository implements AuthRepository {
         'language': language,
         'timezone': timezone,
         'communication_style': communicationStyle,
+        ...?about?.toJson(),
       },
     );
     return Me.fromJson(dataMap(response));

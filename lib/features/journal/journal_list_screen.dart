@@ -37,7 +37,9 @@ class JournalListScreen extends ConsumerStatefulWidget {
 }
 
 class _JournalListScreenState extends ConsumerState<JournalListScreen> {
-  final _scrollController = ScrollController();
+  /// Entries on one page of the list.
+  static const _pageSize = 5;
+  int _page = 0;
 
   // The entries and their paging belong to journalListProvider; build watches
   // it, and these read the same value.
@@ -63,7 +65,6 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     Future.microtask(() {
       _themes.load();
       _openPasteIfAsked();
@@ -80,17 +81,15 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     } catch (_) {}
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.extentAfter > 320) {
-      return;
+  /// Turns to the next page, reading more from the server when this one is
+  /// the last of what is here.
+  Future<void> _nextPage(int from) async {
+    if ((from + 1) * _pageSize >= _items.length && _hasMore) {
+      await ref.read(journalListProvider.notifier).loadMore();
     }
-    unawaited(ref.read(journalListProvider.notifier).loadMore());
+    if (mounted && (from + 1) * _pageSize < _items.length) {
+      setState(() => _page = from + 1);
+    }
   }
 
   Future<void> _refresh() async {
@@ -189,7 +188,6 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
           child: RefreshIndicator(
             onRefresh: _refresh,
             child: CustomScrollView(
-              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverPadding(
@@ -676,27 +674,24 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
     final windowStart = ref.watch(
       homeThemesProvider.select((state) => state.window.start),
     );
+    // Deleting can leave the last page empty.
+    final last = (_items.length - 1) ~/ _pageSize;
+    final page = _page > last ? last : _page;
+    final shown = _items.skip(page * _pageSize).take(_pageSize).toList();
+    final more = page < last || _hasMore;
+    final loadingMore = _list.value?.loadingMore ?? false;
+
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
         sliver: SliverList.builder(
-          itemCount: _items.length + (_hasMore ? 1 : 0),
+          itemCount: shown.length,
           itemBuilder: (context, index) {
-            if (index >= _items.length) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
-              );
-            }
-            final entry = _items[index];
+            final entry = shown[index];
             final heading = group(entry);
-            final starts = index > 0 && group(_items[index - 1]) != heading;
+            final starts = index > 0
+                ? group(shown[index - 1]) != heading
+                : page > 0;
             // Themes are only known inside the window; older entries are left
             // unlabelled rather than called themeless.
             final known = !entryDay(entry).isBefore(windowStart);
@@ -723,6 +718,35 @@ class _JournalListScreenState extends ConsumerState<JournalListScreen> {
           },
         ),
       ),
+      if (page > 0 || more)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                TextButton(
+                  onPressed: page > 0
+                      ? () => setState(() => _page = page - 1)
+                      : null,
+                  child: const Text('Sebelumnya'),
+                ),
+                Expanded(
+                  child: Text(
+                    'Halaman ${page + 1}',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall,
+                  ),
+                ),
+                TextButton(
+                  onPressed: more && !loadingMore
+                      ? () => _nextPage(page)
+                      : null,
+                  child: const Text('Berikutnya'),
+                ),
+              ],
+            ),
+          ),
+        ),
     ];
   }
 }

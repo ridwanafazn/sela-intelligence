@@ -30,6 +30,7 @@ class FakeAccountRepository implements AccountRepository {
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
     bool? trackerContextEnabled,
+    bool? profileContextEnabled,
   }) async {
     preferences = PrivacyPreferences(
       themeExtractionEnabled:

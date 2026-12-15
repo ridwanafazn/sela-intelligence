@@ -26,6 +26,7 @@ abstract final class AppIcons {
   static const check = Symbols.check_rounded;
   static const sync = Symbols.sync_rounded;
   static const sparkle = Symbols.insights_rounded;
+  static const place = Symbols.location_on_rounded;
   static const person = Symbols.person_rounded;
   static const personSelected = Symbols.person_rounded;
   static const refresh = Symbols.refresh_rounded;

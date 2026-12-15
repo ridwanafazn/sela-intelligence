@@ -70,6 +70,17 @@ enum TrackerEventKind {
 int wholeDays(DateTime from, DateTime to) =>
     to.isAfter(from) ? to.difference(from).inDays : 0;
 
+/// "12 hari 5 jam 30 menit"; leading parts that are zero are left out.
+String elapsedText(DateTime from, DateTime to) {
+  final gone = to.isAfter(from) ? to.difference(from) : Duration.zero;
+  final hours = gone.inHours % 24;
+  return [
+    if (gone.inDays > 0) '${gone.inDays} hari',
+    if (gone.inHours > 0) '$hours jam',
+    '${gone.inMinutes % 60} menit',
+  ].join(' ');
+}
+
 DateTime? _time(Object? value) =>
     value is String ? DateTime.tryParse(value)?.toUtc() : null;
 

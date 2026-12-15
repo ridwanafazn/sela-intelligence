@@ -88,6 +88,7 @@ class AuthController extends Notifier<AuthState> {
     required String language,
     required String timezone,
     required String communicationStyle,
+    AboutYou? about,
   }) async {
     final me = await ref
         .read(authRepositoryProvider)
@@ -96,6 +97,7 @@ class AuthController extends Notifier<AuthState> {
           language: language,
           timezone: timezone,
           communicationStyle: communicationStyle,
+          about: about,
         );
     state = AuthState.authenticated(me);
   }

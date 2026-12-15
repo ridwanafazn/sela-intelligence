@@ -1,3 +1,5 @@
+import '../companion/companion_models.dart';
+
 class InsightFeedback {
   const InsightFeedback({
     required this.status,
@@ -101,6 +103,25 @@ class InsightListItem {
   }
 }
 
+class InsightLens {
+  const InsightLens({required this.text, this.references = const []});
+
+  final String text;
+  final List<CompanionReference> references;
+
+  factory InsightLens.fromJson(Map<String, dynamic> json) {
+    return InsightLens(
+      text: json['text'] as String? ?? '',
+      references:
+          (json['references'] as List?)
+              ?.whereType<Map<String, dynamic>>()
+              .map(CompanionReference.fromJson)
+              .toList(growable: false) ??
+          const [],
+    );
+  }
+}
+
 class InsightDetail {
   const InsightDetail({
     required this.id,
@@ -114,6 +135,7 @@ class InsightDetail {
     required this.reflectionQuestion,
     required this.suggestedDirection,
     this.efforts = const [],
+    this.lens,
     required this.periodStart,
     required this.periodEnd,
     required this.generationType,
@@ -136,6 +158,9 @@ class InsightDetail {
 
   /// Small things to try. Empty for older insights.
   final List<String> efforts;
+
+  /// The theory behind the insight, when one was found.
+  final InsightLens? lens;
   final String? periodStart;
   final String? periodEnd;
   final String generationType;
@@ -167,6 +192,9 @@ class InsightDetail {
             growable: false,
           ) ??
           const [],
+      lens: json['lens'] is Map<String, dynamic>
+          ? InsightLens.fromJson(json['lens'] as Map<String, dynamic>)
+          : null,
       periodStart: json['period_start'] as String?,
       periodEnd: json['period_end'] as String?,
       generationType: json['generation_type'] as String? ?? 'on_demand',

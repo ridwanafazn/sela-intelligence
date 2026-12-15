@@ -18,26 +18,49 @@ CompanionMessage _message(String id, String role, String content) =>
     CompanionMessage(id: id, role: role, content: content, createdAt: _now);
 
 class _Repo implements CompanionRepository {
+  /// Chats asked for a name, and the name handed back.
+  final namedIds = <String>[];
+  String? givenName;
+
+  @override
+  Future<Conversation> nameConversation(String conversationId) async {
+    namedIds.add(conversationId);
+    return Conversation(
+      id: conversationId,
+      title: givenName,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+  }
+
   var conversations = [_conversation('c1'), _conversation('c2')];
   final messages = <String, List<CompanionMessage>>{
     'c1': [_message('m1', 'user', 'Halo')],
     'c2': [_message('m2', 'user', 'Hai')],
   };
   Object? listError;
+  String? conversationCursor;
+  List<Conversation> moreConversations = const [];
   Object? sendError;
   Object? deleteError;
   Completer<void>? gate;
   final keys = <String?>[];
+  String? cursor;
+  final older = <String, MessagePage>{};
   final replaced = <String?>[];
   final created = <String>[];
   final deleted = <String>[];
   var sent = 0;
 
   @override
-  Future<List<Conversation>> listConversations({int limit = 20}) async {
+  Future<ConversationPage> listConversations({
+    int limit = 20,
+    String? cursor,
+  }) async {
     final error = listError;
     if (error is ApiException) throw error;
-    return conversations;
+    if (cursor != null) return ConversationPage(moreConversations);
+    return ConversationPage(conversations, nextCursor: conversationCursor);
   }
 
   @override
@@ -72,10 +95,17 @@ class _Repo implements CompanionRepository {
   }
 
   @override
-  Future<List<CompanionMessage>> listMessages(
+  Future<MessagePage> listMessages(
     String conversationId, {
     int limit = 50,
-  }) async => messages[conversationId] ?? const [];
+    String? before,
+  }) async {
+    if (before != null) return older[before]!;
+    return MessagePage(
+      messages[conversationId] ?? const [],
+      olderCursor: cursor,
+    );
+  }
 
   @override
   Future<SendResult> sendMessage({
@@ -124,6 +154,8 @@ Future<(ProviderContainer, _Repo)> _setup({
   Object? listError,
   Duration delay = Duration.zero,
   void Function(_Repo)? arrange,
+  // Most cases start inside the first chat.
+  bool open = true,
 }) async {
   final repo = _Repo()..listError = listError;
   arrange?.call(repo);
@@ -136,7 +168,12 @@ Future<(ProviderContainer, _Repo)> _setup({
   addTearDown(container.dispose);
   // autoDispose: something has to listen, as the screen does.
   container.listen(companionProvider, (_, _) {});
-  await container.read(companionProvider.future);
+  final state = await container.read(companionProvider.future);
+  if (open && state.conversations.isNotEmpty) {
+    await container
+        .read(companionProvider.notifier)
+        .select(state.conversations.first);
+  }
   return (container, repo);
 }
 
@@ -147,26 +184,117 @@ CompanionController _ctl(ProviderContainer c) =>
     c.read(companionProvider.notifier);
 
 void main() {
-  test('opens the newest conversation with its messages', () async {
-    final (c, _) = await _setup();
+  test('opens on the list, with no chat read', () async {
+    final (c, repo) = await _setup(open: false);
 
     expect(_now_(c).conversations, hasLength(2));
-    expect(_now_(c).selected?.id, 'c1');
-    expect(_now_(c).messages.single.content, 'Halo');
+    expect(_now_(c).selected, isNull);
+    expect(_now_(c).messages, isEmpty);
+    expect(repo.created, isEmpty);
   });
 
-  test('a first visit starts a conversation', () async {
-    final (c, repo) = await _setup(arrange: (r) => r.conversations = []);
+  test('a new chat is named after its first reply', () async {
+    final (c, repo) = await _setup(
+      open: false,
+      arrange: (repo) => repo.givenName = 'revisi malam hari',
+    );
+
+    await _ctl(c).send('Aku begadang revisi');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repo.namedIds, ['new0']);
+    expect(_now_(c).selected?.title, 'revisi malam hari');
+    expect(_now_(c).conversations.first.title, 'revisi malam hari');
+  });
+
+  test('the first message of a new chat creates it', () async {
+    final (c, repo) = await _setup(open: false);
+
+    expect(await _ctl(c).send('Apa kabar'), SendOutcome.sent);
 
     expect(repo.created, ['new0']);
     expect(_now_(c).selected?.id, 'new0');
+    expect(_now_(c).conversations.first.id, 'new0');
+    expect(_now_(c).messages.map((m) => m.id), ['u1', 'a1']);
   });
 
-  test('a failed read is a message, and nothing can be sent', () async {
+  test('a new chat taken back in time leaves nothing behind', () async {
+    final (c, repo) = await _setup(
+      open: false,
+      delay: const Duration(minutes: 1),
+    );
+
+    final sending = _ctl(c).send('Apa kabar');
+    expect(_now_(c).inChat, isTrue);
+    _ctl(c).stop();
+
+    expect(await sending, SendOutcome.cancelled);
+    expect(repo.created, isEmpty);
+    expect(_now_(c).inChat, isFalse);
+  });
+
+  test('a retry of a new chat stays in it, under the same key', () async {
+    final (c, repo) = await _setup(
+      open: false,
+      arrange: (r) => r.sendError = _offline,
+    );
+
+    await _ctl(c).send('Halo');
+    await _ctl(c).send('Halo');
+
+    expect(repo.created, ['new0']);
+    expect(repo.keys.toSet(), hasLength(1));
+  });
+
+  test('the same words in another new chat get a new key', () async {
+    final (c, repo) = await _setup(
+      open: false,
+      arrange: (r) => r.sendError = _offline,
+    );
+
+    await _ctl(c).send('Halo');
+    await _ctl(c).close();
+    await _ctl(c).send('Halo');
+
+    expect(repo.created, ['new0', 'new1']);
+    expect(repo.keys.toSet(), hasLength(2));
+  });
+
+  test('leaving a chat keeps its pending message out of the list', () async {
+    final (c, repo) = await _setup(arrange: (r) => r.gate = Completer<void>());
+
+    final sending = _ctl(c).send('Apa kabar');
+    await _ctl(c).close();
+
+    expect(_now_(c).inChat, isFalse);
+    expect(_now_(c).sending, isTrue);
+    repo.gate!.complete();
+    expect(await sending, SendOutcome.sent);
+    expect(_now_(c).inChat, isFalse);
+    expect(_now_(c).messages, isEmpty);
+  });
+
+  test('more chats are added after the ones listed', () async {
+    final (c, _) = await _setup(
+      open: false,
+      arrange: (r) {
+        r.conversationCursor = 'p2';
+        r.moreConversations = [_conversation('c2'), _conversation('c3')];
+      },
+    );
+
+    await _ctl(c).loadMoreConversations();
+
+    expect(_now_(c).conversations.map((x) => x.id), ['c1', 'c2', 'c3']);
+    expect(_now_(c).conversationCursor, isNull);
+    expect(_now_(c).loadingConversations, isFalse);
+  });
+
+  test('a failed read of the list is a message', () async {
     final (c, _) = await _setup(listError: _offline);
 
     expect(_now_(c).error, contains('Tidak bisa terhubung'));
-    expect(_ctl(c).canSend, isFalse);
+    expect(_now_(c).inChat, isFalse);
   });
 
   test('switching conversations reads its messages', () async {
@@ -327,55 +455,34 @@ void main() {
     expect(_now_(c).error, isNull);
   });
 
-  test('a new conversation goes first and is opened', () async {
-    final (c, _) = await _setup();
-
-    await _ctl(c).newConversation();
-
-    expect(_now_(c).conversations.first.id, 'new0');
-    expect(_now_(c).selected?.id, 'new0');
-    expect(_now_(c).messages, isEmpty);
-  });
-
   test('renaming keeps the conversation open under its new name', () async {
     final (c, _) = await _setup();
 
-    await _ctl(c).rename('Kerja');
+    await _ctl(c).rename(_now_(c).selected!, 'Kerja');
 
     expect(_now_(c).selected?.title, 'Kerja');
-    expect(_now_(c).selected?.id, 'c1');
+    expect(_now_(c).conversations.first.title, 'Kerja');
   });
 
-  test('deleting opens the next conversation', () async {
+  test('deleting the open chat goes back to the list', () async {
     final (c, repo) = await _setup();
 
-    await _ctl(c).deleteSelected();
+    await _ctl(c).delete(_now_(c).selected!);
 
     expect(repo.deleted, ['c1']);
     expect(_now_(c).conversations.map((x) => x.id), ['c2']);
-    expect(_now_(c).selected?.id, 'c2');
-    expect(_now_(c).messages.single.content, 'Hai');
-  });
-
-  test('deleting the last conversation starts a fresh one', () async {
-    final (c, _) = await _setup(
-      arrange: (r) => r.conversations = [_conversation('c1')],
-    );
-
-    await _ctl(c).deleteSelected();
-
-    expect(_now_(c).conversations.map((x) => x.id), ['new0']);
-    expect(_now_(c).selected?.id, 'new0');
+    expect(_now_(c).inChat, isFalse);
+    expect(_now_(c).messages, isEmpty);
   });
 
   test('a refused delete says why and keeps the conversation', () async {
     final (c, _) = await _setup(arrange: (r) => r.deleteError = _offline);
 
-    await _ctl(c).deleteSelected();
+    await _ctl(c).delete(_now_(c).selected!);
 
-    expect(_now_(c).error, contains('Tidak bisa terhubung'));
-    expect(_now_(c).conversations, hasLength(2));
     expect(_now_(c).selected?.id, 'c1');
+    expect(_now_(c).conversations, hasLength(2));
+    expect(_now_(c).error, contains('Tidak bisa terhubung'));
   });
 
   test('an edit hides what it replaces and drops it once answered', () async {
@@ -428,5 +535,36 @@ void main() {
 
     expect(_now_(c).error, contains('Tidak bisa terhubung'));
     expect(_now_(c).messages, hasLength(1));
+  });
+
+  test('older messages are put in front, once', () async {
+    final (c, _) = await _setup(
+      arrange: (r) {
+        r.cursor = 'p2';
+        r.older['p2'] = MessagePage([_message('m0', 'user', 'Dulu')]);
+      },
+    );
+
+    await _ctl(c).loadOlder();
+    await _ctl(c).loadOlder();
+
+    expect(_now_(c).messages.map((m) => m.id), ['m0', 'm1']);
+    expect(_now_(c).olderCursor, isNull);
+    expect(_now_(c).firstPageId, 'm1');
+  });
+
+  test('a send keeps the older pages and where they start', () async {
+    final (c, _) = await _setup(
+      arrange: (r) {
+        r.cursor = 'p2';
+        r.older['p2'] = MessagePage([_message('m0', 'user', 'Dulu')]);
+      },
+    );
+
+    await _ctl(c).loadOlder();
+    await _ctl(c).send('Apa kabar');
+
+    expect(_now_(c).messages.map((m) => m.id), ['m0', 'm1', 'u1', 'a1']);
+    expect(_now_(c).firstPageId, 'm1');
   });
 }

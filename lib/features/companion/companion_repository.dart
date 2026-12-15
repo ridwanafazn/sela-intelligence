@@ -8,9 +8,14 @@ import '../../core/providers.dart';
 import 'companion_models.dart';
 
 abstract class CompanionRepository {
-  Future<List<Conversation>> listConversations({int limit = 20});
+  /// The most recently used chats, or with [cursor] the page after one.
+  Future<ConversationPage> listConversations({int limit = 20, String? cursor});
 
   Future<Conversation> createConversation({String? title});
+
+  /// Has the server name a chat that has none. It comes back unchanged when it
+  /// already has a name or could not be given one.
+  Future<Conversation> nameConversation(String conversationId);
 
   Future<Conversation> renameConversation({
     required String conversationId,
@@ -19,9 +24,11 @@ abstract class CompanionRepository {
 
   Future<void> deleteConversation(String conversationId);
 
-  Future<List<CompanionMessage>> listMessages(
+  /// The newest messages, or with [before] the page older than a previous one.
+  Future<MessagePage> listMessages(
     String conversationId, {
     int limit = 50,
+    String? before,
   });
 
   Future<SendResult> sendMessage({
@@ -52,12 +59,24 @@ class HttpCompanionRepository implements CompanionRepository {
   final Uuid _uuid = const Uuid();
 
   @override
-  Future<List<Conversation>> listConversations({int limit = 20}) async {
-    final response = await _api.get('/conversations', query: {'limit': limit});
-    return dataList(response)
-        .whereType<Map<String, dynamic>>()
-        .map(Conversation.fromJson)
-        .toList(growable: false);
+  Future<ConversationPage> listConversations({
+    int limit = 20,
+    String? cursor,
+  }) async {
+    final response = await _api.get(
+      '/conversations',
+      query: {'limit': limit, 'cursor': ?cursor},
+    );
+    final pagination = paginationMap(response);
+    return ConversationPage(
+      dataList(response)
+          .whereType<Map<String, dynamic>>()
+          .map(Conversation.fromJson)
+          .toList(growable: false),
+      nextCursor: pagination['has_more'] == true
+          ? pagination['next_cursor'] as String?
+          : null,
+    );
   }
 
   @override
@@ -68,6 +87,12 @@ class HttpCompanionRepository implements CompanionRepository {
         if (title != null && title.trim().isNotEmpty) 'title': title.trim(),
       },
     );
+    return Conversation.fromJson(dataMap(response));
+  }
+
+  @override
+  Future<Conversation> nameConversation(String conversationId) async {
+    final response = await _api.post('/conversations/$conversationId/title');
     return Conversation.fromJson(dataMap(response));
   }
 
@@ -89,18 +114,25 @@ class HttpCompanionRepository implements CompanionRepository {
   }
 
   @override
-  Future<List<CompanionMessage>> listMessages(
+  Future<MessagePage> listMessages(
     String conversationId, {
     int limit = 50,
+    String? before,
   }) async {
     final response = await _api.get(
       '/conversations/$conversationId/messages',
-      query: {'limit': limit},
+      query: {'limit': limit, 'before': ?before},
     );
-    return dataList(response)
-        .whereType<Map<String, dynamic>>()
-        .map(CompanionMessage.fromJson)
-        .toList(growable: false);
+    final pagination = paginationMap(response);
+    return MessagePage(
+      dataList(response)
+          .whereType<Map<String, dynamic>>()
+          .map(CompanionMessage.fromJson)
+          .toList(growable: false),
+      olderCursor: pagination['has_more'] == true
+          ? pagination['next_cursor'] as String?
+          : null,
+    );
   }
 
   @override

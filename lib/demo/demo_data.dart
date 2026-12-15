@@ -22,6 +22,8 @@ import '../features/search/search_models.dart';
 import '../features/search/search_repository.dart';
 import '../features/steps/step_models.dart';
 import '../features/steps/step_repository.dart';
+import '../features/timeline/timeline_models.dart';
+import '../features/timeline/timeline_repository.dart';
 import '../features/themes/theme_models.dart';
 import '../features/themes/theme_repository.dart';
 import '../features/trackers/tracker_models.dart';
@@ -274,6 +276,7 @@ class DemoAuthRepository implements AuthRepository {
       language: 'id',
       timezone: 'Asia/Jakarta',
       communicationStyle: 'adaptive',
+      birthDate: '2003-05-12',
     ),
   );
 
@@ -297,6 +300,7 @@ class DemoAuthRepository implements AuthRepository {
     required String language,
     required String timezone,
     required String communicationStyle,
+    AboutYou? about,
   }) async => _me = Me(
     user: _me.user,
     profile: Profile(
@@ -304,6 +308,9 @@ class DemoAuthRepository implements AuthRepository {
       language: language,
       timezone: timezone,
       communicationStyle: communicationStyle,
+      gender: about == null ? _me.profile.gender : about.gender,
+      birthDate: about == null ? _me.profile.birthDate : about.birthDate,
+      city: about == null ? _me.profile.city : about.city,
     ),
   );
 
@@ -479,6 +486,22 @@ class DemoInsightRepository implements InsightRepository {
       'Balas revisi yang masuk setelah jam 21.00 besok pagi saja.',
       'Taruh HP di luar kamar sebelum tidur malam ini.',
     ],
+    lens: const InsightLens(
+      text:
+          'Bedtime procrastination: menunda tidur padahal tidak ada yang '
+          'menghalangi. Penelitiannya masih banyak berupa korelasi, jadi ini '
+          'satu kemungkinan, bukan penjelasan pasti tentang kamu.',
+      references: [
+        CompanionReference(
+          title:
+              'Bedtime procrastination: introducing a new area of '
+              'procrastination',
+          authors: 'Kroese et al.',
+          year: 2014,
+          url: 'https://doi.org/10.3389/fpsyg.2014.00611',
+        ),
+      ],
+    ),
     periodStart: _iso(_day(11)),
     periodEnd: _iso(_now),
     generationType: 'on_demand',
@@ -586,8 +609,16 @@ class DemoCompanionRepository implements CompanionRepository {
   final _conversation = Conversation(
     id: 'c1',
     title: 'Soal masa SMA',
+    preview: 'Kenapa belakangan aku sering keinget SMA?',
     createdAt: _ago(1),
     updatedAt: _ago(1),
+  );
+  late final _untitled = Conversation(
+    id: 'c2',
+    title: null,
+    preview: 'Klien kirim revisi jam sepuluh lagi, aku jadi susah tidur.',
+    createdAt: _ago(5),
+    updatedAt: _ago(5),
   );
   late final List<CompanionMessage> _messages = [if (!empty) ..._sample];
 
@@ -613,16 +644,38 @@ class DemoCompanionRepository implements CompanionRepository {
           snippet: 'Dulu aku paling berani ngomong di kelas.',
         ),
       ],
+      references: const [
+        CompanionReference(
+          title: 'Reminiscence bump',
+          authors: 'Wikipedia',
+          url: 'https://en.wikipedia.org/wiki/Reminiscence_bump',
+        ),
+      ],
     ),
   ];
 
   @override
-  Future<List<Conversation>> listConversations({int limit = 20}) async => [
-    if (!empty) _conversation,
-  ];
+  Future<ConversationPage> listConversations({
+    int limit = 20,
+    String? cursor,
+  }) async =>
+      ConversationPage([if (!empty) _conversation, if (!empty) _untitled]);
   @override
   Future<Conversation> createConversation({String? title}) async =>
-      _conversation;
+      Conversation(
+        id: 'c-new',
+        title: title,
+        createdAt: _ago(0),
+        updatedAt: _ago(0),
+      );
+  @override
+  Future<Conversation> nameConversation(String conversationId) async =>
+      Conversation(
+        id: conversationId,
+        title: 'obrolan contoh baru',
+        createdAt: _ago(0),
+        updatedAt: _ago(0),
+      );
   @override
   Future<Conversation> renameConversation({
     required String conversationId,
@@ -631,10 +684,11 @@ class DemoCompanionRepository implements CompanionRepository {
   @override
   Future<void> deleteConversation(String conversationId) async {}
   @override
-  Future<List<CompanionMessage>> listMessages(
+  Future<MessagePage> listMessages(
     String conversationId, {
     int limit = 50,
-  }) async => [..._messages];
+    String? before,
+  }) async => MessagePage([..._messages]);
 
   @override
   Future<SendResult> sendMessage({
@@ -810,6 +864,7 @@ class DemoAccountRepository implements AccountRepository {
   late PrivacyPreferences _privacy = PrivacyPreferences(
     themeExtractionEnabled: themesAllowed,
     trackerContextEnabled: false,
+    profileContextEnabled: false,
     aiContextMode: 'journals_and_memories',
     memoryExtractionEnabled: true,
     sensitiveMemoryGranted: false,
@@ -827,11 +882,14 @@ class DemoAccountRepository implements AccountRepository {
     bool? memoryExtractionEnabled,
     bool? themeExtractionEnabled,
     bool? trackerContextEnabled,
+    bool? profileContextEnabled,
   }) async => _privacy = PrivacyPreferences(
     themeExtractionEnabled:
         themeExtractionEnabled ?? _privacy.themeExtractionEnabled,
     trackerContextEnabled:
         trackerContextEnabled ?? _privacy.trackerContextEnabled,
+    profileContextEnabled:
+        profileContextEnabled ?? _privacy.profileContextEnabled,
     aiContextMode: aiContextMode ?? _privacy.aiContextMode,
     memoryExtractionEnabled:
         memoryExtractionEnabled ?? _privacy.memoryExtractionEnabled,
@@ -921,6 +979,101 @@ class DemoNotificationService implements NotificationService {
 
   @override
   Future<void> cancelDailyReminder() async {}
+}
+
+/// A short life line, kept in memory.
+class DemoTimelineRepository implements TimelineRepository {
+  /// [empty] is a new account.
+  DemoTimelineRepository({bool empty = false})
+    : _items = [
+        if (!empty) ...const [
+          LifeMoment(
+            id: 't1',
+            year: 2026,
+            title: 'Kerja pertama sebagai desainer',
+            note: 'Masih belajar menghadapi revisi.',
+            stage: 'Awal bekerja',
+          ),
+          LifeMoment(id: 't2', year: 2025, title: 'Lulus kuliah'),
+          LifeMoment(
+            id: 't3',
+            year: 2021,
+            title: 'Pindah ke Bandung',
+            stage: 'Kuliah',
+          ),
+          LifeMoment(
+            id: 't4',
+            year: 2019,
+            title: 'Mulai berani bicara di kelas',
+            stage: 'Sekolah',
+          ),
+        ],
+      ];
+
+  final List<LifeMoment> _items;
+  int _next = 5;
+
+  @override
+  Future<List<LifeMoment>> list() async =>
+      [..._items]..sort((a, b) => b.year.compareTo(a.year));
+
+  LifeMoment _moment(String id, MomentDraft draft) => LifeMoment(
+    id: id,
+    year: draft.year,
+    title: draft.title,
+    note: draft.note,
+    stage: draft.stage,
+  );
+
+  @override
+  Future<void> create(MomentDraft draft) async =>
+      _items.add(_moment('t${_next++}', draft));
+
+  @override
+  Future<void> update(String id, MomentDraft draft) async {
+    final index = _items.indexWhere((item) => item.id == id);
+    _items[index] = _moment(id, draft);
+  }
+
+  @override
+  Future<void> delete(String id) async =>
+      _items.removeWhere((item) => item.id == id);
+
+  bool _filled = false;
+  var _sources = (journals: true, chats: true, habits: false);
+
+  FillOverview _overview([int added = 0]) => FillOverview(
+    journals: FillSource(on: _sources.journals, allowed: true),
+    chats: FillSource(on: _sources.chats, allowed: true),
+    habits: FillSource(on: _sources.habits, allowed: true),
+    added: added,
+  );
+
+  @override
+  Future<FillOverview?> sources() async => _overview();
+
+  @override
+  Future<FillOverview?> fill() async {
+    // Once, as the server fills at most once a week.
+    if (_filled || _items.isEmpty) return _overview();
+    _filled = true;
+    _items.add(
+      const LifeMoment(
+        id: 'a1',
+        year: 2026,
+        title: 'Mulai kerja lepas desain',
+        source: 'journal',
+      ),
+    );
+    return _overview(1);
+  }
+
+  @override
+  Future<void> setSources({
+    required bool journals,
+    required bool chats,
+    required bool habits,
+  }) async => _sources = (journals: journals, chats: chats, habits: habits);
 }
 
 /// Three trackers with some history, kept in memory.
