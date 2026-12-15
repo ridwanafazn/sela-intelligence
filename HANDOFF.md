@@ -11,7 +11,7 @@ Last updated: 2026-12-15 (build 1.6.9 on the A35 only, not released; server `6f0
 | New | Trackers to the minute; five entries a page; Pola has Tema, Hidup and Kebiasaan; the life line fills itself; Companion chats are named; about-you fields, insight lens, source links |
 | Verified | `flutter analyze`, 304 tests, server integration suite, version read back on the A35, health check |
 | On the A35 | Entry pages, tracker time and picker, life line filled from real writing, a new chat named; all seen on the phone |
-| Not done | Editing or removing a moment was not saved on the phone |
+| Also on the A35 | A test moment was added, saved and removed again; editing an existing one was not saved |
 
 ## 2026-12-13: release 1.6.8, edit, delete and ask again
 
