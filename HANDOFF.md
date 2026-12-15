@@ -1,16 +1,16 @@
 # SELA Mobile - Session Handoff
 
-Last updated: 2026-12-15 (build 1.6.10 on the A35 only, not released; server `9d084cb` deployed, schema 34)
+Last updated: 2026-12-15 (1.6.10 released; server `9d084cb` deployed, schema 34)
 
-## 2026-12-15: build 1.6.10, not released
+## 2026-12-15: release 1.6.10
 
 The life line (Pola → Hidup) now opens with three facts counted from the moments (fullest year, longest silent stretch, newest stage), a short chip per moment grouped by year, and a sheet that opens the writing a filled moment came from. A moment without a stage takes the one going on then. The server returns `source_id` and offers the app's six stages on a first fill.
 
 | | |
 |---|---|
-| Build | `1.6.10+27`, SHA-256 `CE40DEEA7B50464EACC5399EAE02E9F607C19C3A2F0C6A304EEBB1C658C1FDAA`. Installed on the A35 only; not tapped through there. No GitHub release |
+| Build | `1.6.10+27`, SHA-256 `CE40DEEA7B50464EACC5399EAE02E9F607C19C3A2F0C6A304EEBB1C658C1FDAA`. Installed on the A35 (not tapped through). Published as `v1.6.10` (latest) on `ridwanafazn/sela-intelligence`: `SELA-1.6.10.apk` and `SELA.apk`, same SHA-256, signed with the release key `BCBABB81...FDDD`. Notes `build/release/notes-1.6.10.md` also cover 1.6.9, which was never released. The in-app update now offers 1.6.10 |
 | Deployed | image `VERSION=9d084cb`, no migration, health ready, 0 errors. SSH to the VPS timed out several times during the upload; retrying worked |
-| Not done | the six existing moments still have no stage (they fill the colours only after a retag or a new fill) |
+| Data | with the owner's yes, five of the six filled moments on the owner's account got a stage by SQL (2025 internships and volunteering: Awal bekerja; 2026 teaching: Bekerja); the 12 km run stays without |
 
 ## 2026-12-15: build 1.6.9, not released
 
